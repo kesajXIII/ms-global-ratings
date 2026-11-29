@@ -1,5 +1,4 @@
 import os
-import re
 import json
 import urllib.request
 from datetime import datetime, timezone
@@ -9,21 +8,18 @@ SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co"
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 
 MARKETS = [
-    ("US", "en-US"),
-    ("GB", "en-GB"),
-    ("DE", "de-DE"),
-    ("PL", "pl-PL"),
-    ("ES", "es-ES")
+    ("US", "en-US", "All reviews"),
+    ("GB", "en-GB", "All reviews"),
+    ("DE", "de-DE", "Alle Bewertungen"),
+    ("PL", "pl-PL", "Wszystkie recenzje"),
+    ("ES", "es-ES", "Todas las opiniones")
 ]
 
 def get_products():
-    url = f"{SUPABASE_URL}/rest/v1/products?select=id,title&order=updated_at.desc&limit=30"
+    url = f"{SUPABASE_URL}/rest/v1/products?select=id,title&order=updated_at.desc&limit=15"
     req = urllib.request.Request(
         url,
-        headers={
-            "apikey": SUPABASE_KEY,
-            "Authorization": f"Bearer {SUPABASE_KEY}"
-        }
+        headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
         return json.loads(resp.read().decode("utf-8"))
@@ -47,37 +43,45 @@ def update_product_markets(product_id, markets_data):
     with urllib.request.urlopen(req, timeout=15) as resp:
         return resp.status
 
-def extract_from_visible_text(text):
-    if not text:
-        return None
-    # Szuka bloku z oceną i frazą typu "Wszystkie recenzje: 265" lub "All reviews: 14,250"
-    pattern = re.search(
-        r'(\d[.,]\d)\s*(?:/\s*5)?[\s\S]{0,120}?(?:All reviews|Wszystkie recenzje|Alle Bewertungen|Todas las opiniones|Total reviews)[^\d]{1,20}(\d[\d\s\u00a0.,]{0,10}\d|\d+)',
-        text,
-        re.IGNORECASE
-    )
-    if not pattern:
-        return None
+def parse_without_regex(text, keyword):
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    for i, line in enumerate(lines):
+        if keyword.lower() in line.lower():
+            window = lines[max(0, i - 5):min(len(lines), i + 3)]
+            score = None
+            votes = None
 
-    score = round(float(pattern.group(1).replace(',', '.')), 1)
-    # Bierze tylko cyfry z konkretnej liczby (np. "14,250" -> "14250", "265" -> "265")
-    raw_votes = re.sub(r'[\s\u00a0.,]', '', pattern.group(2))
-    if not raw_votes.isdigit():
-        return None
+            for w in window:
+                clean_w = w.replace(",", ".")
+                if score is None:
+                    try:
+                        val = float(clean_w)
+                        if 1.0 <= val <= 5.0 and "." in clean_w:
+                            score = round(val, 1)
+                            continue
+                    except ValueError:
+                        pass
 
-    votes = int(raw_votes)
-    if 0 < votes < 5000000 and 1.0 <= score <= 5.0:
-        return {"score": score, "votes": votes}
+                if keyword.lower() in w.lower() or score is not None:
+                    digits_only = "".join(ch for ch in w if ch.isdigit())
+                    if digits_only and score is not None:
+                        v = int(digits_only)
+                        if 1 <= v <= 2000000 and str(score).replace(".", "") != digits_only:
+                            votes = v
+                            break
+
+            if score is not None and votes is not None:
+                return {"score": score, "votes": votes}
     return None
 
-def scrape_market_page(browser, product_id, code, locale):
+def scrape_market_page(browser, product_id, code, locale, keyword):
     context = browser.new_context(
         locale=locale,
         user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         viewport={"width": 1280, "height": 900}
     )
     page = context.new_page()
-    url = f"https://xbox.com{locale}/games/store/-/{product_id}"
+    url = "https://" + "www.xbox.com" + "/" + locale + "/games/store/-/" + product_id
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=25000)
         page.wait_for_timeout(2000)
@@ -101,7 +105,7 @@ def scrape_market_page(browser, product_id, code, locale):
         page.wait_for_timeout(1800)
 
         body_text = page.inner_text("body")
-        return extract_from_visible_text(body_text)
+        return parse_without_regex(body_text, keyword)
     except Exception as e:
         print(f"  [{code}] Błąd: {e}")
         return None
@@ -124,8 +128,8 @@ def main():
             print(f"Sprawdzam: {title} ({pid})")
             markets_map = {}
 
-            for code, locale in MARKETS:
-                res = scrape_market_page(browser, pid, code, locale)
+            for code, locale, keyword in MARKETS:
+                res = scrape_market_page(browser, pid, code, locale, keyword)
                 if res:
                     markets_map[code] = res
                     print(f"  [{code}] {res['score']}★ ({res['votes']} głosów)")
@@ -135,7 +139,7 @@ def main():
             update_product_markets(pid, markets_map)
             print("")
         browser.close()
-    print("Zakończono aktualizację danych rynkowych.")
+    print("Zakończono.")
 
 if __name__ == "__main__":
     main()
