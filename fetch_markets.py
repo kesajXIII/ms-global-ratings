@@ -47,37 +47,41 @@ def update_product_markets(product_id, markets_data):
     with urllib.request.urlopen(req, timeout=15) as resp:
         return resp.status
 
-def parse_aria_rating(aria_text):
-    if not aria_text:
+def extract_from_visible_text(text):
+    if not text:
         return None
-    # Szuka wzorców typu: "4.7 out of 5 ... 14250" lub "4,9 na 5 ... 305"
-    score_match = re.search(r'(\d[.,]\d)\s*(?:out of|na|von|de)\s*5', aria_text, re.IGNORECASE)
-    if not score_match:
-        return None
-    score = round(float(score_match.group(1).replace(',', '.')), 1)
-
-    # Wyciąga fragment po "5 stars / 5 gwiazdek / 5 Sternen / 5 estrellas"
-    after_five = aria_text[score_match.end():]
-    votes_match = re.search(r'(\d[\d\s\u00a0.,]*\d|\d+)', after_five)
-    if not votes_match:
+    # Szuka bloku z oceną i frazą typu "Wszystkie recenzje: 265" lub "All reviews: 14,250"
+    pattern = re.search(
+        r'(\d[.,]\d)\s*(?:/\s*5)?[\s\S]{0,120}?(?:All reviews|Wszystkie recenzje|Alle Bewertungen|Todas las opiniones|Total reviews)[^\d]{1,20}(\d[\d\s\u00a0.,]{0,10}\d|\d+)',
+        text,
+        re.IGNORECASE
+    )
+    if not pattern:
         return None
 
-    raw_votes = re.sub(r'[\s\u00a0.,]', '', votes_match.group(1))
+    score = round(float(pattern.group(1).replace(',', '.')), 1)
+    # Bierze tylko cyfry z konkretnej liczby (np. "14,250" -> "14250", "265" -> "265")
+    raw_votes = re.sub(r'[\s\u00a0.,]', '', pattern.group(2))
     if not raw_votes.isdigit():
         return None
 
     votes = int(raw_votes)
-    if votes > 0:
+    if 0 < votes < 5000000 and 1.0 <= score <= 5.0:
         return {"score": score, "votes": votes}
     return None
 
-def scrape_market_page(page, product_id, code, locale):
+def scrape_market_page(browser, product_id, code, locale):
+    context = browser.new_context(
+        locale=locale,
+        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        viewport={"width": 1280, "height": 900}
+    )
+    page = context.new_page()
     url = f"https://xbox.com{locale}/games/store/-/{product_id}"
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=25000)
         page.wait_for_timeout(2000)
 
-        # Zamknięcie ewentualnego banera cookie
         for btn_text in ["Accept", "Akceptuj", "Alle akzeptieren", "Aceptar"]:
             btn = page.locator(f"button:has-text('{btn_text}')").first
             if btn.is_visible():
@@ -85,7 +89,6 @@ def scrape_market_page(page, product_id, code, locale):
                 page.wait_for_timeout(500)
                 break
 
-        # Przejście przez bramkę wiekową (jeśli widoczna)
         year_select = page.locator("select[aria-label*='Year'], select[aria-label*='Rok'], select[name*='year']").first
         if year_select.is_visible():
             year_select.select_option("1990")
@@ -94,26 +97,20 @@ def scrape_market_page(page, product_id, code, locale):
                 submit_btn.click()
                 page.wait_for_timeout(1500)
 
-        # Przewinięcie strony, aby wyrenderować sekcję ocen
-        page.evaluate("window.scrollTo(0, document.body.scrollHeight * 0.6)")
-        page.wait_for_timeout(1500)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight * 0.65)")
+        page.wait_for_timeout(1800)
 
-        # Przeszukanie atrybutów aria-label z informacją o gwiazdkach
-        aria_elements = page.locator("[aria-label*='5']").all()
-        for el in aria_elements:
-            aria = el.get_attribute("aria-label")
-            parsed = parse_aria_rating(aria)
-            if parsed:
-                return parsed
-
-        return None
+        body_text = page.inner_text("body")
+        return extract_from_visible_text(body_text)
     except Exception as e:
-        print(f"  [{code}] Błąd ładowania: {e}")
+        print(f"  [{code}] Błąd: {e}")
         return None
+    finally:
+        context.close()
 
 def main():
     if not SUPABASE_KEY:
-        print("Brak SUPABASE_KEY w zmiennych środowiskowych!")
+        print("Brak SUPABASE_KEY!")
         return
 
     products = get_products()
@@ -121,12 +118,6 @@ def main():
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-            viewport={"width": 1280, "height": 900}
-        )
-        page = context.new_page()
-
         for prod in products:
             pid = prod["id"]
             title = prod["title"]
@@ -134,7 +125,7 @@ def main():
             markets_map = {}
 
             for code, locale in MARKETS:
-                res = scrape_market_page(page, pid, code, locale)
+                res = scrape_market_page(browser, pid, code, locale)
                 if res:
                     markets_map[code] = res
                     print(f"  [{code}] {res['score']}★ ({res['votes']} głosów)")
@@ -143,7 +134,6 @@ def main():
 
             update_product_markets(pid, markets_map)
             print("")
-
         browser.close()
     print("Zakończono aktualizację danych rynkowych.")
 
