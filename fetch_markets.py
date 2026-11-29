@@ -1,24 +1,23 @@
 import os
 import re
 import json
-import time
 import urllib.request
 from datetime import datetime, timezone
 from playwright.sync_api import sync_playwright
 
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://edrldvihfvldlcfewfmh.supabase.co")
+SUPABASE_URL = "https://supabase.co"
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 
 MARKETS = [
-    {"code": "US", "locale": "en-US", "keywords": ["All reviews", "user ratings"]},
-    {"code": "GB", "locale": "en-GB", "keywords": ["All reviews", "user ratings"]},
-    {"code": "DE", "locale": "de-DE", "keywords": ["Alle Bewertungen", "Benutzerbewertungen"]},
-    {"code": "PL", "locale": "pl-PL", "keywords": ["Wszystkie recenzje", "ocen użytkowników"]},
-    {"code": "ES", "locale": "es-ES", "keywords": ["Todas las opiniones", "calificaciones de usuarios"]}
+    ("US", "en-US"),
+    ("GB", "en-GB"),
+    ("DE", "de-DE"),
+    ("PL", "pl-PL"),
+    ("ES", "es-ES")
 ]
 
 def get_products():
-    url = f"{SUPABASE_URL}/rest/v1/products?select=id,title&order=updated_at.desc&limit=50"
+    url = f"{SUPABASE_URL}/rest/v1/products?select=id,title&order=updated_at.desc&limit=30"
     req = urllib.request.Request(
         url,
         headers={
@@ -29,7 +28,7 @@ def get_products():
     with urllib.request.urlopen(req, timeout=15) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
-def save_markets(product_id, markets_data):
+def update_product_markets(product_id, markets_data):
     url = f"{SUPABASE_URL}/rest/v1/products?id=eq.{product_id}"
     payload = json.dumps({
         "markets_data": markets_data,
@@ -46,78 +45,75 @@ def save_markets(product_id, markets_data):
         }
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
-        pass
+        return resp.status
 
-def handle_gates_and_scroll(page):
-    # 1. Zamknij baner cookies jeśli wyskoczy
-    for btn_text in ["Accept", "Akceptuj", "Akzeptieren", "Aceptar", "Agree"]:
-        try:
+def parse_aria_rating(aria_text):
+    if not aria_text:
+        return None
+    # Szuka wzorców typu: "4.7 out of 5 ... 14250" lub "4,9 na 5 ... 305"
+    score_match = re.search(r'(\d[.,]\d)\s*(?:out of|na|von|de)\s*5', aria_text, re.IGNORECASE)
+    if not score_match:
+        return None
+    score = round(float(score_match.group(1).replace(',', '.')), 1)
+
+    # Wyciąga fragment po "5 stars / 5 gwiazdek / 5 Sternen / 5 estrellas"
+    after_five = aria_text[score_match.end():]
+    votes_match = re.search(r'(\d[\d\s\u00a0.,]*\d|\d+)', after_five)
+    if not votes_match:
+        return None
+
+    raw_votes = re.sub(r'[\s\u00a0.,]', '', votes_match.group(1))
+    if not raw_votes.isdigit():
+        return None
+
+    votes = int(raw_votes)
+    if votes > 0:
+        return {"score": score, "votes": votes}
+    return None
+
+def scrape_market_page(page, product_id, code, locale):
+    url = f"https://xbox.com{locale}/games/store/-/{product_id}"
+    try:
+        page.goto(url, wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_timeout(2000)
+
+        # Zamknięcie ewentualnego banera cookie
+        for btn_text in ["Accept", "Akceptuj", "Alle akzeptieren", "Aceptar"]:
             btn = page.locator(f"button:has-text('{btn_text}')").first
-            if btn.is_visible(timeout=800):
+            if btn.is_visible():
                 btn.click()
                 page.wait_for_timeout(500)
                 break
-        except Exception:
-            pass
 
-    # 2. Obsłuż bramkę wiekową (PEGI / ESRB) ustawiając rok 1990
-    try:
-        year_select = page.locator("select[aria-label*='Year'], select[aria-label*='Rok'], select[aria-label*='Jahr'], select[aria-label*='Año'], select").all()
-        for sel in year_select:
-            options = sel.inner_text()
-            if "1990" in options:
-                sel.select_option("1990")
-                page.wait_for_timeout(300)
-                for submit_text in ["Submit", "Continue", "Prześlij", "Kontynuuj", "Weiter", "Continuar"]:
-                    sbtn = page.locator(f"button:has-text('{submit_text}')").first
-                    if sbtn.is_visible(timeout=500):
-                        sbtn.click()
-                        page.wait_for_timeout(1500)
-                        break
-                break
-    except Exception:
-        pass
-
-    # 3. Kliknij zakładkę Recenzje / Reviews jeśli jest widoczna
-    for tab_text in ["Reviews", "Recenzje", "Bewertungen", "Opiniones"]:
-        try:
-            tab = page.locator(f"[role='tab']:has-text('{tab_text}'), button:has-text('{tab_text}')").first
-            if tab.is_visible(timeout=800):
-                tab.click()
+        # Przejście przez bramkę wiekową (jeśli widoczna)
+        year_select = page.locator("select[aria-label*='Year'], select[aria-label*='Rok'], select[name*='year']").first
+        if year_select.is_visible():
+            year_select.select_option("1990")
+            submit_btn = page.locator("button[type='submit'], button:has-text('Submit'), button:has-text('Prześlij'), button:has-text('Continue')").first
+            if submit_btn.is_visible():
+                submit_btn.click()
                 page.wait_for_timeout(1500)
-                break
-        except Exception:
-            pass
 
-    # 4. Przewiń stronę w dół, aby wymusić załadowanie sekcji ocen
-    for _ in range(4):
-        page.evaluate("window.scrollBy(0, 1200)")
-        page.wait_for_timeout(700)
+        # Przewinięcie strony, aby wyrenderować sekcję ocen
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight * 0.6)")
+        page.wait_for_timeout(1500)
 
-def extract_rating_from_page(page, keywords):
-    text = page.evaluate("document.body.innerText")
-    # Szukaj wzorca typu: 4.7 ... Wszystkie recenzje: 265 lub All reviews: 1,234
-    for kw in keywords:
-        idx = text.find(kw)
-        if idx != -1:
-            snippet = text[max(0, idx - 120):min(len(text), idx + 120)]
-            # Wyciągnij liczbę głosów po słowie kluczowym
-            after = text[idx:min(len(text), idx + 80)]
-            votes_match = re.search(r'[:\s]+([0-9][0-9\s.,]*)', after)
-            # Wyciągnij ocenę 1.0 - 5.0 przed słowem kluczowym
-            before = text[max(0, idx - 100):idx]
-            score_match = re.findall(r'([1-5][.,]\d)', before)
-            if votes_match and score_match:
-                raw_votes = re.sub(r'[^0-9]', '', votes_match.group(1))
-                votes = int(raw_votes) if raw_votes else 0
-                score = float(score_match[-1].replace(',', '.'))
-                if votes > 0 and 1.0 <= score <= 5.0:
-                    return {"score": round(score, 1), "votes": votes}
-    return None
+        # Przeszukanie atrybutów aria-label z informacją o gwiazdkach
+        aria_elements = page.locator("[aria-label*='5']").all()
+        for el in aria_elements:
+            aria = el.get_attribute("aria-label")
+            parsed = parse_aria_rating(aria)
+            if parsed:
+                return parsed
+
+        return None
+    except Exception as e:
+        print(f"  [{code}] Błąd ładowania: {e}")
+        return None
 
 def main():
     if not SUPABASE_KEY:
-        print("BŁĄD: Brak zmiennej środowiskowej SUPABASE_KEY!")
+        print("Brak SUPABASE_KEY w zmiennych środowiskowych!")
         return
 
     products = get_products()
@@ -135,32 +131,21 @@ def main():
             pid = prod["id"]
             title = prod["title"]
             print(f"Sprawdzam: {title} ({pid})")
-            markets_result = {}
+            markets_map = {}
 
-            for m in MARKETS:
-                code = m["code"]
-                locale = m["locale"]
-                url = f"https://www.xbox.com/{locale}/games/store/-/{pid}"
-                try:
-                    page.goto(url, wait_until="domcontentloaded", timeout=25000)
-                    page.wait_for_timeout(2000)
-                    handle_gates_and_scroll(page)
-                    rating_data = extract_rating_from_page(page, m["keywords"])
-                    if rating_data:
-                        markets_result[code] = rating_data
-                        print(f"  [{code}] {rating_data['score']} ★ ({rating_data['votes']} głosów)")
-                    else:
-                        print(f"  [{code}] brak lub ukryte")
-                except Exception as e:
-                    print(f"  [{code}] błąd ładowania: {e}")
+            for code, locale in MARKETS:
+                res = scrape_market_page(page, pid, code, locale)
+                if res:
+                    markets_map[code] = res
+                    print(f"  [{code}] {res['score']}★ ({res['votes']} głosów)")
+                else:
+                    print(f"  [{code}] brak lub ukryte")
 
-            if markets_result:
-                save_markets(pid, markets_result)
-                print(f" -> Zapisano {len(markets_result)} rynków dla {title}\n")
-            else:
-                print(f" -> Brak nowych danych rynkowych dla {title}\n")
+            update_product_markets(pid, markets_map)
+            print("")
 
         browser.close()
+    print("Zakończono aktualizację danych rynkowych.")
 
 if __name__ == "__main__":
     main()
