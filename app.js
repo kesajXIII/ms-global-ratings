@@ -1,223 +1,280 @@
 const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
-const UI_STRINGS = {
-  pl: {
-    searchPlaceholder: "Szukaj gry lub aplikacji (np. Wiedźmin, GTA)...",
-    allPlatforms: "Wszystkie platformy",
-    globalRating: "Ocena globalna MS Store",
-    votes: "głosów",
-    marketTitle: "Oficjalne oceny MS Store według kraju",
-    communityTitle: "Oceny naszej społeczności według kraju",
-    addReviewTitle: "Dodaj swoją ocenę i opinię",
-    countryLabel: "Twój kraj",
-    ratingLabel: "Ocena (1-5)",
-    commentPlaceholder: "Napisz krótką opinię...",
-    submitBtn: "Wyślij opinię",
-    backBtn: "← Wróć do listy",
-    noReviews: "Brak opinii społeczności dla tego tytułu.",
-    noMarkets: "Brak jeszcze zebranych danych dla poszczególnych krajów (otwórz grę w sklepie z wtyczką, aby dodać swój region)."
-  },
+const TRANSLATIONS = {
   en: {
-    searchPlaceholder: "Search games or apps (e.g. Witcher, GTA)...",
-    allPlatforms: "All platforms",
-    globalRating: "MS Store Global Rating",
+    subtitle: "Real global ratings from Microsoft Store combined with community reviews by country.",
+    searchPlaceholder: "Search game or app...",
+    loading: "Loading...",
+    noGames: "No games found in database yet.",
+    globalScore: "Global MS Rating",
     votes: "votes",
-    marketTitle: "Official MS Store ratings by country",
-    communityTitle: "Community ratings by country",
-    addReviewTitle: "Add your rating & review",
-    countryLabel: "Your country",
+    officialMarkets: "Official MS Store ratings by country",
+    communityMarkets: "Community ratings by country",
+    noMarkets: "No country breakdown recorded yet.",
+    addReviewTitle: "Add your rating & comment",
+    countryLabel: "Country",
     ratingLabel: "Rating (1-5)",
-    commentPlaceholder: "Write a short review...",
-    submitBtn: "Submit review",
-    backBtn: "← Back to list",
-    noReviews: "No community reviews yet.",
-    noMarkets: "No country breakdown data yet (open this title in the store with the extension to record your region)."
+    commentPlaceholder: "Write a short review (optional)...",
+    submitBtn: "Submit Review",
+    backBtn: "← Back to all games",
+    reviewsHeader: "Community Reviews",
+    noReviews: "No community reviews yet. Be the first!"
+  },
+  pl: {
+    subtitle: "Prawdziwe globalne oceny z Microsoft Store połączone z opiniami społeczności według krajów.",
+    searchPlaceholder: "Szukaj gry lub aplikacji...",
+    loading: "Ładowanie...",
+    noGames: "Brak gier w bazie danych.",
+    globalScore: "Globalna ocena MS",
+    votes: "głosów",
+    officialMarkets: "Oficjalne oceny MS Store według kraju",
+    communityMarkets: "Oceny naszej społeczności według kraju",
+    noMarkets: "Brak zapisanych danych dla poszczególnych krajów.",
+    addReviewTitle: "Dodaj swoją ocenę i komentarz",
+    countryLabel: "Kraj",
+    ratingLabel: "Ocena (1-5)",
+    commentPlaceholder: "Napisz krótką opinię (opcjonalnie)...",
+    submitBtn: "Wyślij opinię",
+    backBtn: "← Wróć do listy gier",
+    reviewsHeader: "Opinie społeczności",
+    noReviews: "Brak opinii społeczności. Bądź pierwszy!"
   }
 };
 
-let currentLang = "pl";
+let currentLang = "en";
 let allProducts = [];
 
 function t(key) {
-  return (UI_STRINGS[currentLang] && UI_STRINGS[currentLang][key]) || UI_STRINGS.en[key] || key;
+  return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || key;
 }
 
 function formatVotes(n) {
   if (!n && n !== 0) return "0";
-  return Number(n).toLocaleString();
+  if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+  return String(n);
 }
 
-async function sbFetch(path, options = {}) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    ...options,
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": `Bearer ${SUPABASE_KEY}`,
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    }
-  });
-  if (!res.ok) throw new Error(await res.text());
+function getMainContainer() {
+  return (
+    document.getElementById("app") ||
+    document.getElementById("games-grid") ||
+    document.getElementById("content") ||
+    document.querySelector("main") ||
+    document.body
+  );
+}
+
+async function supabaseFetch(path, options = {}) {
+  const headers = {
+    apikey: SUPABASE_KEY,
+    Authorization: "Bearer " + SUPABASE_KEY,
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+  const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, headers });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`HTTP ${res.status}: ${errText}`);
+  }
   const text = await res.text();
-  return text ? JSON.parse(text) : null;
+  return text ? JSON.parse(text) : [];
 }
 
-async function loadProducts() {
-  allProducts = await sbFetch("products?select=*&order=updated_at.desc&limit=100");
-  renderList();
-}
+function renderList(products) {
+  const container = getMainContainer();
+  if (!products || products.length === 0) {
+    container.innerHTML = `<p style="color:#9ca3af; text-align:center; padding:40px;">${t("noGames")}</p>`;
+    return;
+  }
 
-function renderList() {
-  const app = document.getElementById("app");
-  if (!app) return;
+  const cardsHtml = products.map(p => {
+    const markets = p.markets_data || {};
+    const marketBadges = Object.entries(markets).map(([code, info]) => {
+      const scoreStr = (info && info.score !== null && info.score !== undefined) ? `${info.score}★` : "—★";
+      const votesStr = (info && info.votes) ? formatVotes(info.votes) : "0";
+      return `<span style="background:#1f2937; border:1px solid #374151; padding:3px 8px; border-radius:6px; font-size:12px; color:#e5e7eb;">${code}: ${scoreStr} (${votesStr})</span>`;
+    }).join(" ");
 
-  const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
-  const platform = document.getElementById("platformFilter")?.value || "all";
+    return `
+      <div onclick="openProduct('${p.id}')" style="background:#161b22; border:1px solid #30363d; border-radius:12px; padding:18px; cursor:pointer; transition:0.2s;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+          <h3 style="margin:0; font-size:18px; color:#f3f4f6;">${p.title || p.id}</h3>
+          <span style="background:#107C10; color:white; padding:4px 10px; border-radius:8px; font-weight:bold; font-size:14px; white-space:nowrap;">
+            ${p.ms_global_score || 0} / 5 ★
+          </span>
+        </div>
+        <div style="color:#9ca3af; font-size:13px; margin-top:6px;">
+          ${t("globalScore")} • ${formatVotes(p.ms_total_votes || 0)} ${t("votes")}
+        </div>
+        ${marketBadges ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;">${marketBadges}</div>` : ""}
+      </div>
+    `;
+  }).join("");
 
-  const filtered = allProducts.filter(p => {
-    const matchTitle = (p.title || "").toLowerCase().includes(query) || (p.id || "").toLowerCase().includes(query);
-    const matchPlat = platform === "all" || p.platform === platform;
-    return matchTitle && matchPlat;
-  });
-
-  app.innerHTML = `
-    <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
-      <input id="searchInput" type="text" value="${query}" placeholder="${t("searchPlaceholder")}"
-        style="flex:1; min-width:220px; padding:10px 14px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:white;">
-      <select id="platformFilter" style="padding:10px 14px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:white;">
-        <option value="all" ${platform === "all" ? "selected" : ""}>${t("allPlatforms")}</option>
-        <option value="xbox" ${platform === "xbox" ? "selected" : ""}>Xbox</option>
-        <option value="pc" ${platform === "pc" ? "selected" : ""}>PC</option>
-      </select>
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
-      ${filtered.map(p => {
-        const mCount = Object.keys(p.markets_data || {}).length;
-        return `
-          <div onclick="openProduct('${p.id}')" style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:16px; cursor:pointer;">
-            <div style="font-size:12px; color:#94a3b8; text-transform:uppercase; margin-bottom:4px;">${p.platform || "XBOX"} • ${p.id}</div>
-            <div style="font-size:17px; font-weight:bold; color:#f8fafc; margin-bottom:10px;">${p.title}</div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="color:#4ade80; font-weight:bold; font-size:16px;">★ ${p.ms_global_score || 0} / 5</span>
-              <span style="color:#cbd5e1; font-size:13px;">${formatVotes(p.ms_total_votes)} ${t("votes")}</span>
-            </div>
-            ${mCount > 0 ? `<div style="margin-top:8px; font-size:12px; color:#facc15;">🌍 ${mCount} region(s)</div>` : ""}
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-
-  document.getElementById("searchInput").oninput = renderList;
-  document.getElementById("platformFilter").onchange = renderList;
+  container.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:16px; max-width:1100px; margin:24px auto; padding:0 16px;">${cardsHtml}</div>`;
 }
 
 async function openProduct(productId) {
-  const app = document.getElementById("app");
-  const rows = await sbFetch(`products?id=eq.${productId}&select=*`);
-  const product = rows && rows[0];
-  if (!product) return;
+  const container = getMainContainer();
+  container.innerHTML = `<p style="color:#9ca3af; text-align:center; padding:40px;">${t("loading")}</p>`;
 
-  const reviews = await sbFetch(`reviews?product_id=eq.${productId}&order=created_at.desc`);
-  const markets = product.markets_data || {};
-  const marketEntries = Object.entries(markets).sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
+  try {
+    const rows = await supabaseFetch(`products?id=eq.${productId}&select=*`);
+    const p = rows[0];
+    if (!p) {
+      renderList(allProducts);
+      return;
+    }
 
-  const communityByCountry = {};
-  for (const r of (reviews || [])) {
-    if (!communityByCountry[r.country]) communityByCountry[r.country] = [];
-    communityByCountry[r.country].push(r.rating);
+    let reviews = [];
+    try {
+      reviews = await supabaseFetch(`reviews?product_id=eq.${productId}&select=*&order=created_at.desc`);
+    } catch (e) {}
+
+    const markets = p.markets_data || {};
+    const officialHtml = Object.keys(markets).length
+      ? Object.entries(markets).map(([code, info]) => {
+          const scoreStr = (info && info.score !== null && info.score !== undefined) ? `${info.score} ★` : "— ★";
+          const votesStr = (info && info.votes) ? `${info.votes.toLocaleString()} ${t("votes")}` : "";
+          return `
+            <div style="background:#1f2937; border:1px solid #374151; border-radius:8px; padding:10px 14px; min-width:110px;">
+              <div style="font-weight:bold; color:#facc15; font-size:14px;">${code}</div>
+              <div style="font-size:16px; font-weight:bold; color:white; margin-top:2px;">${scoreStr}</div>
+              <div style="font-size:12px; color:#9ca3af;">${votesStr}</div>
+            </div>
+          `;
+        }).join("")
+      : `<span style="color:#9ca3af; font-size:13px;">${t("noMarkets")}</span>`;
+
+    const reviewsHtml = reviews.length
+      ? reviews.map(r => `
+          <div style="background:#161b22; border:1px solid #30363d; border-radius:8px; padding:12px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px; color:#facc15; font-weight:bold;">
+              <span>${r.country || "GLOBAL"} • ${r.rating} / 5 ★</span>
+              <span style="color:#6b7280; font-weight:normal;">${new Date(r.created_at).toLocaleDateString()}</span>
+            </div>
+            ${r.comment ? `<p style="margin:6px 0 0; color:#e5e7eb; font-size:14px;">${r.comment}</p>` : ""}
+          </div>
+        `).join("")
+      : `<p style="color:#9ca3af; font-size:13px;">${t("noReviews")}</p>`;
+
+    container.innerHTML = `
+      <div style="max-width:850px; margin:24px auto; padding:0 16px; color:#f3f4f6;">
+        <button onclick="backToList()" style="background:#1f2937; color:white; border:1px solid #374151; padding:8px 14px; border-radius:8px; cursor:pointer; margin-bottom:16px;">${t("backBtn")}</button>
+        <div style="background:#161b22; border:1px solid #30363d; border-radius:12px; padding:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <h2 style="margin:0; font-size:24px;">${p.title}</h2>
+            <span style="background:#107C10; color:white; padding:6px 14px; border-radius:10px; font-weight:bold; font-size:18px;">
+              ${p.ms_global_score || 0} / 5 ★ (${formatVotes(p.ms_total_votes || 0)})
+            </span>
+          </div>
+
+          <h4 style="margin:22px 0 10px; color:#d1d5db;">${t("officialMarkets")}</h4>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">${officialHtml}</div>
+
+          <hr style="border:0; border-top:1px solid #30363d; margin:24px 0;">
+
+          <h4 style="margin:0 0 12px; color:#d1d5db;">${t("addReviewTitle")}</h4>
+          <form onsubmit="submitReview(event, '${p.id}')" style="display:flex; flex-direction:column; gap:10px; margin-bottom:24px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <select id="rev-country" style="background:#0d1117; color:white; border:1px solid #30363d; padding:8px; border-radius:6px;">
+                <option value="PL">PL (Poland)</option>
+                <option value="US">US (USA)</option>
+                <option value="GB">GB (UK)</option>
+                <option value="DE">DE (Germany)</option>
+                <option value="ES">ES (Spain)</option>
+                <option value="FR">FR (France)</option>
+              </select>
+              <select id="rev-rating" style="background:#0d1117; color:white; border:1px solid #30363d; padding:8px; border-radius:6px;">
+                <option value="5">5 ★</option>
+                <option value="4">4 ★</option>
+                <option value="3">3 ★</option>
+                <option value="2">2 ★</option>
+                <option value="1">1 ★</option>
+              </select>
+            </div>
+            <textarea id="rev-comment" rows="2" placeholder="${t("commentPlaceholder")}" style="background:#0d1117; color:white; border:1px solid #30363d; padding:10px; border-radius:6px; font-family:inherit;"></textarea>
+            <button type="submit" style="align-self:flex-start; background:#107C10; color:white; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer;">${t("submitBtn")}</button>
+          </form>
+
+          <h4 style="margin:0 0 12px; color:#d1d5db;">${t("reviewsHeader")}</h4>
+          ${reviewsHtml}
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    container.innerHTML = `<p style="color:#f87171; text-align:center; padding:40px;">Error: ${err.message}</p>`;
+  }
+}
+
+async function submitReview(e, productId) {
+  e.preventDefault();
+  const country = document.getElementById("rev-country").value;
+  const rating = parseInt(document.getElementById("rev-rating").value, 10);
+  const comment = document.getElementById("rev-comment").value.trim();
+
+  try {
+    await supabaseFetch("reviews", {
+      method: "POST",
+      body: JSON.stringify({ product_id: productId, country, rating, comment })
+    });
+    openProduct(productId);
+  } catch (err) {
+    alert("Error saving review: " + err.message);
+  }
+}
+
+function backToList() {
+  window.history.replaceState({}, "", window.location.pathname);
+  renderList(allProducts);
+}
+
+async function initApp() {
+  const container = getMainContainer();
+  if (SUPABASE_KEY.includes("TUTAJ_WKLEJ")) {
+    container.innerHTML = `<p style="color:#facc15; text-align:center; padding:40px; font-weight:bold;">Wklej swój klucz anon (eyJ...) w 2. linijce pliku app.js!</p>`;
+    return;
   }
 
-  app.innerHTML = `
-    <button onclick="renderList()" style="background:#334155; color:white; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; margin-bottom:16px;">${t("backBtn")}</button>
-    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:20px;">
-      <div style="font-size:13px; color:#94a3b8;">${product.platform?.toUpperCase()} • ID: ${product.id}</div>
-      <h2 style="margin:6px 0 12px 0; color:white;">${product.title}</h2>
-      <div style="font-size:20px; color:#4ade80; font-weight:bold;">
-        ${t("globalRating")}: ★ ${product.ms_global_score || 0} / 5 (${formatVotes(product.ms_total_votes)} ${t("votes")})
-      </div>
-    </div>
+  const searchInput = document.querySelector("input[type='text'], input[type='search'], #search");
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = allProducts.filter(p => (p.title || "").toLowerCase().includes(q) || (p.id || "").toLowerCase().includes(q));
+      renderList(filtered);
+    });
+  }
 
-    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:20px;">
-      <h3 style="margin-top:0; color:#facc15;">🌍 ${t("marketTitle")}</h3>
-      ${marketEntries.length > 0 ? `
-        <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          ${marketEntries.map(([code, info]) => {
-            const scoreDisplay = (info.score !== null && info.score !== undefined) ? `★ ${info.score}` : `★ —`;
-            return `
-              <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px 14px; min-width:110px;">
-                <div style="font-weight:bold; color:#38bdf8; font-size:14px;">${code}</div>
-                <div style="color:#4ade80; font-weight:bold; font-size:16px;">${scoreDisplay}</div>
-                <div style="color:#94a3b8; font-size:12px;">${formatVotes(info.votes)} ${t("votes")}</div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      ` : `<p style="color:#94a3b8; margin:0;">${t("noMarkets")}</p>`}
-    </div>
-
-    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:20px;">
-      <h3 style="margin-top:0; color:#38bdf8;">👥 ${t("communityTitle")}</h3>
-      ${Object.keys(communityByCountry).length > 0 ? `
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-          ${Object.entries(communityByCountry).map(([c, arr]) => {
-            const avg = (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
-            return `<div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 12px;"><b>${c}:</b> ★ ${avg} (${arr.length})</div>`;
-          }).join("")}
-        </div>
-      ` : ""}
-      ${(reviews || []).length > 0 ? reviews.map(r => `
-        <div style="border-top:1px solid #334155; padding:10px 0;">
-          <div style="font-size:13px; color:#facc15;"><b>${r.country}</b> • ★ ${r.rating}/5</div>
-          <div style="color:#e2e8f0; margin-top:4px;">${r.comment || ""}</div>
-        </div>
-      `).join("") : `<p style="color:#94a3b8; margin:0;">${t("noReviews")}</p>`}
-    </div>
-
-    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px;">
-      <h3 style="margin-top:0; color:white;">✍️ ${t("addReviewTitle")}</h3>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-        <select id="revCountry" style="padding:8px 12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
-          <option value="PL">PL</option><option value="US">US</option><option value="GB">GB</option>
-          <option value="DE">DE</option><option value="ES">ES</option><option value="FR">FR</option>
-          <option value="TR">TR</option><option value="BR">BR</option><option value="JP">JP</option>
-        </select>
-        <select id="revRating" style="padding:8px 12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
-          <option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option>
-          <option value="2">2 ★</option><option value="1">1 ★</option>
-        </select>
-      </div>
-      <textarea id="revComment" rows="3" placeholder="${t("commentPlaceholder")}"
-        style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155; margin-bottom:10px;"></textarea>
-      <button onclick="submitReview('${productId}')" style="background:#107C10; color:white; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer;">${t("submitBtn")}</button>
-    </div>
-  `;
-}
-
-async function submitReview(productId) {
-  const country = document.getElementById("revCountry").value;
-  const rating = parseInt(document.getElementById("revRating").value, 10);
-  const comment = document.getElementById("revComment").value.trim();
-
-  await sbFetch("reviews", {
-    method: "POST",
-    body: JSON.stringify({ product_id: productId, country, rating, comment })
-  });
-  openProduct(productId);
-}
-
-window.addEventListener("DOMContentLoaded", async () => {
-  const langSelect = document.getElementById("langSelect");
+  const langSelect = document.querySelector("select");
   if (langSelect) {
-    currentLang = langSelect.value || "pl";
-    langSelect.onchange = () => {
-      currentLang = langSelect.value;
-      renderList();
-    };
+    langSelect.addEventListener("change", (e) => {
+      const val = e.target.value.toLowerCase();
+      currentLang = val.startsWith("pl") ? "pl" : "en";
+      renderList(allProducts);
+    });
   }
-  await loadProducts();
-  const params = new URLSearchParams(window.location.search);
-  const pid = params.get("id");
-  if (pid) openProduct(pid.toUpperCase());
-});
+
+  try {
+    allProducts = await supabaseFetch("products?select=*&order=updated_at.desc");
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get("id");
+    if (idParam) {
+      openProduct(idParam.toUpperCase());
+    } else {
+      renderList(allProducts);
+    }
+  } catch (err) {
+    container.innerHTML = `<p style="color:#f87171; text-align:center; padding:40px;">Błąd połączenia z bazą: ${err.message}</p>`;
+  }
+}
+
+window.openProduct = openProduct;
+window.submitReview = submitReview;
+window.backToList = backToList;
+
+document.addEventListener("DOMContentLoaded", initApp);
+if (document.readyState === "complete" || document.readyState === "interactive") {
+  initApp();
+}
