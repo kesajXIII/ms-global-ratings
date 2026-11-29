@@ -1,309 +1,223 @@
 const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
-const WEB_I18N = {
-  en: {
-    subtitle: "Real global ratings from Microsoft Store combined with community reviews by country.",
-    search: "Search game or app...",
-    votesCard: (n) => `${n} global<br>votes`,
-    globalLabel: "Global MS Store Rating",
-    commLabel: "Community Rating",
-    noVotes: "No votes",
-    msMarketsTitle: "Official MS Store ratings by country:",
-    noMsMarkets: "Official country breakdown is being updated or hidden by MS for this title.",
-    countryBreakdown: "Community ratings by country:",
-    noCountryData: "No country votes yet — be the first to rate from your country!",
-    addRating: "Add your rating (1–5 ★)",
-    nickPlaceholder: "Your nickname",
-    selectCountry: "🌍 Select country (required)*",
-    commentPlaceholder: "Your short review (optional)...",
-    submitBtn: "Submit rating",
-    reviewsHeader: "Player reviews:",
-    noReviews: "Be the first to review this title!",
-    alertCountry: "Please select your country before submitting a rating!"
-  },
+const UI_STRINGS = {
   pl: {
-    subtitle: "Prawdziwe globalne oceny z Microsoft Store połączone z opiniami społeczności według kraju.",
-    search: "Szukaj gry lub aplikacji...",
-    votesCard: (n) => `${n} głosów<br>ze świata`,
-    globalLabel: "Globalna ocena MS Store",
-    commLabel: "Ocena społeczności",
-    noVotes: "Brak głosów",
-    msMarketsTitle: "Oficjalne oceny MS Store według kraju:",
-    noMsMarkets: "Rozbicie na kraje w MS Store jest w trakcie aktualizacji lub ukryte przez Microsoft.",
-    countryBreakdown: "Oceny naszej społeczności według kraju:",
-    noCountryData: "Brak głosów z poszczególnych krajów — zagłosuj jako pierwszy!",
-    addRating: "Dodaj swoją ocenę (1–5 ★)",
-    nickPlaceholder: "Twój nick (np. Marek)",
-    selectCountry: "🌍 Wybierz kraj (wymagane)*",
-    commentPlaceholder: "Twoja krótka opinia (opcjonalnie)...",
-    submitBtn: "Opublikuj ocenę",
-    reviewsHeader: "Opinie graczy:",
-    noReviews: "Bądź pierwszą osobą, która oceni ten tytuł!",
-    alertCountry: "Wybierz swój kraj z listy przed dodaniem oceny!"
+    searchPlaceholder: "Szukaj gry lub aplikacji (np. Wiedźmin, GTA)...",
+    allPlatforms: "Wszystkie platformy",
+    globalRating: "Ocena globalna MS Store",
+    votes: "głosów",
+    marketTitle: "Oficjalne oceny MS Store według kraju",
+    communityTitle: "Oceny naszej społeczności według kraju",
+    addReviewTitle: "Dodaj swoją ocenę i opinię",
+    countryLabel: "Twój kraj",
+    ratingLabel: "Ocena (1-5)",
+    commentPlaceholder: "Napisz krótką opinię...",
+    submitBtn: "Wyślij opinię",
+    backBtn: "← Wróć do listy",
+    noReviews: "Brak opinii społeczności dla tego tytułu.",
+    noMarkets: "Brak jeszcze zebranych danych dla poszczególnych krajów (otwórz grę w sklepie z wtyczką, aby dodać swój region)."
   },
-  es: {
-    subtitle: "Calificaciones globales reales de Microsoft Store combinadas con opiniones por país.",
-    search: "Buscar juego o aplicación...",
-    votesCard: (n) => `${n} votos<br>globales`,
-    globalLabel: "Calificación global MS Store",
-    commLabel: "Calificación comunidad",
-    noVotes: "Sin votos",
-    msMarketsTitle: "Calificaciones oficiales de MS Store por país:",
-    noMsMarkets: "El desglose oficial por país se está actualizando o está oculto por MS.",
-    countryBreakdown: "Calificaciones de la comunidad por país:",
-    noCountryData: "Aún no hay votos por país — ¡sé el primero en calificar!",
-    addRating: "Añade tu calificación (1–5 ★)",
-    nickPlaceholder: "Tu apodo",
-    selectCountry: "🌍 Selecciona país (obligatorio)*",
-    commentPlaceholder: "Tu breve opinión (opcional)...",
-    submitBtn: "Publicar calificación",
-    reviewsHeader: "Opiniones de jugadores:",
-    noReviews: "¡Sé el primero en opinar sobre este título!",
-    alertCountry: "¡Por favor selecciona tu país antes de publicar!"
-  },
-  zh: {
-    subtitle: "来自 Microsoft Store 的真实全球评分以及按国家/地区划分的玩家评价。",
-    search: "搜索游戏或应用...",
-    votesCard: (n) => `${n} 个全球<br>评分`,
-    globalLabel: "MS Store 全球评分",
-    commLabel: "社区评分",
-    noVotes: "暂无评分",
-    msMarketsTitle: "MS Store 各国家/地区官方评分：",
-    noMsMarkets: "官方国家/地区评分正在更新中或已被微软隐藏。",
-    countryBreakdown: "按国家/地区划分的社区评分：",
-    noCountryData: "暂无国家评分数据 — 成为第一个评分的玩家！",
-    addRating: "添加您的评分 (1–5 ★)",
-    nickPlaceholder: "您的昵称",
-    selectCountry: "🌍 选择国家/地区 (必填)*",
-    commentPlaceholder: "简短评价（可选）...",
-    submitBtn: "提交评分",
-    reviewsHeader: "玩家评价：",
-    noReviews: "成为第一个评价此作品的人！",
-    alertCountry: "提交评分前请先选择您的国家/地区！"
-  },
-  ru: {
-    subtitle: "Реальные глобальные оценки из Microsoft Store и отзывы сообщества по странам.",
-    search: "Поиск игры или приложения...",
-    votesCard: (n) => `${n} оценок<br>в мире`,
-    globalLabel: "Глобальная оценка MS Store",
-    commLabel: "Оценка сообщества",
-    noVotes: "Нет оценок",
-    msMarketsTitle: "Официальные оценки MS Store по странам:",
-    noMsMarkets: "Официальная разбивка по странам обновляется или скрыта Microsoft.",
-    countryBreakdown: "Оценки сообщества по странам:",
-    noCountryData: "Пока нет оценок по странам — станьте первым!",
-    addRating: "Добавить свою оценку (1–5 ★)",
-    nickPlaceholder: "Ваш ник",
-    selectCountry: "🌍 Выберите страну (обязательно)*",
-    commentPlaceholder: "Ваш краткий отзыв (необязательно)...",
-    submitBtn: "Опубликовать оценку",
-    reviewsHeader: "Отзывы игроков:",
-    noReviews: "Станьте первым, кто оценит эту игру!",
-    alertCountry: "Пожалуйста, выберите вашу страну перед отправкой оценки!"
+  en: {
+    searchPlaceholder: "Search games or apps (e.g. Witcher, GTA)...",
+    allPlatforms: "All platforms",
+    globalRating: "MS Store Global Rating",
+    votes: "votes",
+    marketTitle: "Official MS Store ratings by country",
+    communityTitle: "Community ratings by country",
+    addReviewTitle: "Add your rating & review",
+    countryLabel: "Your country",
+    ratingLabel: "Rating (1-5)",
+    commentPlaceholder: "Write a short review...",
+    submitBtn: "Submit review",
+    backBtn: "← Back to list",
+    noReviews: "No community reviews yet.",
+    noMarkets: "No country breakdown data yet (open this title in the store with the extension to record your region)."
   }
 };
 
-let currentLang = "en";
+let currentLang = "pl";
 let allProducts = [];
-let currentProductId = null;
 
-function initLang() {
-  const saved = localStorage.getItem("ms_web_lang");
-  const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
-  currentLang = saved || (WEB_I18N[nav] ? nav : "en");
-  document.getElementById("langSelect").value = currentLang;
-  applyTranslations();
+function t(key) {
+  return (UI_STRINGS[currentLang] && UI_STRINGS[currentLang][key]) || UI_STRINGS.en[key] || key;
 }
 
-function changeLang(lang) {
-  currentLang = lang;
-  localStorage.setItem("ms_web_lang", lang);
-  applyTranslations();
-  renderGrid(allProducts);
-  if (currentProductId) openModal(currentProductId);
+function formatVotes(n) {
+  if (!n && n !== 0) return "0";
+  return Number(n).toLocaleString();
 }
 
-function applyTranslations() {
-  const t = WEB_I18N[currentLang];
-  document.getElementById("tSubtitle").textContent = t.subtitle;
-  document.getElementById("searchInput").placeholder = t.search;
-  document.getElementById("tGlobalLabel").textContent = t.globalLabel;
-  document.getElementById("tCommLabel").textContent = t.commLabel;
-  document.getElementById("tCountryBreakdown").textContent = t.countryBreakdown;
-  document.getElementById("tAddRatingTitle").textContent = t.addRating;
-  document.getElementById("revAuthor").placeholder = t.nickPlaceholder;
-  document.getElementById("revCountry").options.item(0).text = t.selectCountry;
-  document.getElementById("revComment").placeholder = t.commentPlaceholder;
-  document.getElementById("tSubmitBtn").textContent = t.submitBtn;
-  document.getElementById("tReviewsHeader").textContent = t.reviewsHeader;
+async function sbFetch(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
 }
 
 async function loadProducts() {
-  const url = SUPABASE_URL + "/rest/v1/products?select=*&order=updated_at.desc";
-  const res = await fetch(url, {
-    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+  allProducts = await sbFetch("products?select=*&order=updated_at.desc&limit=100");
+  renderList();
+}
+
+function renderList() {
+  const app = document.getElementById("app");
+  if (!app) return;
+
+  const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
+  const platform = document.getElementById("platformFilter")?.value || "all";
+
+  const filtered = allProducts.filter(p => {
+    const matchTitle = (p.title || "").toLowerCase().includes(query) || (p.id || "").toLowerCase().includes(query);
+    const matchPlat = platform === "all" || p.platform === platform;
+    return matchTitle && matchPlat;
   });
-  allProducts = await res.json();
-  renderGrid(allProducts);
 
-  const urlId = new URLSearchParams(window.location.search).get("id");
-  if (urlId) openModal(urlId.toUpperCase());
-}
-
-function renderGrid(list) {
-  const t = WEB_I18N[currentLang];
-  const grid = document.getElementById("productsGrid");
-  if (!list || list.length === 0) {
-    grid.innerHTML = "<p>No products yet.</p>";
-    return;
-  }
-  grid.innerHTML = list.map(p => `
-    <div class="card" onclick="openModal('${p.id}')">
-      <div>
-        <span class="badge ${p.platform === 'xbox' ? 'xbox' : ''}">${p.platform || 'MS STORE'}</span>
-        <h3>${p.title}</h3>
-      </div>
-      <div class="score-row">
-        <div class="big-score">${p.ms_global_score || '0.0'} / 5 ★</div>
-        <div class="votes">${t.votesCard(p.ms_total_votes || 0)}</div>
-      </div>
+  app.innerHTML = `
+    <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+      <input id="searchInput" type="text" value="${query}" placeholder="${t("searchPlaceholder")}"
+        style="flex:1; min-width:220px; padding:10px 14px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:white;">
+      <select id="platformFilter" style="padding:10px 14px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:white;">
+        <option value="all" ${platform === "all" ? "selected" : ""}>${t("allPlatforms")}</option>
+        <option value="xbox" ${platform === "xbox" ? "selected" : ""}>Xbox</option>
+        <option value="pc" ${platform === "pc" ? "selected" : ""}>PC</option>
+      </select>
     </div>
-  `).join("");
-}
-
-function filterProducts() {
-  const q = document.getElementById("searchInput").value.toLowerCase();
-  const filtered = allProducts.filter(p => p.title.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
-  renderGrid(filtered);
-}
-
-async function openModal(id) {
-  const p = allProducts.find(item => item.id === id);
-  if (!p) return;
-  currentProductId = id;
-  const t = WEB_I18N[currentLang];
-
-  document.getElementById("mPlatform").textContent = (p.platform || "MS STORE").toUpperCase();
-  document.getElementById("mTitle").textContent = p.title;
-  document.getElementById("mId").textContent = "ID: " + p.id;
-  document.getElementById("mGlobalScore").textContent = `${p.ms_global_score || 0} / 5 ★ (${p.ms_total_votes || 0})`;
-
-  let msBox = document.getElementById("mOfficialMarkets");
-  if (!msBox) {
-    msBox = document.createElement("div");
-    msBox.id = "mOfficialMarkets";
-    msBox.style.marginBottom = "18px";
-    const target = document.getElementById("tCountryBreakdown");
-    target.parentNode.insertBefore(msBox, target);
-  }
-
-  if (p.markets_data && Object.keys(p.markets_data).length > 0) {
-    msBox.innerHTML = `
-      <h4 style="margin-bottom:8px;">${t.msMarketsTitle}</h4>
-      <div class="markets-grid">
-        ${Object.entries(p.markets_data).map(([code, val]) => `
-          <div class="market-pill">
-            <div style="font-weight:bold; color:#facc15;">${code}</div>
-            <div style="font-size:16px; font-weight:bold;">${Number(val.score).toFixed(1)} ★</div>
-            <div style="font-size:11px; color:var(--muted);">${val.votes}</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
+      ${filtered.map(p => {
+        const mCount = Object.keys(p.markets_data || {}).length;
+        return `
+          <div onclick="openProduct('${p.id}')" style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:16px; cursor:pointer;">
+            <div style="font-size:12px; color:#94a3b8; text-transform:uppercase; margin-bottom:4px;">${p.platform || "XBOX"} • ${p.id}</div>
+            <div style="font-size:17px; font-weight:bold; color:#f8fafc; margin-bottom:10px;">${p.title}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="color:#4ade80; font-weight:bold; font-size:16px;">★ ${p.ms_global_score || 0} / 5</span>
+              <span style="color:#cbd5e1; font-size:13px;">${formatVotes(p.ms_total_votes)} ${t("votes")}</span>
+            </div>
+            ${mCount > 0 ? `<div style="margin-top:8px; font-size:12px; color:#facc15;">🌍 ${mCount} region(s)</div>` : ""}
           </div>
-        `).join("")}
-      </div>
-    `;
-  } else {
-    msBox.innerHTML = `
-      <h4 style="margin-bottom:6px;">${t.msMarketsTitle}</h4>
-      <p style="color:var(--muted); font-size:13px;">${t.noMsMarkets}</p>
-    `;
-  }
-
-  document.getElementById("modalBg").style.display = "block";
-  loadReviews(id);
-}
-
-function closeModal() {
-  document.getElementById("modalBg").style.display = "none";
-  currentProductId = null;
-}
-
-async function loadReviews(productId) {
-  const t = WEB_I18N[currentLang];
-  const url = SUPABASE_URL + "/rest/v1/community_reviews?product_id=eq." + productId + "&select=*&order=created_at.desc";
-  const res = await fetch(url, {
-    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
-  });
-  const reviews = await res.json();
-  const listDiv = document.getElementById("mReviewsList");
-  const commScoreDiv = document.getElementById("mCommScore");
-  const mDiv = document.getElementById("mMarkets");
-
-  if (!reviews || reviews.length === 0) {
-    commScoreDiv.textContent = t.noVotes;
-    mDiv.innerHTML = `<p style='color:var(--muted); font-size:13px; grid-column: 1/-1;'>${t.noCountryData}</p>`;
-    listDiv.innerHTML = `<p style='color:var(--muted); font-size:13px; margin-top:8px;'>${t.noReviews}</p>`;
-    return;
-  }
-
-  const avg = (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1);
-  commScoreDiv.textContent = `${avg} / 5 ★ (${reviews.length})`;
-
-  const byCountry = {};
-  for (const r of reviews) {
-    const c = r.country || "OTHER";
-    if (!byCountry[c]) byCountry[c] = { sum: 0, count: 0 };
-    byCountry[c].sum += r.rating;
-    byCountry[c].count += 1;
-  }
-
-  mDiv.innerHTML = Object.entries(byCountry).map(([code, data]) => `
-    <div class="market-pill">
-      <div style="font-weight:bold; color:#4ade80;">${code}</div>
-      <div style="font-size:16px; font-weight:bold;">${(data.sum / data.count).toFixed(1)} ★</div>
-      <div style="font-size:11px; color:var(--muted);">${data.count}</div>
+        `;
+      }).join("")}
     </div>
-  `).join("");
+  `;
 
-  listDiv.innerHTML = reviews.map(r => `
-    <div class="review-item">
-      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
-        <strong>${r.author_name || 'Gamer'} <span style="background:#262b36; padding:2px 6px; border-radius:4px; font-size:11px; margin-left:6px; color:#4ade80;">${r.country || '🌐'}</span></strong>
-        <span style="color:#facc15; font-weight:bold;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-      </div>
-      ${r.comment ? `<p style="font-size:14px; color:#d1d5db;">${r.comment}</p>` : ""}
-    </div>
-  `).join("");
+  document.getElementById("searchInput").oninput = renderList;
+  document.getElementById("platformFilter").onchange = renderList;
 }
 
-async function submitReview() {
-  if (!currentProductId) return;
-  const t = WEB_I18N[currentLang];
+async function openProduct(productId) {
+  const app = document.getElementById("app");
+  const rows = await sbFetch(`products?id=eq.${productId}&select=*`);
+  const product = rows && rows[0];
+  if (!product) return;
+
+  const reviews = await sbFetch(`reviews?product_id=eq.${productId}&order=created_at.desc`);
+  const markets = product.markets_data || {};
+  const marketEntries = Object.entries(markets).sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
+
+  const communityByCountry = {};
+  for (const r of (reviews || [])) {
+    if (!communityByCountry[r.country]) communityByCountry[r.country] = [];
+    communityByCountry[r.country].push(r.rating);
+  }
+
+  app.innerHTML = `
+    <button onclick="renderList()" style="background:#334155; color:white; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; margin-bottom:16px;">${t("backBtn")}</button>
+    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:20px;">
+      <div style="font-size:13px; color:#94a3b8;">${product.platform?.toUpperCase()} • ID: ${product.id}</div>
+      <h2 style="margin:6px 0 12px 0; color:white;">${product.title}</h2>
+      <div style="font-size:20px; color:#4ade80; font-weight:bold;">
+        ${t("globalRating")}: ★ ${product.ms_global_score || 0} / 5 (${formatVotes(product.ms_total_votes)} ${t("votes")})
+      </div>
+    </div>
+
+    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:20px;">
+      <h3 style="margin-top:0; color:#facc15;">🌍 ${t("marketTitle")}</h3>
+      ${marketEntries.length > 0 ? `
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          ${marketEntries.map(([code, info]) => {
+            const scoreDisplay = (info.score !== null && info.score !== undefined) ? `★ ${info.score}` : `★ —`;
+            return `
+              <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px 14px; min-width:110px;">
+                <div style="font-weight:bold; color:#38bdf8; font-size:14px;">${code}</div>
+                <div style="color:#4ade80; font-weight:bold; font-size:16px;">${scoreDisplay}</div>
+                <div style="color:#94a3b8; font-size:12px;">${formatVotes(info.votes)} ${t("votes")}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `<p style="color:#94a3b8; margin:0;">${t("noMarkets")}</p>`}
+    </div>
+
+    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px; margin-bottom:20px;">
+      <h3 style="margin-top:0; color:#38bdf8;">👥 ${t("communityTitle")}</h3>
+      ${Object.keys(communityByCountry).length > 0 ? `
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          ${Object.entries(communityByCountry).map(([c, arr]) => {
+            const avg = (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
+            return `<div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 12px;"><b>${c}:</b> ★ ${avg} (${arr.length})</div>`;
+          }).join("")}
+        </div>
+      ` : ""}
+      ${(reviews || []).length > 0 ? reviews.map(r => `
+        <div style="border-top:1px solid #334155; padding:10px 0;">
+          <div style="font-size:13px; color:#facc15;"><b>${r.country}</b> • ★ ${r.rating}/5</div>
+          <div style="color:#e2e8f0; margin-top:4px;">${r.comment || ""}</div>
+        </div>
+      `).join("") : `<p style="color:#94a3b8; margin:0;">${t("noReviews")}</p>`}
+    </div>
+
+    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:20px;">
+      <h3 style="margin-top:0; color:white;">✍️ ${t("addReviewTitle")}</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <select id="revCountry" style="padding:8px 12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
+          <option value="PL">PL</option><option value="US">US</option><option value="GB">GB</option>
+          <option value="DE">DE</option><option value="ES">ES</option><option value="FR">FR</option>
+          <option value="TR">TR</option><option value="BR">BR</option><option value="JP">JP</option>
+        </select>
+        <select id="revRating" style="padding:8px 12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
+          <option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option>
+          <option value="2">2 ★</option><option value="1">1 ★</option>
+        </select>
+      </div>
+      <textarea id="revComment" rows="3" placeholder="${t("commentPlaceholder")}"
+        style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155; margin-bottom:10px;"></textarea>
+      <button onclick="submitReview('${productId}')" style="background:#107C10; color:white; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer;">${t("submitBtn")}</button>
+    </div>
+  `;
+}
+
+async function submitReview(productId) {
   const country = document.getElementById("revCountry").value;
-
-  if (!country) {
-    alert(t.alertCountry);
-    document.getElementById("revCountry").focus();
-    return;
-  }
-
-  const author = document.getElementById("revAuthor").value.trim() || "Gamer";
-  const rating = parseInt(document.getElementById("revRating").value);
+  const rating = parseInt(document.getElementById("revRating").value, 10);
   const comment = document.getElementById("revComment").value.trim();
 
-  const url = SUPABASE_URL + "/rest/v1/community_reviews";
-  await fetch(url, {
+  await sbFetch("reviews", {
     method: "POST",
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + SUPABASE_KEY,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ product_id: currentProductId, author_name: author, country, rating, comment })
+    body: JSON.stringify({ product_id: productId, country, rating, comment })
   });
-
-  document.getElementById("revComment").value = "";
-  loadReviews(currentProductId);
+  openProduct(productId);
 }
 
-initLang();
-loadProducts();
+window.addEventListener("DOMContentLoaded", async () => {
+  const langSelect = document.getElementById("langSelect");
+  if (langSelect) {
+    currentLang = langSelect.value || "pl";
+    langSelect.onchange = () => {
+      currentLang = langSelect.value;
+      renderList();
+    };
+  }
+  await loadProducts();
+  const params = new URLSearchParams(window.location.search);
+  const pid = params.get("id");
+  if (pid) openProduct(pid.toUpperCase());
+});
