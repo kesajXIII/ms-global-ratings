@@ -9,7 +9,9 @@ const WEB_I18N = {
     globalLabel: "Global MS Store Rating",
     commLabel: "Community Rating",
     noVotes: "No votes",
-    countryBreakdown: "Community ratings by country (MS blocks country split in public API):",
+    msMarketsTitle: "Official MS Store ratings by country:",
+    noMsMarkets: "Official country breakdown is being updated or hidden by MS for this title.",
+    countryBreakdown: "Community ratings by country:",
     noCountryData: "No country votes yet — be the first to rate from your country!",
     addRating: "Add your rating (1–5 ★)",
     nickPlaceholder: "Your nickname",
@@ -27,7 +29,9 @@ const WEB_I18N = {
     globalLabel: "Globalna ocena MS Store",
     commLabel: "Ocena społeczności",
     noVotes: "Brak głosów",
-    countryBreakdown: "Oceny naszej społeczności według kraju (MS blokuje podział na kraje w API):",
+    msMarketsTitle: "Oficjalne oceny MS Store według kraju:",
+    noMsMarkets: "Rozbicie na kraje w MS Store jest w trakcie aktualizacji lub ukryte przez Microsoft.",
+    countryBreakdown: "Oceny naszej społeczności według kraju:",
     noCountryData: "Brak głosów z poszczególnych krajów — zagłosuj jako pierwszy!",
     addRating: "Dodaj swoją ocenę (1–5 ★)",
     nickPlaceholder: "Twój nick (np. Marek)",
@@ -45,7 +49,9 @@ const WEB_I18N = {
     globalLabel: "Calificación global MS Store",
     commLabel: "Calificación comunidad",
     noVotes: "Sin votos",
-    countryBreakdown: "Calificaciones de la comunidad por país (MS bloquea el desglose en su API):",
+    msMarketsTitle: "Calificaciones oficiales de MS Store por país:",
+    noMsMarkets: "El desglose oficial por país se está actualizando o está oculto por MS.",
+    countryBreakdown: "Calificaciones de la comunidad por país:",
     noCountryData: "Aún no hay votos por país — ¡sé el primero en calificar!",
     addRating: "Añade tu calificación (1–5 ★)",
     nickPlaceholder: "Tu apodo",
@@ -63,7 +69,9 @@ const WEB_I18N = {
     globalLabel: "MS Store 全球评分",
     commLabel: "社区评分",
     noVotes: "暂无评分",
-    countryBreakdown: "按国家/地区划分的社区评分（微软官方 API 隐藏了国家分布）：",
+    msMarketsTitle: "MS Store 各国家/地区官方评分：",
+    noMsMarkets: "官方国家/地区评分正在更新中或已被微软隐藏。",
+    countryBreakdown: "按国家/地区划分的社区评分：",
     noCountryData: "暂无国家评分数据 — 成为第一个评分的玩家！",
     addRating: "添加您的评分 (1–5 ★)",
     nickPlaceholder: "您的昵称",
@@ -81,7 +89,9 @@ const WEB_I18N = {
     globalLabel: "Глобальная оценка MS Store",
     commLabel: "Оценка сообщества",
     noVotes: "Нет оценок",
-    countryBreakdown: "Оценки сообщества по странам (MS скрывает разбивку по странам в API):",
+    msMarketsTitle: "Официальные оценки MS Store по странам:",
+    noMsMarkets: "Официальная разбивка по странам обновляется или скрыта Microsoft.",
+    countryBreakdown: "Оценки сообщества по странам:",
     noCountryData: "Пока нет оценок по странам — станьте первым!",
     addRating: "Добавить свою оценку (1–5 ★)",
     nickPlaceholder: "Ваш ник",
@@ -132,10 +142,7 @@ function applyTranslations() {
 async function loadProducts() {
   const url = SUPABASE_URL + "/rest/v1/products?select=*&order=updated_at.desc";
   const res = await fetch(url, {
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + SUPABASE_KEY
-    }
+    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
   });
   allProducts = await res.json();
   renderGrid(allProducts);
@@ -175,11 +182,41 @@ async function openModal(id) {
   const p = allProducts.find(item => item.id === id);
   if (!p) return;
   currentProductId = id;
+  const t = WEB_I18N[currentLang];
 
   document.getElementById("mPlatform").textContent = (p.platform || "MS STORE").toUpperCase();
   document.getElementById("mTitle").textContent = p.title;
   document.getElementById("mId").textContent = "ID: " + p.id;
   document.getElementById("mGlobalScore").textContent = `${p.ms_global_score || 0} / 5 ★ (${p.ms_total_votes || 0})`;
+
+  let msBox = document.getElementById("mOfficialMarkets");
+  if (!msBox) {
+    msBox = document.createElement("div");
+    msBox.id = "mOfficialMarkets";
+    msBox.style.marginBottom = "18px";
+    const target = document.getElementById("tCountryBreakdown");
+    target.parentNode.insertBefore(msBox, target);
+  }
+
+  if (p.markets_data && Object.keys(p.markets_data).length > 0) {
+    msBox.innerHTML = `
+      <h4 style="margin-bottom:8px;">${t.msMarketsTitle}</h4>
+      <div class="markets-grid">
+        ${Object.entries(p.markets_data).map(([code, val]) => `
+          <div class="market-pill">
+            <div style="font-weight:bold; color:#facc15;">${code}</div>
+            <div style="font-size:16px; font-weight:bold;">${Number(val.score).toFixed(1)} ★</div>
+            <div style="font-size:11px; color:var(--muted);">${val.votes}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  } else {
+    msBox.innerHTML = `
+      <h4 style="margin-bottom:6px;">${t.msMarketsTitle}</h4>
+      <p style="color:var(--muted); font-size:13px;">${t.noMsMarkets}</p>
+    `;
+  }
 
   document.getElementById("modalBg").style.display = "block";
   loadReviews(id);
@@ -194,10 +231,7 @@ async function loadReviews(productId) {
   const t = WEB_I18N[currentLang];
   const url = SUPABASE_URL + "/rest/v1/community_reviews?product_id=eq." + productId + "&select=*&order=created_at.desc";
   const res = await fetch(url, {
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + SUPABASE_KEY
-    }
+    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
   });
   const reviews = await res.json();
   const listDiv = document.getElementById("mReviewsList");
