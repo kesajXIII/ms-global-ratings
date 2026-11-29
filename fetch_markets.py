@@ -5,7 +5,7 @@ import urllib.request
 from datetime import datetime, timezone
 from playwright.sync_api import sync_playwright
 
-SUPABASE_URL = "https://supabase.co"
+SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co"
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 
 MARKETS = [
