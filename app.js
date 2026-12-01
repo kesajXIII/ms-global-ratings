@@ -1,6 +1,9 @@
 const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
-const EXT_STORE_URL = "https://chromewebstore.google.com/detail/ms-store-global-ratings/dfkilmiegljkopogceegcolkgbjjncco";
+const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/ms-store-global-ratings/dfkilmiegljkopogceegcolkgbjjncco";
+const EDGE_STORE_URL = "https://microsoftedge.microsoft.com/addons/detail/ms-xbox-store-global-ra/npegkakkagljphdlgilmnlfchinfmche";
+const EXT_STORE_URL = navigator.userAgent.includes("Edg/") ? EDGE_STORE_URL : CHROME_STORE_URL;
+
 
 const I18N = {
   pl: {
