@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
-const EXT_STORE_URL = "https://chromewebstore.google.com/detail/ms-store-global-ratings/dfkilmiegljkopogceugcolkgbjjncco";
+const EXT_STORE_URL = "https://chromewebstore.google.com/detail/ms-store-global-ratings/dfkilmiegljkopogceegcolkgbjjncco";
 
 const I18N = {
   pl: {
@@ -18,6 +18,7 @@ const I18N = {
     globalLabel: "Średnia globalna MS Store",
     marketsHeader: "Oficjalne oceny MS Store według kraju",
     commentsHint: "Średnia z komentarzy tekstowych (oficjalna ocena ukryta przez MS)",
+    commentsLegend: "💬 — średnia wyliczona wyłącznie z pisemnych recenzji w tym kraju (oficjalna ocena gwiazdkowa jest jeszcze ukryta przez Microsoft Store).",
     noMarkets: "Brak jeszcze odczytanych rynków dla tego tytułu.",
     communityHeader: "Oceny naszej społeczności według kraju",
     noCommunity: "Brak jeszcze recenzji społeczności. Bądź pierwszy!",
@@ -46,6 +47,7 @@ const I18N = {
     globalLabel: "MS Store Global Average",
     marketsHeader: "Official MS Store ratings by country",
     commentsHint: "Average from written reviews (official score hidden by MS)",
+    commentsLegend: "💬 — average calculated solely from written reviews in this country (official star rating is still hidden by Microsoft Store).",
     noMarkets: "No regional ratings collected for this title yet.",
     communityHeader: "Community ratings by country",
     noCommunity: "No community reviews yet. Be the first!",
@@ -74,6 +76,7 @@ const I18N = {
     globalLabel: "Promedio global de MS Store",
     marketsHeader: "Calificaciones oficiales por país",
     commentsHint: "Promedio de reseñas escritas (calificación oficial oculta)",
+    commentsLegend: "💬 — promedio calculado solo a partir de reseñas escritas en este país (la calificación oficial sigue oculta por Microsoft Store).",
     noMarkets: "Aún no hay datos regionales para este título.",
     communityHeader: "Reseñas de la comunidad por país",
     noCommunity: "Aún no hay reseñas. ¡Sé el primero!",
@@ -102,6 +105,7 @@ const I18N = {
     globalLabel: "MS Store 全球平均分",
     marketsHeader: "各国家/地区官方评分",
     commentsHint: "文字评论平均分（官方星级暂未公开）",
+    commentsLegend: "💬 — 仅根据该国家/地区的文字评论计算的平均分（Microsoft Store 尚未公开官方星级）。",
     noMarkets: "暂无分地区数据。",
     communityHeader: "玩家社区分地区评价",
     noCommunity: "暂无社区评价，快来抢沙发！",
@@ -130,6 +134,7 @@ const I18N = {
     globalLabel: "Глобальный рейтинг MS Store",
     marketsHeader: "Официальные оценки MS Store по странам",
     commentsHint: "Среднее по текстовым отзывам (официальный рейтинг скрыт)",
+    commentsLegend: "💬 — среднее значение по текстовым отзывам в этой стране (официальный рейтинг ещё скрыт в Microsoft Store).",
     noMarkets: "Данных по странам пока нет.",
     communityHeader: "Отзывы сообщества по странам",
     noCommunity: "Отзывов пока нет. Будьте первым!",
@@ -304,11 +309,13 @@ function renderGrid() {
       const mData = (prod && prod.markets_data) ? prod.markets_data : {};
       const entries = Object.entries(mData);
       if (entries.length > 0) {
+        const hasComments = entries.some(([, info]) => info && info.isCommentsOnly);
         tooltip.innerHTML = `
           <div style="font-weight:700; color:#4ade80; margin-bottom:5px;">🌍 ${t("marketsHeader")}:</div>
           <div style="display:flex; flex-wrap:wrap; gap:5px;">
             ${entries.map(([code, info]) => `<span style="background:#111827; border:1px solid #374151; padding:2px 6px; border-radius:5px;">${formatMarketBadge(code, info)}</span>`).join("")}
           </div>
+          ${hasComments ? `<div style="margin-top:6px; font-size:11px; color:#9ca3af;">${t("commentsLegend")}</div>` : ""}
         `;
         tooltip.style.display = "block";
       }
@@ -351,6 +358,7 @@ async function openProduct(productId) {
 
     const mData = prod.markets_data || {};
     const marketEntries = Object.entries(mData);
+    const hasCommentsOnly = marketEntries.some(([, info]) => info && info.isCommentsOnly);
 
     const byCountry = {};
     reviews.forEach(r => {
@@ -389,6 +397,7 @@ async function openProduct(productId) {
               `;
             }).join("")}
           </div>
+          ${hasCommentsOnly ? `<div style="margin-top:10px; font-size:12px; color:#9ca3af;">${t("commentsLegend")}</div>` : ""}
         ` : `<p style="color:#9ca3af; font-size:13px;">${t("noMarkets")}</p>`}
 
         <h3 style="margin:24px 0 12px; font-size:16px; color:#e5e7eb;">${t("communityHeader")}</h3>
