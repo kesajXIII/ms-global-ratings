@@ -47,7 +47,7 @@ const I18N = {
     globalLabel: "MS Store Global Average",
     marketsHeader: "Official MS Store ratings by country",
     commentsHint: "Average from written reviews (official score hidden by MS)",
-    commentsLegend: "💬 — average calculated solely from written reviews in this country (official star rating is still hidden by Microsoft Store).",
+    commentsLegend: "💬 — average calculated from written reviews in this country (official star rating is still hidden by Microsoft Store).",
     noMarkets: "No regional ratings collected for this title yet.",
     communityHeader: "Community ratings by country",
     noCommunity: "No community reviews yet. Be the first!",
@@ -274,6 +274,7 @@ function renderGrid() {
         const score = Number(p.ms_global_score || 0).toFixed(1);
         const votes = formatVotes(p.ms_total_votes || 0);
         const plat = (p.platform || "xbox").toUpperCase();
+        const editionHtml = p.edition_tag ? ` • <span style="color:#4ade80; font-weight:700;">${p.edition_tag}</span>` : "";
         return `
           <div class="game-card" data-id="${p.id}"
             style="background:#181c22; border:1px solid #2a303c; border-radius:12px; padding:18px; cursor:pointer; transition:border-color 0.15s, transform 0.15s;">
@@ -284,7 +285,7 @@ function renderGrid() {
               </span>
             </div>
             <div style="margin-top:10px; font-size:13px; color:#9ca3af;">
-              ${votes} ${t("votes")} • ${plat}
+              ${votes} ${t("votes")} • ${plat}${editionHtml}
             </div>
           </div>
         `;
@@ -309,13 +310,11 @@ function renderGrid() {
       const mData = (prod && prod.markets_data) ? prod.markets_data : {};
       const entries = Object.entries(mData);
       if (entries.length > 0) {
-        const hasComments = entries.some(([, info]) => info && info.isCommentsOnly);
         tooltip.innerHTML = `
           <div style="font-weight:700; color:#4ade80; margin-bottom:5px;">🌍 ${t("marketsHeader")}:</div>
           <div style="display:flex; flex-wrap:wrap; gap:5px;">
             ${entries.map(([code, info]) => `<span style="background:#111827; border:1px solid #374151; padding:2px 6px; border-radius:5px;">${formatMarketBadge(code, info)}</span>`).join("")}
           </div>
-          ${hasComments ? `<div style="margin-top:6px; font-size:11px; color:#9ca3af;">${t("commentsLegend")}</div>` : ""}
         `;
         tooltip.style.display = "block";
       }
@@ -359,6 +358,7 @@ async function openProduct(productId) {
     const mData = prod.markets_data || {};
     const marketEntries = Object.entries(mData);
     const hasCommentsOnly = marketEntries.some(([, info]) => info && info.isCommentsOnly);
+    const editionHtml = prod.edition_tag ? ` • <span style="color:#4ade80; font-weight:700;">${prod.edition_tag}</span>` : "";
 
     const byCountry = {};
     reviews.forEach(r => {
@@ -377,7 +377,7 @@ async function openProduct(productId) {
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 style="margin:0 0 6px; font-size:24px; color:#fff;">${prod.title}</h2>
-            <div style="color:#9ca3af; font-size:13px;">ID: ${prod.id} • ${(prod.platform || "xbox").toUpperCase()}</div>
+            <div style="color:#9ca3af; font-size:13px;">ID: ${prod.id} • ${(prod.platform || "xbox").toUpperCase()}${editionHtml}</div>
           </div>
           <div style="background:#107c10; padding:10px 16px; border-radius:10px; text-align:right;">
             <div style="font-size:22px; font-weight:800; color:#fff;">${Number(prod.ms_global_score || 0).toFixed(1)} / 5 ★</div>
