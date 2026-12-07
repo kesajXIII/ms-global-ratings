@@ -242,7 +242,23 @@ function mergeDuplicateProducts(rawList) {
 
   return Array.from(groups.values());
 }
+function tagAlternateEditions(rawList) {
+  const seenTitles = new Map();
+  const sortedByVotes = [...rawList].sort((a, b) => (b.ms_total_votes || 0) - (a.ms_total_votes || 0));
 
+  return sortedByVotes.map(item => {
+    const cleanTitle = (item.title || "").trim().toLowerCase();
+    const existingTag = (item.edition_tag || "").trim();
+
+    if (!existingTag) {
+      if (seenTitles.has(cleanTitle)) {
+        return { ...item, edition_tag: "ALT EDITION" };
+      }
+      seenTitles.set(cleanTitle, true);
+    }
+    return item;
+  });
+}
 function renderShell() {
   document.body.style.cssText = "margin:0; font-family:Segoe UI, system-ui, sans-serif; background:#111418; color:#f3f4f6;";
   document.body.innerHTML = `
@@ -555,7 +571,7 @@ async function route() {
   renderShell();
   try {
     allProducts = await sbFetch("products?select=*&order=updated_at.desc") || [];
-    mergedProducts = mergeDuplicateProducts(allProducts);
+    mergedProducts = tagAlternateEditions(allProducts);
   } catch (err) {
     document.getElementById("app-main").innerHTML = `<p style="color:#f87171;">Supabase error: ${err.message}</p>`;
     return;
