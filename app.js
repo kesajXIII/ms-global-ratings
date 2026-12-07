@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
-const EXT_STORE_URL = "https://chromewebstore.google.com/detail/ms-store-global-ratings/dfkilmiegljkopogceegcolkgbjjncco";
+const EXT_STORE_URL = "https://chromewebstore.google.com/detail/ms-store-global-ratings/dfkilmiegljkopogceugcolkgbjjncco";
 
 const I18N = {
   pl: {
@@ -152,6 +152,7 @@ const I18N = {
 
 let currentLang = localStorage.getItem("ms_lang") || "en";
 let allProducts = [];
+let mergedProducts = [];
 let searchQuery = "";
 let sortBy = "newest";
 
@@ -189,6 +190,59 @@ function formatMarketBadge(code, info) {
   return `${code}${commentTag}: ${scoreTxt} (${votesTxt})`;
 }
 
+// Scalanie duplikatow o identycznym tytule (gdy edition_tag jest puste)
+function mergeDuplicateProducts(rawList) {
+  const groups = new Map();
+
+  rawList.forEach(item => {
+    const cleanTitle = (item.title || "").trim().toLowerCase();
+    const tag = (item.edition_tag || "").trim().toLowerCase();
+    // Jesli produkt ma wypelniony edition_tag (np. DELUXE, BUNDLE), zachowujemy go osobno
+    const groupKey = tag ? `${cleanTitle}::${tag}` : cleanTitle;
+
+    if (!groups.has(groupKey)) {
+      groups.set(groupKey, {
+        ...item,
+        merged_ids: [item.id],
+        markets_data: { ...(item.markets_data || {}) }
+      });
+    } else {
+      const existing = groups.get(groupKey);
+      existing.merged_ids.push(item.id);
+
+      // Wybierz jako glowny rekord ten z wieksza liczba glosow
+      if ((item.ms_total_votes || 0) > (existing.ms_total_votes || 0)) {
+        existing.id = item.id;
+        existing.ms_global_score = item.ms_global_score;
+        existing.ms_total_votes = item.ms_total_votes;
+        existing.platform = item.platform || existing.platform;
+      }
+
+      if (item.updated_at && (!existing.updated_at || new Date(item.updated_at) > new Date(existing.updated_at))) {
+        existing.updated_at = item.updated_at;
+      }
+
+      // Scalanie danych regionalnych (priorytet maja oficjalne gwiazdki nad komentarzami)
+      const incomingMarkets = item.markets_data || {};
+      Object.entries(incomingMarkets).forEach(([code, info]) => {
+        if (!info || !info.votes) return;
+        const prev = existing.markets_data[code];
+        if (!prev) {
+          existing.markets_data[code] = { ...info };
+        } else if (prev.isCommentsOnly && !info.isCommentsOnly) {
+          existing.markets_data[code] = { ...info };
+        } else if (!prev.isCommentsOnly && info.isCommentsOnly) {
+          // Zachowaj oficjalne gwiazdki
+        } else if ((info.votes || 0) > (prev.votes || 0)) {
+          existing.markets_data[code] = { ...info };
+        }
+      });
+    }
+  });
+
+  return Array.from(groups.values());
+}
+
 function renderShell() {
   document.body.style.cssText = "margin:0; font-family:Segoe UI, system-ui, sans-serif; background:#111418; color:#f3f4f6;";
   document.body.innerHTML = `
@@ -199,11 +253,11 @@ function renderShell() {
             ${t("installBtn")}
           </a>
           <select id="lang-select" style="background:#072907; color:#fff; border:1px solid #4ade80; padding:6px 10px; border-radius:8px; font-size:13px; cursor:pointer;">
-            <option value="pl" ${currentLang === "pl" ? "selected" : ""}>🇵🇱 Polski</option>
-            <option value="en" ${currentLang === "en" ? "selected" : ""}>🇺🇸 English</option>
-            <option value="es" ${currentLang === "es" ? "selected" : ""}>🇪🇸 Español</option>
-            <option value="zh" ${currentLang === "zh" ? "selected" : ""}>🇨🇳 中文</option>
-            <option value="ru" ${currentLang === "ru" ? "selected" : ""}>🇷🇺 Русский</option>
+            <option value="pl" ${currentLang === "pl" ? "selected" : ""}>PL Polski</option>
+            <option value="en" ${currentLang === "en" ? "selected" : ""}>EN English</option>
+            <option value="es" ${currentLang === "es" ? "selected" : ""}>ES Español</option>
+            <option value="zh" ${currentLang === "zh" ? "selected" : ""}>ZH 中文</option>
+            <option value="ru" ${currentLang === "ru" ? "selected" : ""}>RU Русский</option>
           </select>
         </div>
         <div style="text-align:center;">
@@ -251,7 +305,7 @@ function renderGrid() {
   const controls = document.getElementById("controls-bar");
   if (controls) controls.style.display = "flex";
 
-  let filtered = allProducts.filter(p =>
+  let filtered = mergedProducts.filter(p =>
     (p.title || "").toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
 
@@ -274,7 +328,9 @@ function renderGrid() {
         const score = Number(p.ms_global_score || 0).toFixed(1);
         const votes = formatVotes(p.ms_total_votes || 0);
         const plat = (p.platform || "xbox").toUpperCase();
-        const editionHtml = p.edition_tag ? ` • <span style="color:#4ade80; font-weight:700;">${p.edition_tag}</span>` : "";
+        const tagBadge = p.edition_tag
+          ? ` • <span style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; padding:1px 6px; border-radius:5px; font-size:11px; font-weight:700;">${p.edition_tag}</span>`
+          : "";
         return `
           <div class="game-card" data-id="${p.id}"
             style="background:#181c22; border:1px solid #2a303c; border-radius:12px; padding:18px; cursor:pointer; transition:border-color 0.15s, transform 0.15s;">
@@ -285,7 +341,7 @@ function renderGrid() {
               </span>
             </div>
             <div style="margin-top:10px; font-size:13px; color:#9ca3af;">
-              ${votes} ${t("votes")} • ${plat}${editionHtml}
+              ${votes} ${t("votes")} • ${plat}${tagBadge}
             </div>
           </div>
         `;
@@ -297,7 +353,7 @@ function renderGrid() {
 
   document.querySelectorAll(".game-card").forEach(card => {
     const pid = card.getAttribute("data-id");
-    const prod = allProducts.find(x => x.id === pid);
+    const prod = mergedProducts.find(x => x.id === pid);
 
     card.onclick = () => {
       tooltip.style.display = "none";
@@ -305,7 +361,7 @@ function renderGrid() {
       openProduct(pid);
     };
 
-    card.onmouseenter = (e) => {
+    card.onmouseenter = () => {
       card.style.borderColor = "#4ade80";
       const mData = (prod && prod.markets_data) ? prod.markets_data : {};
       const entries = Object.entries(mData);
@@ -341,16 +397,21 @@ async function openProduct(productId) {
   main.innerHTML = `<p style="color:#9ca3af;">${t("loading")}</p>`;
 
   try {
-    const rows = await sbFetch(`products?id=eq.${productId}&select=*`);
-    const prod = rows && rows[0];
+    let prod = mergedProducts.find(p => p.id === productId || (p.merged_ids && p.merged_ids.includes(productId)));
+    if (!prod) {
+      const rows = await sbFetch(`products?id=eq.${productId}&select=*`);
+      prod = rows && rows[0];
+    }
     if (!prod) {
       renderGrid();
       return;
     }
 
+    const idsToQuery = (prod.merged_ids && prod.merged_ids.length > 0) ? prod.merged_ids : [prod.id];
     let reviews = [];
     try {
-      reviews = await sbFetch(`reviews?product_id=eq.${productId}&select=*&order=created_at.desc`) || [];
+      const idFilter = idsToQuery.map(id => `"${id}"`).join(",");
+      reviews = await sbFetch(`reviews?product_id=in.(${idFilter})&select=*&order=created_at.desc`) || [];
     } catch (e) {
       reviews = [];
     }
@@ -358,7 +419,6 @@ async function openProduct(productId) {
     const mData = prod.markets_data || {};
     const marketEntries = Object.entries(mData);
     const hasCommentsOnly = marketEntries.some(([, info]) => info && info.isCommentsOnly);
-    const editionHtml = prod.edition_tag ? ` • <span style="color:#4ade80; font-weight:700;">${prod.edition_tag}</span>` : "";
 
     const byCountry = {};
     reviews.forEach(r => {
@@ -367,6 +427,10 @@ async function openProduct(productId) {
       byCountry[c].sum += Number(r.rating || 0);
       byCountry[c].count += 1;
     });
+
+    const tagBadge = prod.edition_tag
+      ? ` • <span style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:700;">${prod.edition_tag}</span>`
+      : "";
 
     main.innerHTML = `
       <button id="back-btn" style="background:#1f2937; color:#f3f4f6; border:1px solid #374151; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:13px; margin-bottom:18px;">
@@ -377,7 +441,7 @@ async function openProduct(productId) {
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 style="margin:0 0 6px; font-size:24px; color:#fff;">${prod.title}</h2>
-            <div style="color:#9ca3af; font-size:13px;">ID: ${prod.id} • ${(prod.platform || "xbox").toUpperCase()}${editionHtml}</div>
+            <div style="color:#9ca3af; font-size:13px;">ID: ${prod.id} • ${(prod.platform || "xbox").toUpperCase()}${tagBadge}</div>
           </div>
           <div style="background:#107c10; padding:10px 16px; border-radius:10px; text-align:right;">
             <div style="font-size:22px; font-weight:800; color:#fff;">${Number(prod.ms_global_score || 0).toFixed(1)} / 5 ★</div>
@@ -428,13 +492,14 @@ async function openProduct(productId) {
         <h3 style="margin:0 0 14px; font-size:17px; color:#fff;">${t("addReviewTitle")}</h3>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <select id="rev-country" style="padding:9px 12px; border-radius:8px; background:#111418; color:#fff; border:1px solid #374151;">
-            <option value="PL">🇵🇱 PL</option>
-            <option value="US">🇺🇸 US</option>
-            <option value="GB">🇬🇧 GB</option>
-            <option value="DE">🇩🇪 DE</option>
-            <option value="ES">🇪🇸 ES</option>
-            <option value="FR">🇫🇷 FR</option>
-            <option value="OTHER">🌍 OTHER</option>
+            <option value="PL">PL — Polska / Poland</option>
+            <option value="US">US — USA</option>
+            <option value="GB">GB — UK</option>
+            <option value="DE">DE — Deutschland</option>
+            <option value="ES">ES — España</option>
+            <option value="FR">FR — France</option>
+            <option value="AU">AU — Australia</option>
+            <option value="OTHER">OTHER</option>
           </select>
           <select id="rev-rating" style="padding:9px 12px; border-radius:8px; background:#111418; color:#fff; border:1px solid #374151;">
             <option value="5">5 ★</option>
@@ -467,14 +532,14 @@ async function openProduct(productId) {
         await sbFetch("reviews", {
           method: "POST",
           body: JSON.stringify({
-            product_id: productId,
+            product_id: prod.id,
             country_code: document.getElementById("rev-country").value,
             rating: parseInt(document.getElementById("rev-rating").value, 10),
             author_name: document.getElementById("rev-author").value.trim() || "Player",
             comment: document.getElementById("rev-comment").value.trim()
           })
         });
-        openProduct(productId);
+        openProduct(prod.id);
       } catch (err) {
         alert(err.message);
         btn.disabled = false;
@@ -490,6 +555,7 @@ async function route() {
   renderShell();
   try {
     allProducts = await sbFetch("products?select=*&order=updated_at.desc") || [];
+    mergedProducts = mergeDuplicateProducts(allProducts);
   } catch (err) {
     document.getElementById("app-main").innerHTML = `<p style="color:#f87171;">Supabase error: ${err.message}</p>`;
     return;
