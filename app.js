@@ -1,9 +1,6 @@
 const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
-const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/ms-store-global-ratings/dfkilmiegljkopogceegcolkgbjjncco";
-const EDGE_STORE_URL = "https://microsoftedge.microsoft.com/addons/detail/ms-xbox-store-global-ra/npegkakkagljphdlgilmnlfchinfmche";
-const EXT_STORE_URL = navigator.userAgent.includes("Edg/") ? EDGE_STORE_URL : CHROME_STORE_URL;
-
+const EXT_STORE_URL = "https://chromewebstore.google.com/detail/ms-store-global-ratings/dfkilmiegljkopogceugcolkgbjjncco";
 
 const I18N = {
   pl: {
@@ -20,6 +17,7 @@ const I18N = {
     backBtn: "← Wróć do listy gier",
     globalLabel: "Średnia globalna MS Store",
     marketsHeader: "Oficjalne oceny MS Store według kraju",
+    commentsHint: "Średnia z komentarzy tekstowych (oficjalna ocena ukryta przez MS)",
     noMarkets: "Brak jeszcze odczytanych rynków dla tego tytułu.",
     communityHeader: "Oceny naszej społeczności według kraju",
     noCommunity: "Brak jeszcze recenzji społeczności. Bądź pierwszy!",
@@ -47,6 +45,7 @@ const I18N = {
     backBtn: "← Back to games",
     globalLabel: "MS Store Global Average",
     marketsHeader: "Official MS Store ratings by country",
+    commentsHint: "Average from written reviews (official score hidden by MS)",
     noMarkets: "No regional ratings collected for this title yet.",
     communityHeader: "Community ratings by country",
     noCommunity: "No community reviews yet. Be the first!",
@@ -74,6 +73,7 @@ const I18N = {
     backBtn: "← Volver a la lista",
     globalLabel: "Promedio global de MS Store",
     marketsHeader: "Calificaciones oficiales por país",
+    commentsHint: "Promedio de reseñas escritas (calificación oficial oculta)",
     noMarkets: "Aún no hay datos regionales para este título.",
     communityHeader: "Reseñas de la comunidad por país",
     noCommunity: "Aún no hay reseñas. ¡Sé el primero!",
@@ -101,6 +101,7 @@ const I18N = {
     backBtn: "← 返回列表",
     globalLabel: "MS Store 全球平均分",
     marketsHeader: "各国家/地区官方评分",
+    commentsHint: "文字评论平均分（官方星级暂未公开）",
     noMarkets: "暂无分地区数据。",
     communityHeader: "玩家社区分地区评价",
     noCommunity: "暂无社区评价，快来抢沙发！",
@@ -128,6 +129,7 @@ const I18N = {
     backBtn: "← Назад к списку",
     globalLabel: "Глобальный рейтинг MS Store",
     marketsHeader: "Официальные оценки MS Store по странам",
+    commentsHint: "Среднее по текстовым отзывам (официальный рейтинг скрыт)",
     noMarkets: "Данных по странам пока нет.",
     communityHeader: "Отзывы сообщества по странам",
     noCommunity: "Отзывов пока нет. Будьте первым!",
@@ -178,7 +180,8 @@ function formatVotes(n) {
 function formatMarketBadge(code, info) {
   const scoreTxt = (info && info.score !== null && info.score !== undefined) ? `${Number(info.score).toFixed(1)}★` : "—★";
   const votesTxt = (info && info.votes) ? formatVotes(info.votes) : "0";
-  return `${code}: ${scoreTxt} (${votesTxt})`;
+  const commentTag = (info && info.isCommentsOnly) ? " 💬" : "";
+  return `${code}${commentTag}: ${scoreTxt} (${votesTxt})`;
 }
 
 function renderShell() {
@@ -377,11 +380,14 @@ async function openProduct(productId) {
         <h3 style="margin:24px 0 12px; font-size:16px; color:#e5e7eb;">${t("marketsHeader")}</h3>
         ${marketEntries.length > 0 ? `
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            ${marketEntries.map(([code, info]) => `
-              <div style="background:#111827; border:1px solid #374151; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:600; color:#f3f4f6;">
-                ${formatMarketBadge(code, info)}
-              </div>
-            `).join("")}
+            ${marketEntries.map(([code, info]) => {
+              const titleAttr = (info && info.isCommentsOnly) ? ` title="${t("commentsHint")}"` : "";
+              return `
+                <div${titleAttr} style="background:#111827; border:1px solid #374151; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:600; color:#f3f4f6;">
+                  ${formatMarketBadge(code, info)}
+                </div>
+              `;
+            }).join("")}
           </div>
         ` : `<p style="color:#9ca3af; font-size:13px;">${t("noMarkets")}</p>`}
 
