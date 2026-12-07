@@ -14,8 +14,10 @@ const I18N = {
     sortAZ: "Sortuj: Nazwa A–Z",
     sortZA: "Sortuj: Nazwa Z–A",
     votes: "głosów",
+    regionalBadgeShort: "suma regionów",
     backBtn: "← Wróć do listy gier",
     globalLabel: "Średnia globalna MS Store",
+    regionalSumLabel: "Suma zebranych regionów",
     marketsHeader: "Oficjalne oceny MS Store według kraju",
     commentsHint: "Średnia z komentarzy tekstowych (oficjalna ocena ukryta przez MS)",
     commentsLegend: "💬 — średnia wyliczona wyłącznie z pisemnych recenzji w tym kraju (oficjalna ocena gwiazdkowa jest jeszcze ukryta przez Microsoft Store).",
@@ -43,8 +45,10 @@ const I18N = {
     sortAZ: "Sort: Name A–Z",
     sortZA: "Sort: Name Z–A",
     votes: "votes",
+    regionalBadgeShort: "sum of regions",
     backBtn: "← Back to games",
     globalLabel: "MS Store Global Average",
+    regionalSumLabel: "Sum of collected regions",
     marketsHeader: "Official MS Store ratings by country",
     commentsHint: "Average from written reviews (official score hidden by MS)",
     commentsLegend: "💬 — average calculated from written reviews in this country (official star rating is still hidden by Microsoft Store).",
@@ -72,8 +76,10 @@ const I18N = {
     sortAZ: "Ordenar: Nombre A–Z",
     sortZA: "Ordenar: Nombre Z–A",
     votes: "votos",
+    regionalBadgeShort: "suma de regiones",
     backBtn: "← Volver a la lista",
     globalLabel: "Promedio global de MS Store",
+    regionalSumLabel: "Suma de regiones recopiladas",
     marketsHeader: "Calificaciones oficiales por país",
     commentsHint: "Promedio de reseñas escritas (calificación oficial oculta)",
     commentsLegend: "💬 — promedio calculado solo a partir de reseñas escritas en este país (la calificación oficial sigue oculta por Microsoft Store).",
@@ -101,8 +107,10 @@ const I18N = {
     sortAZ: "排序：名称 A–Z",
     sortZA: "排序：名称 Z–A",
     votes: "票",
+    regionalBadgeShort: "地区总计",
     backBtn: "← 返回列表",
     globalLabel: "MS Store 全球平均分",
+    regionalSumLabel: "已收集地区总计",
     marketsHeader: "各国家/地区官方评分",
     commentsHint: "文字评论平均分（官方星级暂未公开）",
     commentsLegend: "💬 — 仅根据该国家/地区的文字评论计算的平均分（Microsoft Store 尚未公开官方星级）。",
@@ -130,8 +138,10 @@ const I18N = {
     sortAZ: "Сортировка: Название А–Я",
     sortZA: "Сортировка: Название Я–А",
     votes: "голосов",
+    regionalBadgeShort: "сумма регионов",
     backBtn: "← Назад к списку",
     globalLabel: "Глобальный рейтинг MS Store",
+    regionalSumLabel: "Сумма собранных регионов",
     marketsHeader: "Официальные оценки MS Store по странам",
     commentsHint: "Среднее по текстовым отзывам (официальный рейтинг скрыт)",
     commentsLegend: "💬 — среднее значение по текстовым отзывам в этой стране (официальный рейтинг ещё скрыт в Microsoft Store).",
@@ -152,7 +162,6 @@ const I18N = {
 
 let currentLang = localStorage.getItem("ms_lang") || "en";
 let allProducts = [];
-let mergedProducts = [];
 let searchQuery = "";
 let sortBy = "newest";
 
@@ -190,61 +199,39 @@ function formatMarketBadge(code, info) {
   return `${code}${commentTag}: ${scoreTxt} (${votesTxt})`;
 }
 
-// Scalanie duplikatow o identycznym tytule (gdy edition_tag jest puste)
-function mergeDuplicateProducts(rawList) {
-  const groups = new Map();
-
-  rawList.forEach(item => {
-    const cleanTitle = (item.title || "").trim().toLowerCase();
-    const tag = (item.edition_tag || "").trim().toLowerCase();
-    // Jesli produkt ma wypelniony edition_tag (np. DELUXE, BUNDLE), zachowujemy go osobno
-    const groupKey = tag ? `${cleanTitle}::${tag}` : cleanTitle;
-
-    if (!groups.has(groupKey)) {
-      groups.set(groupKey, {
-        ...item,
-        merged_ids: [item.id],
-        markets_data: { ...(item.markets_data || {}) }
-      });
-    } else {
-      const existing = groups.get(groupKey);
-      existing.merged_ids.push(item.id);
-
-      // Wybierz jako glowny rekord ten z wieksza liczba glosow
-      if ((item.ms_total_votes || 0) > (existing.ms_total_votes || 0)) {
-        existing.id = item.id;
-        existing.ms_global_score = item.ms_global_score;
-        existing.ms_total_votes = item.ms_total_votes;
-        existing.platform = item.platform || existing.platform;
-      }
-
-      if (item.updated_at && (!existing.updated_at || new Date(item.updated_at) > new Date(existing.updated_at))) {
-        existing.updated_at = item.updated_at;
-      }
-
-      // Scalanie danych regionalnych (priorytet maja oficjalne gwiazdki nad komentarzami)
-      const incomingMarkets = item.markets_data || {};
-      Object.entries(incomingMarkets).forEach(([code, info]) => {
-        if (!info || !info.votes) return;
-        const prev = existing.markets_data[code];
-        if (!prev) {
-          existing.markets_data[code] = { ...info };
-        } else if (prev.isCommentsOnly && !info.isCommentsOnly) {
-          existing.markets_data[code] = { ...info };
-        } else if (!prev.isCommentsOnly && info.isCommentsOnly) {
-          // Zachowaj oficjalne gwiazdki
-        } else if ((info.votes || 0) > (prev.votes || 0)) {
-          existing.markets_data[code] = { ...info };
-        }
-      });
-    }
-  });
-
-  return Array.from(groups.values());
-}
 function tagAlternateEditions(rawList) {
   const seenTitles = new Map();
-  const sortedByVotes = [...rawList].sort((a, b) => (b.ms_total_votes || 0) - (a.ms_total_votes || 0));
+
+  const enriched = rawList.map(item => {
+    const mData = item.markets_data || {};
+    let sumVotes = 0;
+    let weightedScoreSum = 0;
+    let scoredVotes = 0;
+
+    Object.values(mData).forEach(info => {
+      if (info && info.votes > 0) {
+        sumVotes += Number(info.votes);
+        if (info.score !== null && info.score !== undefined && Number(info.score) > 0) {
+          weightedScoreSum += Number(info.score) * Number(info.votes);
+          scoredVotes += Number(info.votes);
+        }
+      }
+    });
+
+    const rawVotes = Number(item.ms_total_votes || 0);
+    if (sumVotes > rawVotes) {
+      const calcScore = scoredVotes > 0 ? Number((weightedScoreSum / scoredVotes).toFixed(1)) : item.ms_global_score;
+      return {
+        ...item,
+        ms_total_votes: sumVotes,
+        ms_global_score: calcScore,
+        is_regional_sum: true
+      };
+    }
+    return item;
+  });
+
+  const sortedByVotes = enriched.sort((a, b) => (b.ms_total_votes || 0) - (a.ms_total_votes || 0));
 
   return sortedByVotes.map(item => {
     const cleanTitle = (item.title || "").trim().toLowerCase();
@@ -259,6 +246,7 @@ function tagAlternateEditions(rawList) {
     return item;
   });
 }
+
 function renderShell() {
   document.body.style.cssText = "margin:0; font-family:Segoe UI, system-ui, sans-serif; background:#111418; color:#f3f4f6;";
   document.body.innerHTML = `
@@ -321,7 +309,7 @@ function renderGrid() {
   const controls = document.getElementById("controls-bar");
   if (controls) controls.style.display = "flex";
 
-  let filtered = mergedProducts.filter(p =>
+  let filtered = allProducts.filter(p =>
     (p.title || "").toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
 
@@ -344,6 +332,7 @@ function renderGrid() {
         const score = Number(p.ms_global_score || 0).toFixed(1);
         const votes = formatVotes(p.ms_total_votes || 0);
         const plat = (p.platform || "xbox").toUpperCase();
+        const regNote = p.is_regional_sum ? ` (${t("regionalBadgeShort")})` : "";
         const tagBadge = p.edition_tag
           ? ` • <span style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; padding:1px 6px; border-radius:5px; font-size:11px; font-weight:700;">${p.edition_tag}</span>`
           : "";
@@ -357,7 +346,7 @@ function renderGrid() {
               </span>
             </div>
             <div style="margin-top:10px; font-size:13px; color:#9ca3af;">
-              ${votes} ${t("votes")} • ${plat}${tagBadge}
+              ${votes} ${t("votes")}${regNote} • ${plat}${tagBadge}
             </div>
           </div>
         `;
@@ -369,7 +358,7 @@ function renderGrid() {
 
   document.querySelectorAll(".game-card").forEach(card => {
     const pid = card.getAttribute("data-id");
-    const prod = mergedProducts.find(x => x.id === pid);
+    const prod = allProducts.find(x => x.id === pid);
 
     card.onclick = () => {
       tooltip.style.display = "none";
@@ -413,21 +402,21 @@ async function openProduct(productId) {
   main.innerHTML = `<p style="color:#9ca3af;">${t("loading")}</p>`;
 
   try {
-    let prod = mergedProducts.find(p => p.id === productId || (p.merged_ids && p.merged_ids.includes(productId)));
+    let prod = allProducts.find(p => p.id === productId);
     if (!prod) {
       const rows = await sbFetch(`products?id=eq.${productId}&select=*`);
-      prod = rows && rows[0];
+      if (rows && rows[0]) {
+        prod = tagAlternateEditions(rows)[0];
+      }
     }
     if (!prod) {
       renderGrid();
       return;
     }
 
-    const idsToQuery = (prod.merged_ids && prod.merged_ids.length > 0) ? prod.merged_ids : [prod.id];
     let reviews = [];
     try {
-      const idFilter = idsToQuery.map(id => `"${id}"`).join(",");
-      reviews = await sbFetch(`reviews?product_id=in.(${idFilter})&select=*&order=created_at.desc`) || [];
+      reviews = await sbFetch(`reviews?product_id=eq.${productId}&select=*&order=created_at.desc`) || [];
     } catch (e) {
       reviews = [];
     }
@@ -448,6 +437,8 @@ async function openProduct(productId) {
       ? ` • <span style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:700;">${prod.edition_tag}</span>`
       : "";
 
+    const scoreSubLabel = prod.is_regional_sum ? t("regionalSumLabel") : t("globalLabel");
+
     main.innerHTML = `
       <button id="back-btn" style="background:#1f2937; color:#f3f4f6; border:1px solid #374151; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:13px; margin-bottom:18px;">
         ${t("backBtn")}
@@ -461,7 +452,7 @@ async function openProduct(productId) {
           </div>
           <div style="background:#107c10; padding:10px 16px; border-radius:10px; text-align:right;">
             <div style="font-size:22px; font-weight:800; color:#fff;">${Number(prod.ms_global_score || 0).toFixed(1)} / 5 ★</div>
-            <div style="font-size:12px; color:#d1fae5;">${t("globalLabel")} (${formatVotes(prod.ms_total_votes || 0)} ${t("votes")})</div>
+            <div style="font-size:12px; color:#d1fae5;">${scoreSubLabel} (${formatVotes(prod.ms_total_votes || 0)} ${t("votes")})</div>
           </div>
         </div>
 
@@ -515,6 +506,7 @@ async function openProduct(productId) {
             <option value="ES">ES — España</option>
             <option value="FR">FR — France</option>
             <option value="AU">AU — Australia</option>
+            <option value="JP">JP — Japan</option>
             <option value="OTHER">OTHER</option>
           </select>
           <select id="rev-rating" style="padding:9px 12px; border-radius:8px; background:#111418; color:#fff; border:1px solid #374151;">
@@ -570,8 +562,8 @@ async function openProduct(productId) {
 async function route() {
   renderShell();
   try {
-    allProducts = await sbFetch("products?select=*&order=updated_at.desc") || [];
-    mergedProducts = tagAlternateEditions(allProducts);
+    const rawRows = await sbFetch("products?select=*&order=updated_at.desc") || [];
+    allProducts = tagAlternateEditions(rawRows);
   } catch (err) {
     document.getElementById("app-main").innerHTML = `<p style="color:#f87171;">Supabase error: ${err.message}</p>`;
     return;
