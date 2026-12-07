@@ -316,8 +316,14 @@ function renderGrid() {
   filtered.sort((a, b) => {
     if (sortBy === "rating") return (b.ms_global_score || 0) - (a.ms_global_score || 0);
     if (sortBy === "votes") return (b.ms_total_votes || 0) - (a.ms_total_votes || 0);
-    if (sortBy === "az") return (a.title || "").localeCompare(b.title || "");
-    if (sortBy === "za") return (b.title || "").localeCompare(a.title || "");
+    if (sortBy === "az") {
+  const cmp = (a.title || "").localeCompare(b.title || "");
+  return cmp !== 0 ? cmp : (b.ms_total_votes || 0) - (a.ms_total_votes || 0);
+}
+if (sortBy === "za") {
+  const cmp = (b.title || "").localeCompare(a.title || "");
+  return cmp !== 0 ? cmp : (b.ms_total_votes || 0) - (a.ms_total_votes || 0);
+}
     return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
   });
 
