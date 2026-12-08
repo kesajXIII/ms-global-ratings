@@ -451,7 +451,7 @@ async function openProduct(productId) {
   }
 
   if (!prod) {
-    main.innerHTML = `<p style="color:#f87171;">${t("notFound")}</p><a href="#/" style="color:#4ade80;">${t("backBtn")}</a>`;
+    main.innerHTML = `<p style="color:#f87171;">${t("notFound")}</p><a href="#/" onclick="history.replaceState(null, '', location.pathname); renderGrid(); return false;" style="color:#4ade80;">${t("backBtn")}</a>`;
     return;
   }
 
@@ -503,7 +503,7 @@ async function openProduct(productId) {
 
   main.innerHTML = `
     <div style="margin-bottom:20px;">
-      <a href="#/" style="color:#4ade80; text-decoration:none; font-weight:600; font-size:14px;">${t("backBtn")}</a>
+      <a href="#/" onclick="history.replaceState(null, '', location.pathname); renderGrid(); return false;" style="color:#4ade80; text-decoration:none; font-weight:600; font-size:14px;">${t("backBtn")}</a>
     </div>
 
     <div style="background:#181d23; border:1px solid #262e38; border-radius:16px; padding:22px; display:flex; flex-wrap:wrap; gap:20px; align-items:center; margin-bottom:28px;">
