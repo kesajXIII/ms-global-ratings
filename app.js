@@ -18,7 +18,7 @@ if (!["pl", "en", "es", "zh", "ru"].includes(currentLang)) currentLang = "en";
 
 let allProducts = [];
 let searchQuery = "";
-let sortBy = "rating";
+let sortBy = "top_pop";
 
 const I18N = {
   pl: {
@@ -27,6 +27,8 @@ const I18N = {
     installBtn: "Pobierz wtyczkę",
     searchPlaceholder: "Szukaj gry lub aplikacji (np. Cyberpunk, Excel)...",
     sortRating: "Najwyżej oceniane",
+    sortTopPop: "Najwyżej oceniane (dużo głosów)",
+    sortLowPop: "Najniżej oceniane (dużo głosów)",
     sortNewest: "Ostatnio zaktualizowane",
     sortVotes: "Najwięcej głosów",
     sortAZ: "Nazwa A–Z",
@@ -56,6 +58,8 @@ const I18N = {
     installBtn: "Get Extension",
     searchPlaceholder: "Search games or apps (e.g. Cyberpunk, Excel)...",
     sortRating: "Highest Rated",
+    sortTopPop: "Top rated (most votes)",
+    sortLowPop: "Lowest rated (most votes)",
     sortNewest: "Recently Updated",
     sortVotes: "Most Votes",
     sortAZ: "Name A–Z",
@@ -85,6 +89,8 @@ const I18N = {
     installBtn: "Obtener extensión",
     searchPlaceholder: "Buscar juegos o aplicaciones...",
     sortRating: "Mejor calificados",
+    sortTopPop: "Mejor valorados (más votos)",
+    sortLowPop: "Peor valorados (más votos)",
     sortNewest: "Actualizados recientemente",
     sortVotes: "Más votos",
     sortAZ: "Nombre A–Z",
@@ -114,6 +120,8 @@ const I18N = {
     installBtn: "获取扩展",
     searchPlaceholder: "搜索游戏或应用...",
     sortRating: "最高评分",
+    sortTopPop: "最高评分（高投票数）",
+    sortLowPop: "最低评分（高投票数）",
     sortNewest: "最近更新",
     sortVotes: "最多投票",
     sortAZ: "名称 A–Z",
@@ -143,6 +151,8 @@ const I18N = {
     installBtn: "Скачать расширение",
     searchPlaceholder: "Поиск игр и приложений...",
     sortRating: "Высокий рейтинг",
+    sortTopPop: "Лучшие (много голосов)",
+    sortLowPop: "Худшие (много голосов)",
     sortNewest: "Недавно обновленные",
     sortVotes: "Больше всего голосов",
     sortAZ: "Название А–Я",
@@ -231,6 +241,8 @@ function renderShell() {
             <input id="search-input" type="text" value="${escapeHtml(searchQuery)}" placeholder="${t("searchPlaceholder")}"
               style="flex:1 1 320px; padding:11px 16px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; outline:none;" />
             <select id="sort-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
+              <option value="top_pop" ${sortBy === "top_pop" ? "selected" : ""}>${t("sortTopPop")}</option>
+              <option value="low_pop" ${sortBy === "low_pop" ? "selected" : ""}>${t("sortLowPop")}</option>
               <option value="rating" ${sortBy === "rating" ? "selected" : ""}>${t("sortRating")}</option>
               <option value="newest" ${sortBy === "newest" ? "selected" : ""}>${t("sortNewest")}</option>
               <option value="votes" ${sortBy === "votes" ? "selected" : ""}>${t("sortVotes")}</option>
@@ -336,6 +348,22 @@ function renderGrid() {
   });
 
   list.sort((a, b) => {
+        if (sortBy === "top_pop") {
+      const score = (p) => {
+        const v = Number(p.ms_total_votes || 0);
+        const r = Number(p.ms_global_score || 0);
+        return v === 0 ? -1 : (v / (v + 50)) * r + (50 / (v + 50)) * 3.0;
+      };
+      return score(b) - score(a);
+    }
+    if (sortBy === "low_pop") {
+      const score = (p) => {
+        const v = Number(p.ms_total_votes || 0);
+        const r = Number(p.ms_global_score || 0);
+        return v === 0 ? 999 : (v / (v + 50)) * r + (50 / (v + 50)) * 3.0;
+      };
+      return score(a) - score(b);
+    }
     if (sortBy === "rating") {
       const ra = a.ms_global_score || 0;
       const rb = b.ms_global_score || 0;
