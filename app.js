@@ -367,6 +367,9 @@ function attachHoverTooltips() {
     card.addEventListener("mouseleave", () => {
       tooltip.style.display = "none";
     });
+      card.addEventListener("click", () => {
+      tooltip.style.display = "none";
+    });
   });
 }
 
