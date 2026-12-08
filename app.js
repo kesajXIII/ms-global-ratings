@@ -156,7 +156,7 @@ const COUNTRY_NAMES = {
 let currentLang = localStorage.getItem("hub_lang") || ((navigator.language || "").slice(0, 2) in I18N ? (navigator.language || "").slice(0, 2) : "en");
 let allProducts = [];
 let searchQuery = "";
-let sortBy = "newest";
+let sortBy = "rating";
 
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
