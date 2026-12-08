@@ -498,7 +498,7 @@ async function openProduct(productId) {
             ([code, info]) => `
             <div style="background:#181d23; border:1px solid #262d37; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <span style="font-weight:700; color:#e5e7eb;">${escapeHtml(code.toUpperCase())}${info.hidden ? " 💬" : ""}</span>
-              <span style="color:#facc15; font-weight:700;">${Number(info.rating || 0).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
+              <span style="color:#facc15; font-weight:700;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
             </div>
           `
           )
