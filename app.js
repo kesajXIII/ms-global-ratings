@@ -3,8 +3,8 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 function getStoreUrl() {
   const ua = navigator.userAgent.toLowerCase();
-  const chromeUrl = "https://chromewebstore.google.com/detail/ms-xbox-store-global-rati/drkllklegljnopopcegclbkpijjrocfl";
-  const edgeUrl = "https://microsoftedge.microsoft.com/addons/detail/ms-xbox-store-global-ra/jmkpndhpeihbclbglhjjkklglgnhmhej";
+  const chromeUrl = "https://chromewebstore.google.com/detail/ms-xbox-store-global-rati/dfkilmiegljkopogceegcolkgbjjncco";
+  const edgeUrl = "https://microsoftedge.microsoft.com/addons/detail/ms-xbox-store-global-ra/npegkakkagljphdlgilmnlfchinfmche";
   const firefoxUrl = chromeUrl;
 
   if (ua.includes("firefox")) return firefoxUrl;
