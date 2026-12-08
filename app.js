@@ -1,6 +1,16 @@
 const SB_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
-const EXT_STORE_URL = "https://chromewebstore.google.com/detail/ms-xbox-store-global-rati/dfkilmiegljkopogceegcolkgbjjncco";
+function getStoreUrl() {
+  const ua = navigator.userAgent.toLowerCase();
+  const chromeUrl = "https://chromewebstore.google.com/detail/ms-xbox-store-global-rati/dfkilmiegljkopogceegcolkgbjjncco";
+  const edgeUrl = "https://microsoftedge.microsoft.com/addons/detail/ms-xbox-store-global-ra/npegkakkagljphdlgilmnlfchinfmche";
+  const firefoxUrl = chromeUrl;
+
+  if (ua.includes("firefox")) return firefoxUrl;
+  if (ua.includes("edg/")) return edgeUrl;
+  return chromeUrl;
+}
+const EXT_STORE_URL = getStoreUrl();
 
 const I18N = {
   pl: {
