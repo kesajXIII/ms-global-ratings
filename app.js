@@ -569,10 +569,12 @@ async function route() {
     const rawRows = await sbFetch("products?select=*&order=updated_at.desc") || [];
     allProducts = tagAlternateEditions(rawRows);
   }
+  const params = new URLSearchParams(window.location.search);
   const hash = location.hash || "#/";
-  const match = hash.match(/^#\/product\/([a-zA-Z0-9]+)/);
-  if (match) {
-    await openProduct(match[1]);
+  const match = hash.match(/^#\/product\/([a-zA-Z0-9]+)/i) || hash.match(/product=([a-zA-Z0-9]+)/i);
+  const pid = params.get("id") || (match ? match[1].toUpperCase() : null);
+  if (pid) {
+    await openProduct(pid);
   } else {
     renderGrid();
   }
