@@ -428,8 +428,8 @@ function attachHoverTooltips() {
           .map(
             ([code, info]) =>
               `<div style="display:flex; justify-content:space-between; gap:14px; margin:2px 0;">
-                <span>${escapeHtml(code.toUpperCase())}${info.hidden ? " 💬" : ""}</span>
-                <span style="color:#facc15; font-weight:600;">${Number(info.rating || 0).toFixed(1)}★ (${formatVotes(info.votes)})</span>
+                <span>${escapeHtml(code.toUpperCase())}${(info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
+                <span style="color:#facc15; font-weight:600;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ (${formatVotes(info.votes)})</span>
               </div>`
           )
           .join("");
@@ -497,7 +497,7 @@ async function openProduct(productId) {
           .map(
             ([code, info]) => `
             <div style="background:#181d23; border:1px solid #262d37; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-              <span style="font-weight:700; color:#e5e7eb;">${escapeHtml(code.toUpperCase())}${info.hidden ? " 💬" : ""}</span>
+              <span style="font-weight:700; color:#e5e7eb;">${escapeHtml(code.toUpperCase())}${(info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
               <span style="color:#facc15; font-weight:700;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
             </div>
           `
