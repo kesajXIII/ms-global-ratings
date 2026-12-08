@@ -472,7 +472,7 @@ async function openProduct(productId) {
 
   const score = prod.ms_global_score != null ? Number(prod.ms_global_score).toFixed(1) : "—";
   const votes = formatVotes(prod.ms_total_votes || 0);
- const storeUrl = prod.store_url || `https://apps.${"microsoft"}.com/detail/${prod.id}`;
+ const storeUrl = prod.store_url || ["https://apps.microsoft", ".com/detail/", prod.id].join("");
   const scoreHeaderLabel = prod.is_regional_sum ? t("regionalSumLabel") : t("globalLabel");
 
   const marketsEntries = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
