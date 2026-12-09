@@ -211,7 +211,7 @@ function escapeHtml(str) {
 
 function formatRegionLabel(code) {
   const up = String(code || "").toUpperCase();
-  if (up === "DETAIL") return "MS APP";
+  if (up === "DETAIL") return "💻 MS APP";
   if (up.startsWith("APP_")) return "💻 " + up.slice(4);
   return up;
 }
@@ -484,7 +484,7 @@ function attachHoverTooltips() {
           .map(
             ([code, info]) =>
               `<div style="display:flex; justify-content:space-between; gap:14px; margin:2px 0;">
-                <span>${escapeHtml(formatRegionLabel(code))}${(info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
+                <span>${escapeHtml(formatRegionLabel(code))}${(info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
                 <span style="color:#facc15; font-weight:600;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ (${formatVotes(info.votes)})</span>
               </div>`
           )
@@ -517,11 +517,11 @@ function renderMarketCards(entries, isAppSection = false) {
   return entries
     .map(([code, info]) => {
       const up = String(code || "").toUpperCase();
-      const label = up === "DETAIL" ? "MS APP" : up.startsWith("APP_") ? up.slice(4) : up;
+      const label = up === "DETAIL" ? "💻 MS APP" : up.startsWith("APP_") ? "💻 " + up.slice(4) : up;
       const badgeColor = isAppSection ? "#60a5fa" : "#e5e7eb";
       return `
         <div style="background:#181d23; border:1px solid ${isAppSection ? "#1e3a8a" : "#262d37"}; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${(info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
+          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${(info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
           <span style="color:#facc15; font-weight:700;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
         </div>
       `;
@@ -678,11 +678,22 @@ async function openProduct(productId) {
       </div>
 
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <div style="background:rgba(6, 78, 59, 0.35); border:1px solid #15803d; border-radius:14px; padding:14px 24px; text-align:center; min-width:210px;">
-          <div style="font-size:28px; font-weight:800; color:#facc15;">${score} / 5 ★</div>
-          <div style="font-size:12px; color:#d1fae5; margin-top:4px;">${scoreHeaderLabel} (${votes} ${t("votes")})</div>
-        </div>
-        ${msAppBoxHtml}
+        ${
+          (score === "—" && appAvgScore)
+            ? `
+              <div style="background:rgba(30, 58, 138, 0.35); border:1px solid #2563eb; border-radius:14px; padding:14px 24px; text-align:center; min-width:210px;">
+                <div style="font-size:28px; font-weight:800; color:#60a5fa;">${appAvgScore} / 5 ★</div>
+                <div style="font-size:12px; color:#bfdbfe; margin-top:4px;">${t("msAppGlobalLabel")} (${formatVotes(appTotalVotes)} ${t("votes")})</div>
+              </div>
+            `
+            : `
+              <div style="background:rgba(6, 78, 59, 0.35); border:1px solid #15803d; border-radius:14px; padding:14px 24px; text-align:center; min-width:210px;">
+                <div style="font-size:28px; font-weight:800; color:#facc15;">${score} / 5 ★</div>
+                <div style="font-size:12px; color:#d1fae5; margin-top:4px;">${scoreHeaderLabel} (${votes} ${t("votes")})</div>
+              </div>
+              ${msAppBoxHtml}
+            `
+        }
       </div>
     </div>
 
