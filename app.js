@@ -216,6 +216,16 @@ function formatRegionLabel(code) {
   return up;
 }
 
+function getMarketRating(info) {
+  return Number(info?.rating ?? info?.score ?? info?.avg ?? info?.stars ?? 0);
+}
+
+function compareMarketsByStars(a, b) {
+  const starDiff = getMarketRating(b[1]) - getMarketRating(a[1]);
+  if (starDiff !== 0) return starDiff;
+  return Number(b[1]?.votes || 0) - Number(a[1]?.votes || 0);
+}
+
 async function sbFetch(path, options = {}) {
   const headers = {
     apikey: SUPABASE_KEY,
@@ -474,7 +484,7 @@ function attachHoverTooltips() {
       if (!prod || !prod.markets_data) return;
       const entries = Object.entries(prod.markets_data)
         .filter(([, v]) => v && v.votes > 0)
-        .sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0))
+        .sort(compareMarketsByStars)
         .slice(0, 6);
       if (entries.length === 0) return;
 
@@ -485,7 +495,7 @@ function attachHoverTooltips() {
             ([code, info]) =>
               `<div style="display:flex; justify-content:space-between; gap:14px; margin:2px 0;">
                 <span>${escapeHtml(formatRegionLabel(code))}${(info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
-                <span style="color:#facc15; font-weight:600;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ (${formatVotes(info.votes)})</span>
+                <span style="color:#facc15; font-weight:600;">${getMarketRating(info).toFixed(1)}★ (${formatVotes(info.votes)})</span>
               </div>`
           )
           .join("");
@@ -522,7 +532,7 @@ function renderMarketCards(entries, isAppSection = false) {
       return `
         <div style="background:#181d23; border:1px solid ${isAppSection ? "#1e3a8a" : "#262d37"}; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${(info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
-          <span style="color:#facc15; font-weight:700;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
+          <span style="color:#facc15; font-weight:700;">${getMarketRating(info).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
         </div>
       `;
     })
@@ -565,19 +575,19 @@ async function openProduct(productId) {
       const low = code.toLowerCase();
       return low !== "detail" && !low.startsWith("app_");
     })
-    .sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
+    .sort(compareMarketsByStars);
 
   const appEntries = allMarkets
     .filter(([code]) => {
       const low = code.toLowerCase();
       return low === "detail" || low.startsWith("app_");
     })
-    .sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
+    .sort(compareMarketsByStars);
 
   let appWeightedSum = 0;
   let appTotalVotes = 0;
   appEntries.forEach(([, info]) => {
-    const r = Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0);
+    const r = getMarketRating(info);
     const v = Number(info.votes || 0);
     if (r > 0 && v > 0) {
       appWeightedSum += r * v;
