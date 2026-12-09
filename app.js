@@ -36,7 +36,8 @@ const I18N = {
     loading: "Ładowanie katalogu gier i aplikacji...",
     empty: "Brak wyników pasujących do wyszukiwania.",
     votes: "głosów",
-    globalLabel: "Średnia globalna MS Store",
+    globalLabel: "Średnia globalna Xbox Store",
+    msAppGlobalLabel: "Średnia MS Store (PC App)",
     regionalSumLabel: "Suma zebranych regionów",
     backBtn: "← Wróć do listy",
     notFound: "Nie znaleziono produktu w bazie.",
@@ -69,7 +70,8 @@ const I18N = {
     loading: "Loading games & apps directory...",
     empty: "No products matching your search.",
     votes: "votes",
-    globalLabel: "Global MS Store Average",
+    globalLabel: "Global Xbox Store Average",
+    msAppGlobalLabel: "MS Store (PC App) Average",
     regionalSumLabel: "Collected Regions Sum",
     backBtn: "← Back to list",
     notFound: "Product not found in database.",
@@ -102,7 +104,8 @@ const I18N = {
     loading: "Cargando catálogo...",
     empty: "No se encontraron resultados.",
     votes: "votos",
-    globalLabel: "Promedio global MS Store",
+    globalLabel: "Promedio global Xbox Store",
+    msAppGlobalLabel: "Promedio MS Store (PC App)",
     regionalSumLabel: "Suma de regiones recopiladas",
     backBtn: "← Volver a la lista",
     notFound: "Producto no encontrado.",
@@ -135,7 +138,8 @@ const I18N = {
     loading: "正在加载目录...",
     empty: "未找到匹配的结果。",
     votes: "票",
-    globalLabel: "MS Store 全球平均分",
+    globalLabel: "Xbox Store 全球平均分",
+    msAppGlobalLabel: "MS Store (PC App) 平均分",
     regionalSumLabel: "已收集地区总计",
     backBtn: "← 返回列表",
     notFound: "未找到该产品。",
@@ -168,7 +172,8 @@ const I18N = {
     loading: "Загрузка каталога...",
     empty: "Ничего не найдено.",
     votes: "голосов",
-    globalLabel: "Глобальный рейтинг MS Store",
+    globalLabel: "Глобальный рейтинг Xbox Store",
+    msAppGlobalLabel: "Рейтинг MS Store (PC App)",
     regionalSumLabel: "Сумма собранных регионов",
     backBtn: "← Назад к списку",
     notFound: "Продукт не найден в базе.",
@@ -569,6 +574,18 @@ async function openProduct(productId) {
     })
     .sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
 
+  let appWeightedSum = 0;
+  let appTotalVotes = 0;
+  appEntries.forEach(([, info]) => {
+    const r = Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0);
+    const v = Number(info.votes || 0);
+    if (r > 0 && v > 0) {
+      appWeightedSum += r * v;
+      appTotalVotes += v;
+    }
+  });
+  const appAvgScore = appTotalVotes > 0 ? (appWeightedSum / appTotalVotes).toFixed(1) : null;
+
   const xboxStoreUrl = ["https://www.xbox", ".com/games/store/game/", prod.id].join("");
   const msAppStoreUrl = ["https://apps.microsoft", ".com/detail/", prod.id].join("");
 
@@ -628,6 +645,15 @@ async function openProduct(productId) {
     }
   }
 
+  const msAppBoxHtml = appAvgScore
+    ? `
+      <div style="background:rgba(30, 58, 138, 0.35); border:1px solid #2563eb; border-radius:14px; padding:12px 24px; text-align:center; min-width:210px;">
+        <div style="font-size:24px; font-weight:800; color:#60a5fa;">${appAvgScore} / 5 ★</div>
+        <div style="font-size:12px; color:#bfdbfe; margin-top:3px;">${t("msAppGlobalLabel")} (${formatVotes(appTotalVotes)} ${t("votes")})</div>
+      </div>
+    `
+    : "";
+
   main.innerHTML = `
     <div style="margin-bottom:18px;">
       <a href="./" style="color:#4ade80; text-decoration:none; font-weight:600; font-size:14px;">${t("backBtn")}</a>
@@ -651,9 +677,12 @@ async function openProduct(productId) {
         </div>
       </div>
 
-      <div style="background:rgba(6, 78, 59, 0.35); border:1px solid #15803d; border-radius:14px; padding:16px 26px; text-align:center; min-width:190px;">
-        <div style="font-size:30px; font-weight:800; color:#facc15;">${score} / 5 ★</div>
-        <div style="font-size:12px; color:#d1fae5; margin-top:4px;">${scoreHeaderLabel} (${votes} ${t("votes")})</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="background:rgba(6, 78, 59, 0.35); border:1px solid #15803d; border-radius:14px; padding:14px 24px; text-align:center; min-width:210px;">
+          <div style="font-size:28px; font-weight:800; color:#facc15;">${score} / 5 ★</div>
+          <div style="font-size:12px; color:#d1fae5; margin-top:4px;">${scoreHeaderLabel} (${votes} ${t("votes")})</div>
+        </div>
+        ${msAppBoxHtml}
       </div>
     </div>
 
