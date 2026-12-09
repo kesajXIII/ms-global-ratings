@@ -43,6 +43,7 @@ const I18N = {
     notFound: "Nie znaleziono produktu w bazie.",
     openXboxBtn: "Otwórz w Xbox Store ↗",
     openMsAppBtn: "Otwórz w MS Store (PC) ↗",
+    xbDealsBtn: "🏷️ XB Deals (Historia cen) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — oceny według krajów",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — oceny według krajów",
     tooltipXboxGroup: "🎮 Xbox Store",
@@ -79,6 +80,7 @@ const I18N = {
     notFound: "Product not found in database.",
     openXboxBtn: "Open in Xbox Store ↗",
     openMsAppBtn: "Open in MS Store (PC) ↗",
+    xbDealsBtn: "🏷️ XB Deals (Price History) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Ratings by Country",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Ratings by Country",
     tooltipXboxGroup: "🎮 Xbox Store",
@@ -115,6 +117,7 @@ const I18N = {
     notFound: "Producto no encontrado.",
     openXboxBtn: "Abrir en Xbox Store ↗",
     openMsAppBtn: "Abrir en MS Store (PC) ↗",
+    xbDealsBtn: "🏷️ XB Deals (Historial de precios) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Calificaciones por país",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Calificaciones por país",
     tooltipXboxGroup: "🎮 Xbox Store",
@@ -151,6 +154,7 @@ const I18N = {
     notFound: "未找到该产品。",
     openXboxBtn: "在 Xbox 商店中打开 ↗",
     openMsAppBtn: "在 MS 商店 (PC) 中打开 ↗",
+    xbDealsBtn: "🏷️ XB Deals (价格历史) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — 按国家/地区划分的评分",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — 按国家/地区划分的评分",
     tooltipXboxGroup: "🎮 Xbox Store",
@@ -187,6 +191,7 @@ const I18N = {
     notFound: "Продукт не найден в базе.",
     openXboxBtn: "Открыть в Xbox Store ↗",
     openMsAppBtn: "Открыть в MS Store (PC) ↗",
+    xbDealsBtn: "🏷️ XB Deals (История цен) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Оценки по странам",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Оценки по странам",
     tooltipXboxGroup: "🎮 Xbox Store",
@@ -205,6 +210,19 @@ const I18N = {
 
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+}
+
+function buildXbDealsUrl(title, productId) {
+  const storeSlugMap = {
+    pl: "pl-store",
+    en: "us-store",
+    es: "es-store",
+    zh: "hk-store",
+    ru: "us-store"
+  };
+  const slug = storeSlugMap[currentLang] || "us-store";
+  const query = (title && title.trim() && title !== "Unknown Title") ? title.trim() : productId;
+  return `https://xbdeals.net/${slug}/search?search_query=${encodeURIComponent(query)}`;
 }
 
 function formatVotes(n) {
@@ -639,36 +657,46 @@ async function openProduct(productId) {
 
   const xboxStoreUrl = ["https://www.xbox", ".com/games/store/game/", prod.id].join("");
   const msAppStoreUrl = ["https://apps.microsoft", ".com/detail/", prod.id].join("");
+  const xbDealsUrl = buildXbDealsUrl(prod.title, prod.id);
 
-  let storeButtonsHtml = "";
+  let primaryButtons = [];
   if (xboxEntries.length > 0 && appEntries.length > 0) {
-    storeButtonsHtml = `
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer"
-           style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-          ${t("openXboxBtn")}
-        </a>
-        <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
-           style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-          ${t("openMsAppBtn")}
-        </a>
-      </div>
-    `;
-  } else if (appEntries.length > 0 && xboxEntries.length === 0) {
-    storeButtonsHtml = `
-      <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
-         style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-        ${t("openMsAppBtn")}
-      </a>
-    `;
-  } else {
-    storeButtonsHtml = `
+    primaryButtons.push(`
       <a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer"
          style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
         ${t("openXboxBtn")}
       </a>
-    `;
+    `);
+    primaryButtons.push(`
+      <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
+         style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+        ${t("openMsAppBtn")}
+      </a>
+    `);
+  } else if (appEntries.length > 0 && xboxEntries.length === 0) {
+    primaryButtons.push(`
+      <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
+         style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+        ${t("openMsAppBtn")}
+      </a>
+    `);
+  } else {
+    primaryButtons.push(`
+      <a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer"
+         style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+        ${t("openXboxBtn")}
+      </a>
+    `);
   }
+
+  primaryButtons.push(`
+    <a href="${escapeHtml(xbDealsUrl)}" target="_blank" rel="noopener noreferrer"
+       style="display:inline-block; background:#374151; border:1px solid #f59e0b; color:#fde68a; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+      ${t("xbDealsBtn")}
+    </a>
+  `);
+
+  const storeButtonsHtml = `<div style="display:flex; flex-wrap:wrap; gap:8px;">${primaryButtons.join("")}</div>`;
 
   let sectionsHtml = "";
   if (xboxEntries.length === 0 && appEntries.length === 0) {
