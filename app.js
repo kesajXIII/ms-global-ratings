@@ -45,7 +45,7 @@ const I18N = {
     openMsAppBtn: "Otwórz w MS Store (PC) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — oceny według krajów",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — oceny według krajów",
-    hiddenLegend: "💬 = ocena ukryta na stronie sklepu (odczytana z recenzji / API)",
+    hiddenLegend: "💬 = ocena ukryta na stronie Xbox Store (odczytana z recenzji / API)",
     noRegions: "Brak szczegółowego podziału na kraje dla tego wpisu.",
     reviewsTitle: "Opinie społeczności",
     addReviewTitle: "Dodaj swoją opinię",
@@ -79,7 +79,7 @@ const I18N = {
     openMsAppBtn: "Open in MS Store (PC) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Ratings by Country",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Ratings by Country",
-    hiddenLegend: "💬 = rating hidden on store page (read from reviews / API)",
+    hiddenLegend: "💬 = rating hidden on Xbox Store page (read from reviews / API)",
     noRegions: "No detailed country breakdown available for this entry.",
     reviewsTitle: "Community Reviews",
     addReviewTitle: "Add Your Review",
@@ -113,7 +113,7 @@ const I18N = {
     openMsAppBtn: "Abrir en MS Store (PC) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Calificaciones por país",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Calificaciones por país",
-    hiddenLegend: "💬 = calificación oculta en la tienda (leída de reseñas / API)",
+    hiddenLegend: "💬 = calificación oculta en Xbox Store (leída de reseñas / API)",
     noRegions: "No hay desglose por países para este producto.",
     reviewsTitle: "Reseñas de la comunidad",
     addReviewTitle: "Añade tu reseña",
@@ -147,7 +147,7 @@ const I18N = {
     openMsAppBtn: "在 MS 商店 (PC) 中打开 ↗",
     xboxRegionsTitle: "🎮 Xbox Store — 按国家/地区划分的评分",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — 按国家/地区划分的评分",
-    hiddenLegend: "💬 = 商店页面隐藏的评分（从评论/API读取）",
+    hiddenLegend: "💬 = Xbox 商店页面隐藏的评分（从评论/API读取）",
     noRegions: "暂无详细地区分布数据。",
     reviewsTitle: "社区评论",
     addReviewTitle: "添加您的评论",
@@ -181,7 +181,7 @@ const I18N = {
     openMsAppBtn: "Открыть в MS Store (PC) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Оценки по странам",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Оценки по странам",
-    hiddenLegend: "💬 = оценка скрыта на странице магазина (получена из отзывов / API)",
+    hiddenLegend: "💬 = оценка скрыта на странице Xbox Store (получена из отзывов / API)",
     noRegions: "Нет подробной разбивки по странам.",
     reviewsTitle: "Отзывы сообщества",
     addReviewTitle: "Оставить отзыв",
@@ -209,6 +209,11 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function isMsAppCode(code) {
+  const up = String(code || "").toUpperCase();
+  return up === "DETAIL" || up.startsWith("APP_");
+}
+
 function formatRegionLabel(code) {
   const up = String(code || "").toUpperCase();
   if (up === "DETAIL") return "💻 MS APP";
@@ -221,8 +226,8 @@ function getMarketRating(info) {
 }
 
 function compareMarketsByStars(a, b) {
-  const starDiff = getMarketRating(b[1]) - getMarketRating(a[1]);
-  if (starDiff !== 0) return starDiff;
+  const ratingDiff = getMarketRating(b[1]) - getMarketRating(a[1]);
+  if (Math.abs(ratingDiff) > 0.001) return ratingDiff;
   return Number(b[1]?.votes || 0) - Number(a[1]?.votes || 0);
 }
 
@@ -491,13 +496,14 @@ function attachHoverTooltips() {
       tooltip.innerHTML =
         `<div style="font-weight:700; color:#4ade80; margin-bottom:6px;">${escapeHtml(prod.title)}</div>` +
         entries
-          .map(
-            ([code, info]) =>
-              `<div style="display:flex; justify-content:space-between; gap:14px; margin:2px 0;">
-                <span>${escapeHtml(formatRegionLabel(code))}${(info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
+          .map(([code, info]) => {
+            const isApp = isMsAppCode(code);
+            const showHiddenIcon = !isApp && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
+            return `<div style="display:flex; justify-content:space-between; gap:14px; margin:2px 0;">
+                <span>${escapeHtml(formatRegionLabel(code))}${showHiddenIcon ? " 💬" : ""}</span>
                 <span style="color:#facc15; font-weight:600;">${getMarketRating(info).toFixed(1)}★ (${formatVotes(info.votes)})</span>
-              </div>`
-          )
+              </div>`;
+          })
           .join("");
       tooltip.style.display = "block";
     });
@@ -529,9 +535,10 @@ function renderMarketCards(entries, isAppSection = false) {
       const up = String(code || "").toUpperCase();
       const label = up === "DETAIL" ? "💻 MS APP" : up.startsWith("APP_") ? "💻 " + up.slice(4) : up;
       const badgeColor = isAppSection ? "#60a5fa" : "#e5e7eb";
+      const showHiddenIcon = !isAppSection && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
       return `
         <div style="background:#181d23; border:1px solid ${isAppSection ? "#1e3a8a" : "#262d37"}; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${(info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
+          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${showHiddenIcon ? " 💬" : ""}</span>
           <span style="color:#facc15; font-weight:700;">${getMarketRating(info).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
         </div>
       `;
@@ -571,17 +578,11 @@ async function openProduct(productId) {
 
   const allMarkets = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
   const xboxEntries = allMarkets
-    .filter(([code]) => {
-      const low = code.toLowerCase();
-      return low !== "detail" && !low.startsWith("app_");
-    })
+    .filter(([code]) => !isMsAppCode(code))
     .sort(compareMarketsByStars);
 
   const appEntries = allMarkets
-    .filter(([code]) => {
-      const low = code.toLowerCase();
-      return low === "detail" || low.startsWith("app_");
-    })
+    .filter(([code]) => isMsAppCode(code))
     .sort(compareMarketsByStars);
 
   let appWeightedSum = 0;
@@ -655,6 +656,8 @@ async function openProduct(productId) {
     }
   }
 
+  const showLegend = xboxEntries.some(([, info]) => info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
+
   const msAppBoxHtml = appAvgScore
     ? `
       <div style="background:rgba(30, 58, 138, 0.35); border:1px solid #2563eb; border-radius:14px; padding:12px 24px; text-align:center; min-width:210px;">
@@ -708,7 +711,7 @@ async function openProduct(productId) {
     </div>
 
     <section style="margin-bottom:30px;">
-      <p style="margin:0 0 16px; font-size:12px; color:#9ca3af;">${t("hiddenLegend")}</p>
+      ${showLegend ? `<p style="margin:0 0 16px; font-size:12px; color:#9ca3af;">${t("hiddenLegend")}</p>` : ""}
       ${sectionsHtml}
     </section>
 
