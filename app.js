@@ -45,6 +45,8 @@ const I18N = {
     openMsAppBtn: "Otwórz w MS Store (PC) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — oceny według krajów",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — oceny według krajów",
+    tooltipXboxGroup: "🎮 Xbox Store",
+    tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = ocena ukryta na stronie Xbox Store (odczytana z recenzji / API)",
     noRegions: "Brak szczegółowego podziału na kraje dla tego wpisu.",
     reviewsTitle: "Opinie społeczności",
@@ -79,6 +81,8 @@ const I18N = {
     openMsAppBtn: "Open in MS Store (PC) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Ratings by Country",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Ratings by Country",
+    tooltipXboxGroup: "🎮 Xbox Store",
+    tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = rating hidden on Xbox Store page (read from reviews / API)",
     noRegions: "No detailed country breakdown available for this entry.",
     reviewsTitle: "Community Reviews",
@@ -113,6 +117,8 @@ const I18N = {
     openMsAppBtn: "Abrir en MS Store (PC) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Calificaciones por país",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Calificaciones por país",
+    tooltipXboxGroup: "🎮 Xbox Store",
+    tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = calificación oculta en Xbox Store (leída de reseñas / API)",
     noRegions: "No hay desglose por países para este producto.",
     reviewsTitle: "Reseñas de la comunidad",
@@ -147,6 +153,8 @@ const I18N = {
     openMsAppBtn: "在 MS 商店 (PC) 中打开 ↗",
     xboxRegionsTitle: "🎮 Xbox Store — 按国家/地区划分的评分",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — 按国家/地区划分的评分",
+    tooltipXboxGroup: "🎮 Xbox Store",
+    tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = Xbox 商店页面隐藏的评分（从评论/API读取）",
     noRegions: "暂无详细地区分布数据。",
     reviewsTitle: "社区评论",
@@ -181,7 +189,9 @@ const I18N = {
     openMsAppBtn: "Открыть в MS Store (PC) ↗",
     xboxRegionsTitle: "🎮 Xbox Store — Оценки по странам",
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Оценки по странам",
-    hiddenLegend: "💬 = оценка скрыта на странице Xbox Store (получена из отзывов / API)",
+    tooltipXboxGroup: "🎮 Xbox Store",
+    tooltipMsAppGroup: "💻 MS Store (PC App)",
+    hiddenLegend: "💬 = оценка скрыта в Xbox Store (получена из отзывов / API)",
     noRegions: "Нет подробной разбивки по странам.",
     reviewsTitle: "Отзывы сообщества",
     addReviewTitle: "Оставить отзыв",
@@ -210,15 +220,15 @@ function escapeHtml(str) {
 }
 
 function isMsAppCode(code) {
-  const up = String(code || "").toUpperCase();
-  return up === "DETAIL" || up.startsWith("APP_");
+  const low = String(code || "").toLowerCase();
+  return low === "detail" || low.startsWith("app_");
 }
 
 function formatRegionLabel(code) {
   const up = String(code || "").toUpperCase();
   if (up === "DETAIL") return "💻 MS APP";
   if (up.startsWith("APP_")) return "💻 " + up.slice(4);
-  return up;
+  return "🎮 " + up;
 }
 
 function getMarketRating(info) {
@@ -226,9 +236,10 @@ function getMarketRating(info) {
 }
 
 function compareMarketsByStars(a, b) {
-  const ratingDiff = getMarketRating(b[1]) - getMarketRating(a[1]);
-  if (Math.abs(ratingDiff) > 0.001) return ratingDiff;
-  return Number(b[1]?.votes || 0) - Number(a[1]?.votes || 0);
+  const rb = getMarketRating(b[1]);
+  const ra = getMarketRating(a[1]);
+  if (rb !== ra) return rb - ra;
+  return (Number(b[1]?.votes) || 0) - (Number(a[1]?.votes) || 0);
 }
 
 async function sbFetch(path, options = {}) {
@@ -293,7 +304,7 @@ function renderShell() {
     <main id="app-main" style="max-width:1100px; margin:28px auto; padding:0 20px 60px;">
       <p style="color:#9ca3af;">${t("loading")}</p>
     </main>
-    <div id="hover-tooltip" style="display:none; position:fixed; z-index:9999; background:#1f2937; color:#f9fafb; border:1px solid #4ade80; border-radius:10px; padding:10px 14px; box-shadow:0 10px 25px rgba(0,0,0,0.6); font-size:12px; pointer-events:none; max-width:280px;"></div>
+    <div id="hover-tooltip" style="display:none; position:fixed; z-index:9999; background:#181d23; color:#f9fafb; border:1px solid #374151; border-radius:12px; padding:12px 14px; box-shadow:0 12px 28px rgba(0,0,0,0.75); font-size:12px; pointer-events:none; min-width:210px; max-width:290px;"></div>
   `;
 
   document.getElementById("lang-select").addEventListener("change", (e) => {
@@ -478,6 +489,21 @@ function renderGrid() {
   attachHoverTooltips();
 }
 
+function renderTooltipGroupRows(entries, isApp) {
+  const codeColor = isApp ? "#60a5fa" : "#4ade80";
+  return entries
+    .map(([code, info]) => {
+      const isHidden = !isApp && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
+      return `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; margin:3px 0; padding:2px 4px; border-radius:4px; background:${isApp ? "rgba(30, 58, 138, 0.22)" : "rgba(6, 78, 59, 0.22)"};">
+          <span style="color:${codeColor}; font-weight:700;">${escapeHtml(formatRegionLabel(code))}${isHidden ? " 💬" : ""}</span>
+          <span style="color:${codeColor}; font-weight:700;">${getMarketRating(info).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:11px;">(${formatVotes(info.votes)})</span></span>
+        </div>
+      `;
+    })
+    .join("");
+}
+
 function attachHoverTooltips() {
   const tooltip = document.getElementById("hover-tooltip");
   if (!tooltip) return;
@@ -487,30 +513,43 @@ function attachHoverTooltips() {
       const id = card.getAttribute("data-id");
       const prod = allProducts.find((x) => x.id === id);
       if (!prod || !prod.markets_data) return;
-      const entries = Object.entries(prod.markets_data)
-        .filter(([, v]) => v && v.votes > 0)
-        .sort(compareMarketsByStars)
-        .slice(0, 6);
-      if (entries.length === 0) return;
 
-      tooltip.innerHTML =
-        `<div style="font-weight:700; color:#4ade80; margin-bottom:6px;">${escapeHtml(prod.title)}</div>` +
-        entries
-          .map(([code, info]) => {
-            const isApp = isMsAppCode(code);
-            const showHiddenIcon = !isApp && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
-            return `<div style="display:flex; justify-content:space-between; gap:14px; margin:2px 0;">
-                <span>${escapeHtml(formatRegionLabel(code))}${showHiddenIcon ? " 💬" : ""}</span>
-                <span style="color:#facc15; font-weight:600;">${getMarketRating(info).toFixed(1)}★ (${formatVotes(info.votes)})</span>
-              </div>`;
-          })
-          .join("");
+      const allValid = Object.entries(prod.markets_data).filter(([, v]) => v && v.votes > 0);
+      const xboxEntries = allValid.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
+      const appEntries = allValid.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
+
+      if (xboxEntries.length === 0 && appEntries.length === 0) return;
+
+      let html = `<div style="font-weight:700; color:#f9fafb; margin-bottom:8px; border-bottom:1px solid #262d37; padding-bottom:5px;">${escapeHtml(prod.title)}</div>`;
+
+      if (xboxEntries.length > 0) {
+        html += `
+          <div style="margin-bottom:${appEntries.length > 0 ? "8px" : "0"};">
+            <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:#4ade80; margin-bottom:3px;">${t("tooltipXboxGroup")}</div>
+            ${renderTooltipGroupRows(xboxEntries, false)}
+          </div>
+        `;
+      }
+
+      if (appEntries.length > 0) {
+        html += `
+          <div>
+            <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:#60a5fa; margin-bottom:3px;">${t("tooltipMsAppGroup")}</div>
+            ${renderTooltipGroupRows(appEntries, true)}
+          </div>
+        `;
+      }
+
+      tooltip.innerHTML = html;
       tooltip.style.display = "block";
     });
 
     card.addEventListener("mousemove", (e) => {
-      tooltip.style.left = Math.min(window.innerWidth - 290, e.clientX + 14) + "px";
-      tooltip.style.top = Math.min(window.innerHeight - 160, e.clientY + 14) + "px";
+      const rect = tooltip.getBoundingClientRect();
+      const tipW = rect.width || 250;
+      const tipH = rect.height || 180;
+      tooltip.style.left = Math.min(window.innerWidth - tipW - 16, e.clientX + 14) + "px";
+      tooltip.style.top = Math.min(window.innerHeight - tipH - 16, e.clientY + 14) + "px";
     });
 
     card.addEventListener("mouseleave", () => {
@@ -532,13 +571,12 @@ function attachHoverTooltips() {
 function renderMarketCards(entries, isAppSection = false) {
   return entries
     .map(([code, info]) => {
-      const up = String(code || "").toUpperCase();
-      const label = up === "DETAIL" ? "💻 MS APP" : up.startsWith("APP_") ? "💻 " + up.slice(4) : up;
-      const badgeColor = isAppSection ? "#60a5fa" : "#e5e7eb";
-      const showHiddenIcon = !isAppSection && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
+      const label = formatRegionLabel(code);
+      const badgeColor = isAppSection ? "#60a5fa" : "#4ade80";
+      const showHiddenBubble = !isAppSection && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
       return `
-        <div style="background:#181d23; border:1px solid ${isAppSection ? "#1e3a8a" : "#262d37"}; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${showHiddenIcon ? " 💬" : ""}</span>
+        <div style="background:#181d23; border:1px solid ${isAppSection ? "#1e3a8a" : "#14532d"}; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${showHiddenBubble ? " 💬" : ""}</span>
           <span style="color:#facc15; font-weight:700;">${getMarketRating(info).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
         </div>
       `;
@@ -584,6 +622,8 @@ async function openProduct(productId) {
   const appEntries = allMarkets
     .filter(([code]) => isMsAppCode(code))
     .sort(compareMarketsByStars);
+
+  const hasHiddenXbox = xboxEntries.some(([, info]) => info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
 
   let appWeightedSum = 0;
   let appTotalVotes = 0;
@@ -656,8 +696,6 @@ async function openProduct(productId) {
     }
   }
 
-  const showLegend = xboxEntries.some(([, info]) => info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
-
   const msAppBoxHtml = appAvgScore
     ? `
       <div style="background:rgba(30, 58, 138, 0.35); border:1px solid #2563eb; border-radius:14px; padding:12px 24px; text-align:center; min-width:210px;">
@@ -711,7 +749,7 @@ async function openProduct(productId) {
     </div>
 
     <section style="margin-bottom:30px;">
-      ${showLegend ? `<p style="margin:0 0 16px; font-size:12px; color:#9ca3af;">${t("hiddenLegend")}</p>` : ""}
+      ${hasHiddenXbox ? `<p style="margin:0 0 16px; font-size:12px; color:#9ca3af;">${t("hiddenLegend")}</p>` : ""}
       ${sectionsHtml}
     </section>
 
