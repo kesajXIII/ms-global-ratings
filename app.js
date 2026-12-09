@@ -348,21 +348,27 @@ function renderGrid() {
   });
 
   list.sort((a, b) => {
-        if (sortBy === "top_pop") {
-      const score = (p) => {
-        const v = Number(p.ms_total_votes || 0);
-        const r = Number(p.ms_global_score || 0);
-        return v === 0 ? -1 : (v / (v + 1500)) * r + (1500 / (v + 1500)) * 3.0;
-      };
-      return score(b) - score(a);
+    if (sortBy === "top_pop") {
+      const aBig = (a.ms_total_votes || 0) >= 1000 ? 1 : 0;
+      const bBig = (b.ms_total_votes || 0) >= 1000 ? 1 : 0;
+      if (aBig !== bBig) return bBig - aBig;
+      const rb = b.ms_global_score || 0;
+      const ra = a.ms_global_score || 0;
+      if (rb !== ra) return rb - ra;
+      return (b.ms_total_votes || 0) - (a.ms_total_votes || 0);
     }
     if (sortBy === "low_pop") {
-      const score = (p) => {
-        const v = Number(p.ms_total_votes || 0);
-        const r = Number(p.ms_global_score || 0);
-        return v === 0 ? 999 : (v / (v + 1500)) * r + (1500 / (v + 1500)) * 3.0;
-      };
-      return score(a) - score(b);
+      const aBig = (a.ms_total_votes || 0) >= 1000 ? 1 : 0;
+      const bBig = (b.ms_total_votes || 0) >= 1000 ? 1 : 0;
+      if (aBig !== bBig) return bBig - aBig;
+      const va = a.ms_total_votes || 0;
+      const vb = b.ms_total_votes || 0;
+      if (va === 0 && vb > 0) return 1;
+      if (vb === 0 && va > 0) return -1;
+      const ra = a.ms_global_score || 0;
+      const rb = b.ms_global_score || 0;
+      if (ra !== rb) return ra - rb;
+      return vb - va;
     }
     if (sortBy === "rating") {
       const ra = a.ms_global_score || 0;
