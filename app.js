@@ -40,8 +40,10 @@ const I18N = {
     regionalSumLabel: "Suma zebranych regionów",
     backBtn: "← Wróć do listy",
     notFound: "Nie znaleziono produktu w bazie.",
-    openStoreBtn: "Zobacz w oficjalnym sklepie MS / Xbox ↗",
-    regionsTitle: "Oceny według krajów / regionów",
+    openXboxBtn: "Otwórz w Xbox Store ↗",
+    openMsAppBtn: "Otwórz w MS Store (PC) ↗",
+    xboxRegionsTitle: "🎮 Xbox Store — oceny według krajów",
+    msAppRegionsTitle: "💻 Microsoft Store (PC App) — oceny według krajów",
     hiddenLegend: "💬 = ocena ukryta na stronie sklepu (odczytana z recenzji / API)",
     noRegions: "Brak szczegółowego podziału na kraje dla tego wpisu.",
     reviewsTitle: "Opinie społeczności",
@@ -71,8 +73,10 @@ const I18N = {
     regionalSumLabel: "Collected Regions Sum",
     backBtn: "← Back to list",
     notFound: "Product not found in database.",
-    openStoreBtn: "View in official MS / Xbox Store ↗",
-    regionsTitle: "Ratings by Country / Region",
+    openXboxBtn: "Open in Xbox Store ↗",
+    openMsAppBtn: "Open in MS Store (PC) ↗",
+    xboxRegionsTitle: "🎮 Xbox Store — Ratings by Country",
+    msAppRegionsTitle: "💻 Microsoft Store (PC App) — Ratings by Country",
     hiddenLegend: "💬 = rating hidden on store page (read from reviews / API)",
     noRegions: "No detailed country breakdown available for this entry.",
     reviewsTitle: "Community Reviews",
@@ -102,8 +106,10 @@ const I18N = {
     regionalSumLabel: "Suma de regiones recopiladas",
     backBtn: "← Volver a la lista",
     notFound: "Producto no encontrado.",
-    openStoreBtn: "Ver en la tienda oficial MS / Xbox ↗",
-    regionsTitle: "Calificaciones por país / región",
+    openXboxBtn: "Abrir en Xbox Store ↗",
+    openMsAppBtn: "Abrir en MS Store (PC) ↗",
+    xboxRegionsTitle: "🎮 Xbox Store — Calificaciones por país",
+    msAppRegionsTitle: "💻 Microsoft Store (PC App) — Calificaciones por país",
     hiddenLegend: "💬 = calificación oculta en la tienda (leída de reseñas / API)",
     noRegions: "No hay desglose por países para este producto.",
     reviewsTitle: "Reseñas de la comunidad",
@@ -133,8 +139,10 @@ const I18N = {
     regionalSumLabel: "已收集地区总计",
     backBtn: "← 返回列表",
     notFound: "未找到该产品。",
-    openStoreBtn: "在官方 MS / Xbox 商店中查看 ↗",
-    regionsTitle: "按国家/地区划分的评分",
+    openXboxBtn: "在 Xbox 商店中打开 ↗",
+    openMsAppBtn: "在 MS 商店 (PC) 中打开 ↗",
+    xboxRegionsTitle: "🎮 Xbox Store — 按国家/地区划分的评分",
+    msAppRegionsTitle: "💻 Microsoft Store (PC App) — 按国家/地区划分的评分",
     hiddenLegend: "💬 = 商店页面隐藏的评分（从评论/API读取）",
     noRegions: "暂无详细地区分布数据。",
     reviewsTitle: "社区评论",
@@ -164,8 +172,10 @@ const I18N = {
     regionalSumLabel: "Сумма собранных регионов",
     backBtn: "← Назад к списку",
     notFound: "Продукт не найден в базе.",
-    openStoreBtn: "Открыть в официальном магазине MS / Xbox ↗",
-    regionsTitle: "Оценки по странам и регионам",
+    openXboxBtn: "Открыть в Xbox Store ↗",
+    openMsAppBtn: "Открыть в MS Store (PC) ↗",
+    xboxRegionsTitle: "🎮 Xbox Store — Оценки по странам",
+    msAppRegionsTitle: "💻 Microsoft Store (PC App) — Оценки по странам",
     hiddenLegend: "💬 = оценка скрыта на странице магазина (получена из отзывов / API)",
     noRegions: "Нет подробной разбивки по странам.",
     reviewsTitle: "Отзывы сообщества",
@@ -192,6 +202,13 @@ function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function formatRegionLabel(code) {
+  const up = String(code || "").toUpperCase();
+  if (up === "DETAIL") return "MS APP";
+  if (up.startsWith("APP_")) return "💻 " + up.slice(4);
+  return up;
 }
 
 async function sbFetch(path, options = {}) {
@@ -301,7 +318,7 @@ async function loadProducts() {
       let sumWeighted = 0;
       let sumV = 0;
       entries.forEach((v) => {
-        const r = Number(v.rating || 0);
+        const r = Number(v.rating ?? v.score ?? v.avg ?? v.stars ?? 0);
         const vt = Number(v.votes || 0);
         if (r > 0 && vt > 0) {
           sumWeighted += r * vt;
@@ -453,7 +470,7 @@ function attachHoverTooltips() {
       const entries = Object.entries(prod.markets_data)
         .filter(([, v]) => v && v.votes > 0)
         .sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0))
-        .slice(0, 5);
+        .slice(0, 6);
       if (entries.length === 0) return;
 
       tooltip.innerHTML =
@@ -462,7 +479,7 @@ function attachHoverTooltips() {
           .map(
             ([code, info]) =>
               `<div style="display:flex; justify-content:space-between; gap:14px; margin:2px 0;">
-                <span>${escapeHtml(code.toUpperCase() === "DETAIL" ? "GLOBAL" : code.toUpperCase())}${(info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
+                <span>${escapeHtml(formatRegionLabel(code))}${(info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
                 <span style="color:#facc15; font-weight:600;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ (${formatVotes(info.votes)})</span>
               </div>`
           )
@@ -489,6 +506,22 @@ function attachHoverTooltips() {
       }
     });
   });
+}
+
+function renderMarketCards(entries, isAppSection = false) {
+  return entries
+    .map(([code, info]) => {
+      const up = String(code || "").toUpperCase();
+      const label = up === "DETAIL" ? "MS APP" : up.startsWith("APP_") ? up.slice(4) : up;
+      const badgeColor = isAppSection ? "#60a5fa" : "#e5e7eb";
+      return `
+        <div style="background:#181d23; border:1px solid ${isAppSection ? "#1e3a8a" : "#262d37"}; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${(info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
+          <span style="color:#facc15; font-weight:700;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 async function openProduct(productId) {
@@ -518,26 +551,82 @@ async function openProduct(productId) {
   const reviews = (await sbFetch("reviews?product_id=eq." + encodeURIComponent(prod.id) + "&order=created_at.desc")) || [];
   const score = prod.ms_global_score != null && prod.ms_global_score > 0 ? Number(prod.ms_global_score).toFixed(1) : "—";
   const votes = formatVotes(prod.ms_total_votes || 0);
-  const storeUrl = prod.store_url || ["https://apps.microsoft", ".com/detail/", prod.id].join("");
   const scoreHeaderLabel = prod.is_regional_sum ? t("regionalSumLabel") : t("globalLabel");
   const img = prod.image_url || prod.cover_url || "";
 
-  const marketsEntries = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
-  marketsEntries.sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
+  const allMarkets = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
+  const xboxEntries = allMarkets
+    .filter(([code]) => {
+      const low = code.toLowerCase();
+      return low !== "detail" && !low.startsWith("app_");
+    })
+    .sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
 
-  const marketsHtml =
-    marketsEntries.length > 0
-      ? marketsEntries
-          .map(
-            ([code, info]) => `
-            <div style="background:#181d23; border:1px solid #262d37; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-              <span style="font-weight:700; color:#e5e7eb;">${escapeHtml(code.toUpperCase() === "DETAIL" ? "GLOBAL" : code.toUpperCase())}${(info.hidden || (info.votes > 0 && info.votes < 25)) ? " 💬" : ""}</span>
-              <span style="color:#facc15; font-weight:700;">${Number(info.rating ?? info.score ?? info.avg ?? info.stars ?? 0).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
-            </div>
-          `
-          )
-          .join("")
-      : `<p style="color:#9ca3af; font-size:13px;">${t("noRegions")}</p>`;
+  const appEntries = allMarkets
+    .filter(([code]) => {
+      const low = code.toLowerCase();
+      return low === "detail" || low.startsWith("app_");
+    })
+    .sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
+
+  const xboxStoreUrl = ["https://www.xbox", ".com/games/store/game/", prod.id].join("");
+  const msAppStoreUrl = ["https://apps.microsoft", ".com/detail/", prod.id].join("");
+
+  let storeButtonsHtml = "";
+  if (xboxEntries.length > 0 && appEntries.length > 0) {
+    storeButtonsHtml = `
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer"
+           style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+          ${t("openXboxBtn")}
+        </a>
+        <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
+           style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+          ${t("openMsAppBtn")}
+        </a>
+      </div>
+    `;
+  } else if (appEntries.length > 0 && xboxEntries.length === 0) {
+    storeButtonsHtml = `
+      <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
+         style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+        ${t("openMsAppBtn")}
+      </a>
+    `;
+  } else {
+    storeButtonsHtml = `
+      <a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer"
+         style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+        ${t("openXboxBtn")}
+      </a>
+    `;
+  }
+
+  let sectionsHtml = "";
+  if (xboxEntries.length === 0 && appEntries.length === 0) {
+    sectionsHtml = `<p style="color:#9ca3af; font-size:13px;">${t("noRegions")}</p>`;
+  } else {
+    if (xboxEntries.length > 0) {
+      sectionsHtml += `
+        <div style="margin-bottom:22px;">
+          <h4 style="margin:0 0 10px; font-size:15px; color:#4ade80;">${t("xboxRegionsTitle")}</h4>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px;">
+            ${renderMarketCards(xboxEntries, false)}
+          </div>
+        </div>
+      `;
+    }
+    if (appEntries.length > 0) {
+      sectionsHtml += `
+        <div style="margin-bottom:10px;">
+          <h4 style="margin:0 0 10px; font-size:15px; color:#60a5fa;">${t("msAppRegionsTitle")}</h4>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px;">
+            ${renderMarketCards(appEntries, true)}
+          </div>
+        </div>
+      `;
+    }
+  }
 
   main.innerHTML = `
     <div style="margin-bottom:18px;">
@@ -558,10 +647,7 @@ async function openProduct(productId) {
             ${prod.platform ? `<span style="background:#064e3b; color:#6ee7b7; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(prod.platform)}</span>` : ""}
             ${prod.computed_tag ? `<span style="background:#78350f; color:#fde68a; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(prod.computed_tag)}</span>` : ""}
           </div>
-          <a href="${escapeHtml(storeUrl)}" target="_blank" rel="noopener noreferrer"
-             style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-            ${t("openStoreBtn")}
-          </a>
+          ${storeButtonsHtml}
         </div>
       </div>
 
@@ -572,11 +658,8 @@ async function openProduct(productId) {
     </div>
 
     <section style="margin-bottom:30px;">
-      <h3 style="margin:0 0 6px; font-size:17px; color:#f9fafb;">${t("regionsTitle")}</h3>
-      <p style="margin:0 0 14px; font-size:12px; color:#9ca3af;">${t("hiddenLegend")}</p>
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px;">
-        ${marketsHtml}
-      </div>
+      <p style="margin:0 0 16px; font-size:12px; color:#9ca3af;">${t("hiddenLegend")}</p>
+      ${sectionsHtml}
     </section>
 
     <section>
