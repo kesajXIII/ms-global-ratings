@@ -352,7 +352,7 @@ function renderGrid() {
       const score = (p) => {
         const v = Number(p.ms_total_votes || 0);
         const r = Number(p.ms_global_score || 0);
-        return v === 0 ? -1 : (v / (v + 50)) * r + (50 / (v + 50)) * 3.0;
+        return v === 0 ? -1 : (v / (v + 1500)) * r + (1500 / (v + 1500)) * 3.0;
       };
       return score(b) - score(a);
     }
@@ -360,7 +360,7 @@ function renderGrid() {
       const score = (p) => {
         const v = Number(p.ms_total_votes || 0);
         const r = Number(p.ms_global_score || 0);
-        return v === 0 ? 999 : (v / (v + 50)) * r + (50 / (v + 50)) * 3.0;
+        return v === 0 ? 999 : (v / (v + 1500)) * r + (1500 / (v + 1500)) * 3.0;
       };
       return score(a) - score(b);
     }
