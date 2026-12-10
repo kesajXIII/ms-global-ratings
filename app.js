@@ -659,8 +659,18 @@ async function openProduct(productId) {
   const msAppStoreUrl = ["https://apps.microsoft", ".com/detail/", prod.id].join("");
   const xbDealsUrl = buildXbDealsUrl(prod.title, prod.id);
 
+  const platformStr = String(prod.platform || "").toLowerCase();
+  const isPcOnly = platformStr === "pc" || platformStr.includes("windows") || platformStr.includes("desktop");
+
   let primaryButtons = [];
-  if (xboxEntries.length > 0 && appEntries.length > 0) {
+  if (isPcOnly) {
+    primaryButtons.push(`
+      <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
+         style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+        ${t("openMsAppBtn")}
+      </a>
+    `);
+  } else if (xboxEntries.length > 0 && appEntries.length > 0) {
     primaryButtons.push(`
       <a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer"
          style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
