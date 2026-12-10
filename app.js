@@ -225,14 +225,30 @@ function buildXbDealsUrl(title, productId) {
   return `https://xbdeals.net/${slug}/search?search_query=${encodeURIComponent(query)}`;
 }
 
+function isPcPlatform(platform) {
+  const p = String(platform || "").trim().toLowerCase();
+  return p === "pc" || p.includes("windows") || p.includes("desktop");
+}
+
+function getPlatformBadgeHtml(platform, isCardOverlay = false) {
+  if (!platform) return "";
+  const isPc = isPcPlatform(platform);
+  if (isCardOverlay) {
+    return isPc
+      ? `<span style="background:rgba(17,24,39,0.9); color:#60a5fa; border:1px solid #3b82f6; font-size:10px; font-weight:700; padding:2px 6px; border-radius:5px;">${escapeHtml(platform)}</span>`
+      : `<span style="background:rgba(17,24,39,0.88); color:#4ade80; border:1px solid #4ade80; font-size:10px; font-weight:700; padding:2px 6px; border-radius:5px;">${escapeHtml(platform)}</span>`;
+  }
+  return isPc
+    ? `<span style="background:rgba(30, 58, 138, 0.55); color:#93c5fd; border:1px solid #3b82f6; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(platform)}</span>`
+    : `<span style="background:#064e3b; color:#6ee7b7; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(platform)}</span>`;
+}
+
 function isNonGameUtilityApp(prod, xboxEntries, appEntries) {
   const title = String(prod?.title || "");
-  const utilityRegex = /(office|excel|word|powerpoint|outlook|onenote|access|publisher|visio|project|microsoft\s*365|windows\s*1[01]|copilot|hevc|dolby|dts|netflix|spotify|whatsapp|telegram|discord|itunes|apple\s*tv|apple\s*music|prime\s*video|disney\+|hbo\s*max|vlc|7-zip|winrar|adobe|photoshop|acrobat|autocad|blender|obs\s*studio)/i;
+  const utilityRegex = /\b(office|excel|word|powerpoint|outlook|onenote|access|publisher|visio|project|microsoft\s*365|windows\s*1[01]|copilot|hevc|dolby|dts|netflix|spotify|whatsapp|telegram|discord|itunes|apple\s*tv|apple\s*music|prime\s*video|disney\+|hbo\s*max|vlc|7-zip|winrar|adobe|photoshop|acrobat|autocad|blender|obs\s*studio)\b/i;
   if (utilityRegex.test(title)) return true;
 
-  const platformStr = String(prod?.platform || "").toLowerCase();
-  const isPcOnly = platformStr === "pc" || platformStr.includes("windows") || platformStr.includes("desktop");
-  if (isPcOnly && xboxEntries.length === 0 && appEntries.length > 0) return true;
+  if (isPcPlatform(prod?.platform) && xboxEntries.length === 0 && appEntries.length > 0) return true;
 
   return false;
 }
@@ -493,7 +509,7 @@ function renderGrid() {
                     : `<span style="font-size:32px; opacity:0.35;">🎮</span>`
                 }
                 <div style="position:absolute; top:8px; left:8px; display:flex; gap:4px; flex-wrap:wrap;">
-                  ${p.platform ? `<span style="background:rgba(17,24,39,0.88); color:#4ade80; border:1px solid #4ade80; font-size:10px; font-weight:700; padding:2px 6px; border-radius:5px;">${escapeHtml(p.platform)}</span>` : ""}
+                  ${getPlatformBadgeHtml(p.platform, true)}
                   ${p.computed_tag ? `<span style="background:rgba(120,53,15,0.92); color:#fde68a; border:1px solid #f59e0b; font-size:10px; font-weight:700; padding:2px 6px; border-radius:5px;">${escapeHtml(p.computed_tag)}</span>` : ""}
                 </div>
               </div>
@@ -671,8 +687,7 @@ async function openProduct(productId) {
   const msAppStoreUrl = ["https://apps.microsoft", ".com/detail/", prod.id].join("");
   const xbDealsUrl = buildXbDealsUrl(prod.title, prod.id);
 
-  const platformStr = String(prod.platform || "").toLowerCase();
-  const isPcOnly = platformStr === "pc" || platformStr.includes("windows") || platformStr.includes("desktop");
+  const isPcOnly = isPcPlatform(prod.platform);
 
   let primaryButtons = [];
   if (isPcOnly) {
@@ -773,7 +788,7 @@ async function openProduct(productId) {
           <h2 style="margin:0 0 8px; font-size:22px; color:#fff;">${escapeHtml(prod.title || prod.id)}</h2>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; font-size:12px; color:#9ca3af;">
             <span>ID: ${escapeHtml(prod.id)}</span>
-            ${prod.platform ? `<span style="background:#064e3b; color:#6ee7b7; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(prod.platform)}</span>` : ""}
+            ${getPlatformBadgeHtml(prod.platform, false)}
             ${prod.computed_tag ? `<span style="background:#78350f; color:#fde68a; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(prod.computed_tag)}</span>` : ""}
           </div>
           ${storeButtonsHtml}
