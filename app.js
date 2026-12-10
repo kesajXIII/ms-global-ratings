@@ -1031,3 +1031,320 @@ async function init() {
 }
 
 init();
+
+// ============================================================================
+// CYBER-CAT XBOX ANIMATION ENGINE (Wklejone bezpośrednio do app.js)
+// ============================================================================
+(function initCyberCatXbox() {
+  if (document.getElementById('xbox-cyber-cat-canvas')) return;
+  if (window.__cyberCatMounted) return;
+  window.__cyberCatMounted = true;
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let animId = null;
+  let isVisible = true;
+
+  function mountCat() {
+    let bannerEl = document.querySelector('header');
+    if (!bannerEl) bannerEl = document.body;
+
+    if (window.getComputedStyle(bannerEl).position === 'static') {
+      bannerEl.style.position = 'relative';
+    }
+    bannerEl.style.overflow = 'visible';
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'xbox-cyber-cat-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    Object.assign(canvas.style, {
+      position: 'absolute',
+      bottom: '-38px',
+      left: '0',
+      width: '100%',
+      height: '125px',
+      pointerEvents: 'none',
+      zIndex: '2'
+    });
+    bannerEl.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    const groundYBase = 87;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = canvas.offsetWidth || window.innerWidth;
+      const cssH = canvas.offsetHeight || 125;
+      canvas.width = Math.max(1, Math.round(cssW * dpr));
+      canvas.height = Math.max(1, Math.round(cssH * dpr));
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      width = cssW;
+      height = cssH;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+
+    let canvasRect = canvas.getBoundingClientRect();
+    function refreshRect() { canvasRect = canvas.getBoundingClientRect(); }
+    window.addEventListener('resize', refreshRect, { passive: true });
+    window.addEventListener('scroll', refreshRect, { passive: true });
+
+    const rawImg = new Image();
+    rawImg.src = 'cat.png';
+    let processedCat = null;
+    let imgReady = false;
+
+    rawImg.onload = () => {
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = rawImg.width;
+      offCanvas.height = rawImg.height;
+      const offCtx = offCanvas.getContext('2d');
+      offCtx.drawImage(rawImg, 0, 0);
+
+      const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+      const data = imgData.data;
+      let hasAlpha = false;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 250) { hasAlpha = true; break; }
+      }
+
+      if (!hasAlpha) {
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const maxCh = Math.max(r, g, b);
+          const minCh = Math.min(r, g, b);
+          const saturation = maxCh === 0 ? 0 : (maxCh - minCh) / maxCh;
+
+          if (r > 225 && g > 225 && b > 225) {
+            data[i + 3] = 0;
+          } else if (saturation < 0.12 && minCh > 185) {
+            const alphaFactor = (225 - minCh) / 40;
+            data[i + 3] = Math.max(0, Math.min(255, Math.floor(data[i + 3] * alphaFactor)));
+          }
+        }
+        offCtx.putImageData(imgData, 0, 0);
+      }
+
+      processedCat = offCanvas;
+      const aspect = offCanvas.width / offCanvas.height;
+      cat.h = 62;
+      cat.w = Math.round(cat.h * aspect);
+      imgReady = true;
+    };
+
+    rawImg.onerror = () => {
+      cat.h = 62;
+      cat.w = 76;
+      imgReady = true;
+    };
+
+    const cat = {
+      x: 110,
+      dir: 1,
+      speed: 85,
+      state: 'PATROL',
+      timer: 0,
+      sleepThreshold: 7.5,
+      walkPhase: 0,
+      tailPhase: 0,
+      glowPhase: 0,
+      w: 76,
+      h: 62
+    };
+
+    function setState(newState) {
+      cat.state = newState;
+      cat.timer = 0;
+    }
+
+    function wakeUp() {
+      if (cat.state === 'SLEEPING') setState('STRETCHING');
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      const mx = e.clientX - canvasRect.left;
+      const my = e.clientY - canvasRect.top;
+      if (Math.abs(mx - cat.x) < 95 && Math.abs(my - groundYBase) < 95) wakeUp();
+    }, { passive: true });
+
+    window.addEventListener('click', (e) => {
+      const mx = e.clientX - canvasRect.left;
+      const my = e.clientY - canvasRect.top;
+      if (Math.abs(mx - cat.x) < 70 && Math.abs(my - (groundYBase - 25)) < 65) wakeUp();
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => { refreshRect(); wakeUp(); }, { passive: true });
+
+    function drawXboxTail(c, isSleeping, glowIntensity) {
+      c.save();
+      const swing = Math.sin(cat.tailPhase) * (isSleeping ? 5 : 10);
+      c.strokeStyle = '#262b33';
+      c.lineWidth = 5.5;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-24, -18);
+      let tipX, tipY;
+      if (isSleeping) {
+        tipX = -25 + swing * 1.2; tipY = 30;
+        c.bezierCurveTo(-34, -2, -31 + swing, 16, tipX, tipY);
+      } else {
+        tipX = -35 + swing; tipY = -50;
+        c.bezierCurveTo(-36, -26, -42 + swing * 0.5, -40, tipX, tipY);
+      }
+      c.stroke();
+      c.strokeStyle = `rgba(0, 255, 102, ${0.45 + glowIntensity * 0.45})`;
+      c.lineWidth = 1.6;
+      c.stroke();
+      c.shadowColor = '#00ff66';
+      c.shadowBlur = 8 * glowIntensity;
+      c.fillStyle = '#00ff66';
+      c.beginPath();
+      c.arc(tipX, tipY, 3.2, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    function safeRoundRect(c, x, y, w, h, r) {
+      if (typeof c.roundRect === 'function') c.roundRect(x, y, w, h, r);
+      else c.rect(x, y, w, h);
+    }
+
+    function drawFallbackXboxCat(c, scaleX, scaleY, glowIntensity) {
+      c.save();
+      c.scale(scaleX, scaleY);
+      c.fillStyle = '#252a32';
+      c.beginPath();
+      safeRoundRect(c, -26, -30, 52, 28, 12);
+      c.fill();
+      c.beginPath();
+      c.arc(22, -28, 15, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.moveTo(13, -38); c.lineTo(17, -51); c.lineTo(24, -40);
+      c.moveTo(24, -40); c.lineTo(31, -51); c.lineTo(33, -36);
+      c.fill();
+      c.fillStyle = `rgba(0, 255, 102, ${0.5 + glowIntensity * 0.5})`;
+      c.beginPath();
+      c.arc(20, -28, 5, 0, Math.PI * 2);
+      c.fill();
+      if (cat.state === 'SLEEPING') c.fillRect(26, -29, 7, 2);
+      else {
+        c.beginPath();
+        c.arc(29, -29, 3.2, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    }
+
+    let lastTs = performance.now();
+
+    function loop(ts) {
+      animId = requestAnimationFrame(loop);
+      if (!isVisible) { lastTs = ts; return; }
+      const dt = Math.min((ts - lastTs) / 1000, 0.1);
+      lastTs = ts;
+      ctx.clearRect(0, 0, width, height);
+      if (!imgReady) return;
+
+      cat.timer += dt;
+      cat.tailPhase += dt * (cat.state === 'SLEEPING' ? 2.7 : 6.6);
+      cat.glowPhase += dt * (cat.state === 'SLEEPING' ? 2.1 : 4.8);
+      const glowIntensity = 0.55 + Math.sin(cat.glowPhase) * 0.45;
+
+      let scaleX = 1, scaleY = 1, offsetY = 0;
+
+      if (cat.state === 'PATROL') {
+        if (!prefersReducedMotion) {
+          cat.x += cat.speed * cat.dir * dt;
+          cat.walkPhase += dt * 14.4;
+          offsetY = -Math.abs(Math.sin(cat.walkPhase)) * 3.5;
+          scaleY = 1 + Math.sin(cat.walkPhase * 2) * 0.025;
+        }
+        const margin = 65;
+        if (cat.x > width - margin) { cat.x = width - margin; cat.dir = -1; }
+        else if (cat.x < margin) { cat.x = margin; cat.dir = 1; }
+        if (cat.timer > cat.sleepThreshold) setState('SLEEPING');
+      } else if (cat.state === 'SLEEPING') {
+        scaleY = 0.72 + Math.sin(cat.timer * 3) * 0.025;
+        scaleX = 1.12;
+        offsetY = 5;
+      } else if (cat.state === 'STRETCHING') {
+        const p = cat.timer / 1.25;
+        if (p < 0.5) {
+          scaleX = 1 + Math.sin(p * Math.PI) * 0.26;
+          scaleY = 1 - Math.sin(p * Math.PI) * 0.16;
+          offsetY = 2;
+        } else {
+          scaleX = 1 - Math.sin(p * Math.PI) * 0.08;
+          scaleY = 1 + Math.sin(p * Math.PI) * 0.14;
+          offsetY = -Math.sin((p - 0.5) * Math.PI * 2) * 4;
+        }
+        if (p >= 1) {
+          cat.sleepThreshold = 8 + Math.random() * 5;
+          setState('PATROL');
+        }
+      }
+
+      ctx.save();
+      ctx.translate(cat.x, groundYBase + offsetY);
+      ctx.scale(cat.dir, 1);
+      drawXboxTail(ctx, cat.state === 'SLEEPING', glowIntensity);
+      if (processedCat) {
+        ctx.save();
+        ctx.scale(scaleX, scaleY);
+        ctx.shadowColor = `rgba(0, 255, 102, ${0.35 * glowIntensity})`;
+        ctx.shadowBlur = 10;
+        ctx.drawImage(processedCat, -cat.w / 2, -cat.h, cat.w, cat.h);
+        ctx.restore();
+      } else {
+        drawFallbackXboxCat(ctx, scaleX, scaleY, glowIntensity);
+      }
+      if (cat.state === 'SLEEPING') {
+        ctx.save();
+        ctx.scale(cat.dir, 1);
+        const alpha = 0.4 + Math.sin(cat.timer * 4) * 0.45;
+        ctx.fillStyle = `rgba(0, 255, 102, ${alpha})`;
+        ctx.font = 'bold 12px monospace';
+        const floatY = (cat.timer % 1.1) * 18;
+        ctx.fillText('zZz', 16, -38 - floatY);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { isVisible = en.isIntersecting; });
+      }, { threshold: 0 });
+      io.observe(bannerEl);
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+    });
+
+    animId = requestAnimationFrame(loop);
+  }
+
+  // Uruchomienie z opóźnieniem, aby upewnić się, że app.js zdążył wyrenderować nagłówek
+  setTimeout(mountCat, 300);
+
+  // Publiczne API do re-mountu po zmianie języka
+  window.__cyberCatRemount = function () {
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    const old = document.getElementById('xbox-cyber-cat-canvas');
+    if (old && old.parentElement) old.parentElement.removeChild(old);
+    window.__cyberCatMounted = false;
+    setTimeout(() => {
+        window.__cyberCatMounted = true;
+        mountCat();
+    }, 300);
+  };
+})();
