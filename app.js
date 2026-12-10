@@ -277,6 +277,13 @@ function formatRegionLabel(code) {
   return "🎮 " + up;
 }
 
+function formatAppRegionLabel(code) {
+  const up = String(code || "").toUpperCase();
+  if (up === "DETAIL") return "💻 MS APP";
+  if (up.startsWith("APP_")) return "💻 " + up.slice(4);
+  return "💻 " + up;
+}
+
 function getMarketRating(info) {
   return Number(info?.rating ?? info?.score ?? info?.avg ?? info?.stars ?? 0);
 }
@@ -539,10 +546,11 @@ function renderTooltipGroupRows(entries, isApp) {
   const codeColor = isApp ? "#60a5fa" : "#4ade80";
   return entries
     .map(([code, info]) => {
+      const label = isApp ? formatAppRegionLabel(code) : formatRegionLabel(code);
       const isHidden = !isApp && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
       return `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; margin:3px 0; padding:2px 4px; border-radius:4px; background:${isApp ? "rgba(30, 58, 138, 0.22)" : "rgba(6, 78, 59, 0.22)"};">
-          <span style="color:${codeColor}; font-weight:700;">${escapeHtml(formatRegionLabel(code))}${isHidden ? " 💬" : ""}</span>
+          <span style="color:${codeColor}; font-weight:700;">${escapeHtml(label)}${isHidden ? " 💬" : ""}</span>
           <span style="color:${codeColor}; font-weight:700;">${getMarketRating(info).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:11px;">(${formatVotes(info.votes)})</span></span>
         </div>
       `;
@@ -560,9 +568,10 @@ function attachHoverTooltips() {
       const prod = allProducts.find((x) => x.id === id);
       if (!prod || !prod.markets_data) return;
 
+      const prodIsPc = isPcPlatform(prod.platform);
       const allValid = Object.entries(prod.markets_data).filter(([, v]) => v && v.votes > 0);
-      const xboxEntries = allValid.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
-      const appEntries = allValid.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
+      const xboxEntries = prodIsPc ? [] : allValid.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
+      const appEntries = prodIsPc ? allValid.sort(compareMarketsByStars).slice(0, 5) : allValid.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
 
       if (xboxEntries.length === 0 && appEntries.length === 0) return;
 
@@ -617,7 +626,7 @@ function attachHoverTooltips() {
 function renderMarketCards(entries, isAppSection = false) {
   return entries
     .map(([code, info]) => {
-      const label = formatRegionLabel(code);
+      const label = isAppSection ? formatAppRegionLabel(code) : formatRegionLabel(code);
       const badgeColor = isAppSection ? "#60a5fa" : "#4ade80";
       const showHiddenBubble = !isAppSection && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
       return `
@@ -660,14 +669,19 @@ async function openProduct(productId) {
   const scoreHeaderLabel = prod.is_regional_sum ? t("regionalSumLabel") : t("globalLabel");
   const img = prod.image_url || prod.cover_url || "";
 
+  const isPcOnly = isPcPlatform(prod.platform);
   const allMarkets = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
-  const xboxEntries = allMarkets
-    .filter(([code]) => !isMsAppCode(code))
-    .sort(compareMarketsByStars);
+  const xboxEntries = isPcOnly
+    ? []
+    : allMarkets
+        .filter(([code]) => !isMsAppCode(code))
+        .sort(compareMarketsByStars);
 
-  const appEntries = allMarkets
-    .filter(([code]) => isMsAppCode(code))
-    .sort(compareMarketsByStars);
+  const appEntries = isPcOnly
+    ? allMarkets.sort(compareMarketsByStars)
+    : allMarkets
+        .filter(([code]) => isMsAppCode(code))
+        .sort(compareMarketsByStars);
 
   const hasHiddenXbox = xboxEntries.some(([, info]) => info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
 
@@ -686,8 +700,6 @@ async function openProduct(productId) {
   const xboxStoreUrl = ["https://www.xbox", ".com/games/store/game/", prod.id].join("");
   const msAppStoreUrl = ["https://apps.microsoft", ".com/detail/", prod.id].join("");
   const xbDealsUrl = buildXbDealsUrl(prod.title, prod.id);
-
-  const isPcOnly = isPcPlatform(prod.platform);
 
   let primaryButtons = [];
   if (isPcOnly) {
@@ -797,11 +809,11 @@ async function openProduct(productId) {
 
       <div style="display:flex; flex-direction:column; gap:10px;">
         ${
-          (score === "—" && appAvgScore)
+          (isPcOnly || (score === "—" && appAvgScore))
             ? `
               <div style="background:rgba(30, 58, 138, 0.35); border:1px solid #2563eb; border-radius:14px; padding:14px 24px; text-align:center; min-width:210px;">
-                <div style="font-size:28px; font-weight:800; color:#60a5fa;">${appAvgScore} / 5 ★</div>
-                <div style="font-size:12px; color:#bfdbfe; margin-top:4px;">${t("msAppGlobalLabel")} (${formatVotes(appTotalVotes)} ${t("votes")})</div>
+                <div style="font-size:28px; font-weight:800; color:#60a5fa;">${score !== "—" ? score : (appAvgScore || "—")} / 5 ★</div>
+                <div style="font-size:12px; color:#bfdbfe; margin-top:4px;">${t("msAppGlobalLabel")} (${score !== "—" ? votes : formatVotes(appTotalVotes)} ${t("votes")})</div>
               </div>
             `
             : `
