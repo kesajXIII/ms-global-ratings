@@ -225,6 +225,18 @@ function buildXbDealsUrl(title, productId) {
   return `https://xbdeals.net/${slug}/search?search_query=${encodeURIComponent(query)}`;
 }
 
+function isNonGameUtilityApp(prod, xboxEntries, appEntries) {
+  const title = String(prod?.title || "");
+  const utilityRegex = /(office|excel|word|powerpoint|outlook|onenote|access|publisher|visio|project|microsoft\s*365|windows\s*1[01]|copilot|hevc|dolby|dts|netflix|spotify|whatsapp|telegram|discord|itunes|apple\s*tv|apple\s*music|prime\s*video|disney\+|hbo\s*max|vlc|7-zip|winrar|adobe|photoshop|acrobat|autocad|blender|obs\s*studio)/i;
+  if (utilityRegex.test(title)) return true;
+
+  const platformStr = String(prod?.platform || "").toLowerCase();
+  const isPcOnly = platformStr === "pc" || platformStr.includes("windows") || platformStr.includes("desktop");
+  if (isPcOnly && xboxEntries.length === 0 && appEntries.length > 0) return true;
+
+  return false;
+}
+
 function formatVotes(n) {
   return Number(n || 0).toLocaleString(currentLang === "pl" ? "pl-PL" : "en-US");
 }
@@ -699,12 +711,14 @@ async function openProduct(productId) {
     `);
   }
 
-  primaryButtons.push(`
-    <a href="${escapeHtml(xbDealsUrl)}" target="_blank" rel="noopener noreferrer"
-       style="display:inline-block; background:#374151; border:1px solid #f59e0b; color:#fde68a; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-      ${t("xbDealsBtn")}
-    </a>
-  `);
+  if (!isNonGameUtilityApp(prod, xboxEntries, appEntries)) {
+    primaryButtons.push(`
+      <a href="${escapeHtml(xbDealsUrl)}" target="_blank" rel="noopener noreferrer"
+         style="display:inline-block; background:#374151; border:1px solid #f59e0b; color:#fde68a; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
+        ${t("xbDealsBtn")}
+      </a>
+    `);
+  }
 
   const storeButtonsHtml = `<div style="display:flex; flex-wrap:wrap; gap:8px;">${primaryButtons.join("")}</div>`;
 
