@@ -6,7 +6,6 @@ function getStoreUrl() {
   const chromeUrl = "https://chromewebstore.google.com/detail/ms-xbox-store-global-rati/dfkilmiegljkopogceegcolkgbjjncco";
   const edgeUrl = "https://microsoftedge.microsoft.com/addons/detail/ms-xbox-store-global-ra/npegkakkagljphdlgilmnlfchinfmche";
   if (ua.includes("edg/")) return edgeUrl;
-  // Firefox: brak osobnego linku – fallback do Chrome Web Store (świadome)
   return chromeUrl;
 }
 const EXT_STORE_URL = getStoreUrl();
@@ -251,7 +250,6 @@ function slugifyTitle(title) {
 
 function buildXboxStoreUrl(productId) {
   const loc = getLocaleParams();
-  // celowo dzielone stringi – uniknięcie prostych filtrów adresów
   return ["https://www.xbox", ".com/", loc.path, "/games/store/game/", productId].join("");
 }
 
@@ -297,7 +295,6 @@ function getPlatformBadgeHtml(platform, isCardOverlay = false) {
     : `<span style="background:#064e3b; color:#6ee7b7; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(platform)}</span>`;
 }
 
-// Refaktor: tablica zamiast mega-regexu – łatwiej rozszerzać
 const UTILITY_APP_KEYWORDS = [
   "office", "excel", "word", "powerpoint", "outlook", "onenote", "access", "publisher",
   "visio", "project", "microsoft 365", "microsoft365", "windows 10", "windows 11",
@@ -350,7 +347,6 @@ function formatAppRegionLabel(code) {
   return "💻 " + up;
 }
 
-// POPRAWKA: ?? nie działa dla 0 – sprawdzamy jawnie > 0 i bierzemy pierwsze sensowne pole
 function getMarketRating(info) {
   if (!info || typeof info !== "object") return 0;
   const candidates = [info.rating, info.score, info.avg, info.stars];
@@ -368,7 +364,6 @@ function compareMarketsByStars(a, b) {
   return (Number(b[1]?.votes) || 0) - (Number(a[1]?.votes) || 0);
 }
 
-// POPRAWKA: jawne błędy zamiast cichego null
 async function sbFetch(path, options = {}) {
   const headers = {
     apikey: SUPABASE_KEY,
@@ -401,7 +396,6 @@ async function sbFetch(path, options = {}) {
 }
 
 function recomputeComputedTags() {
-  // POPRAWKA: computed_tag zależy od języka – przeliczamy przy każdej zmianie
   const titleCounts = {};
   allProducts.forEach((p) => {
     const norm = (p.title || "").trim().toLowerCase();
@@ -677,7 +671,6 @@ function renderTooltipGroupRows(entries, isApp) {
     .join("");
 }
 
-// Event delegation – jedno miejsce zamiast N listenerów
 function attachHoverTooltips() {
   const tooltip = document.getElementById("hover-tooltip");
   const main = document.getElementById("app-main");
@@ -1035,7 +1028,7 @@ init();
 
 
 // ============================================================================
-// CYBER-CAT 3D ENGINE (Three.js) - Bez animacji (na razie statyczny)
+// CYBER-CAT 3D ENGINE (Three.js) - Poprawione pozycjonowanie
 // ============================================================================
 (function initCyberCat3D() {
   if (document.getElementById('cat3d-container')) return;
@@ -1061,10 +1054,10 @@ init();
     container.id = 'cat3d-container';
     Object.assign(container.style, {
       position: 'absolute',
-      bottom: '-10px',
+      bottom: '0px',       // <-- ZMIANA: Idealnie na dolnej linii
       left: '0px',
       width: '100%',
-      height: '150px',
+      height: '130px',     // <-- ZMIANA: Przycięte pole, żeby nie skakał
       pointerEvents: 'none',
       zIndex: '2'
     });
@@ -1072,8 +1065,10 @@ init();
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 1.2, 4.5);
-    camera.lookAt(0, 0.8, 0);
+    
+    // <-- ZMIANA: Opuszczamy kamerę, żeby patrzyła na dół banera
+    camera.position.set(0, 0.8, 4.5); 
+    camera.lookAt(0, 0.4, 0);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1108,13 +1103,14 @@ init();
       (gltf) => {
         catModel = gltf.scene;
         
-        // Skalowanie i ustawienie na ziemi
+        // Skalowanie
         const box = new THREE.Box3().setFromObject(catModel);
         const size = box.getSize(new THREE.Vector3());
-        const scale = 1.5 / size.y;
+        const scale = 2.2 / size.y; // <-- ZMIANA: Powiększenie kota
         catModel.scale.setScalar(scale);
-        catModel.position.y -= new THREE.Box3().setFromObject(catModel).min.y;
         
+        // Ustawienie na ziemi
+        catModel.position.y -= new THREE.Box3().setFromObject(catModel).min.y;
         // Domyślny obrót (żeby patrzył w prawo)
         catModel.rotation.y = Math.PI / 2; 
         
