@@ -483,6 +483,7 @@ function renderShell() {
     recomputeComputedTags();
     renderShell();
     route();
+    if (window.__cyberCatRemount) window.__cyberCatRemount();
   });
 
   document.getElementById("search-input").addEventListener("input", (e) => {
