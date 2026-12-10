@@ -212,6 +212,43 @@ function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
 }
 
+function getLocaleParams() {
+  const map = {
+    pl: { hl: "pl-PL", gl: "PL", path: "pl-pl" },
+    en: { hl: "en-US", gl: "US", path: "en-us" },
+    es: { hl: "es-ES", gl: "ES", path: "es-es" },
+    zh: { hl: "zh-CN", gl: "CN", path: "zh-cn" },
+    ru: { hl: "ru-RU", gl: "RU", path: "ru-ru" }
+  };
+  return map[currentLang] || map.en;
+}
+
+function slugifyTitle(title) {
+  const s = String(title || "product")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return s || "product";
+}
+
+function buildXboxStoreUrl(productId) {
+  const loc = getLocaleParams();
+  return ["https://www.xbox", ".com/", loc.path, "/games/store/game/", productId].join("");
+}
+
+function buildMsStorePcUrl(title, productId) {
+  const loc = getLocaleParams();
+  const rawTitle = String(title || "");
+  const isM365Suite = /\b(office|microsoft\s*365|visio|project)\b/i.test(rawTitle);
+  if (isM365Suite) {
+    const slug = slugifyTitle(rawTitle);
+    return ["https://www.microsoft", ".com/", loc.path, "/microsoft-365/p/", slug, "/", String(productId || "").toLowerCase()].join("");
+  }
+  return ["https://apps.microsoft", ".com/detail/", productId, "?hl=", loc.hl, "&gl=", loc.gl].join("");
+}
+
 function buildXbDealsUrl(title, productId) {
   const storeSlugMap = {
     pl: "pl-store",
@@ -697,8 +734,8 @@ async function openProduct(productId) {
   });
   const appAvgScore = appTotalVotes > 0 ? (appWeightedSum / appTotalVotes).toFixed(1) : null;
 
-  const xboxStoreUrl = ["https://www.xbox", ".com/games/store/game/", prod.id].join("");
-  const msAppStoreUrl = ["https://apps.microsoft", ".com/detail/", prod.id].join("");
+  const xboxStoreUrl = buildXboxStoreUrl(prod.id);
+  const msAppStoreUrl = buildMsStorePcUrl(prod.title, prod.id);
   const xbDealsUrl = buildXbDealsUrl(prod.title, prod.id);
 
   let primaryButtons = [];
