@@ -5,20 +5,26 @@ function getStoreUrl() {
   const ua = navigator.userAgent.toLowerCase();
   const chromeUrl = "https://chromewebstore.google.com/detail/ms-xbox-store-global-rati/dfkilmiegljkopogceegcolkgbjjncco";
   const edgeUrl = "https://microsoftedge.microsoft.com/addons/detail/ms-xbox-store-global-ra/npegkakkagljphdlgilmnlfchinfmche";
-  const firefoxUrl = chromeUrl;
-
-  if (ua.includes("firefox")) return firefoxUrl;
   if (ua.includes("edg/")) return edgeUrl;
+  // Firefox: brak osobnego linku – fallback do Chrome Web Store (świadome)
   return chromeUrl;
 }
 const EXT_STORE_URL = getStoreUrl();
 
-let currentLang = localStorage.getItem("msgr_lang") || (navigator.language || "en").slice(0, 2).toLowerCase();
+function safeStorageGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function safeStorageSet(key, val) {
+  try { localStorage.setItem(key, val); } catch { /* ignore */ }
+}
+
+let currentLang = safeStorageGet("msgr_lang") || (navigator.language || "en").slice(0, 2).toLowerCase();
 if (!["pl", "en", "es", "zh", "ru"].includes(currentLang)) currentLang = "en";
 
 let allProducts = [];
 let searchQuery = "";
 let sortBy = "top_pop";
+let searchDebounceTimer = null;
 
 const I18N = {
   pl: {
@@ -56,7 +62,9 @@ const I18N = {
     reviewPlaceholder: "Napisz co sądzisz o tym produkcie...",
     submitReview: "Opublikuj opinię",
     noReviews: "Brak jeszcze opinii społeczności. Bądź pierwszy!",
-    altEdition: "ALT EDITION"
+    altEdition: "ALT EDITION",
+    errorLoad: "Nie udało się załadować danych. Spróbuj ponownie później.",
+    errorReview: "Nie udało się dodać opinii. Spróbuj ponownie."
   },
   en: {
     title: "MS & Xbox Global Ratings",
@@ -93,7 +101,9 @@ const I18N = {
     reviewPlaceholder: "Write what you think about this product...",
     submitReview: "Submit Review",
     noReviews: "No community reviews yet. Be the first!",
-    altEdition: "ALT EDITION"
+    altEdition: "ALT EDITION",
+    errorLoad: "Failed to load data. Please try again later.",
+    errorReview: "Failed to submit review. Please try again."
   },
   es: {
     title: "MS & Xbox Global Ratings",
@@ -130,7 +140,9 @@ const I18N = {
     reviewPlaceholder: "Escribe tu opinión...",
     submitReview: "Publicar reseña",
     noReviews: "Aún no hay reseñas. ¡Sé el primero!",
-    altEdition: "ALT EDITION"
+    altEdition: "ALT EDITION",
+    errorLoad: "No se pudieron cargar los datos. Inténtalo más tarde.",
+    errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo."
   },
   zh: {
     title: "MS & Xbox Global Ratings",
@@ -167,7 +179,9 @@ const I18N = {
     reviewPlaceholder: "写下您的评价...",
     submitReview: "提交评论",
     noReviews: "暂无评论，快来抢沙发！",
-    altEdition: "ALT EDITION"
+    altEdition: "ALT EDITION",
+    errorLoad: "加载数据失败，请稍后重试。",
+    errorReview: "提交评论失败，请重试。"
   },
   ru: {
     title: "MS & Xbox Global Ratings",
@@ -204,7 +218,9 @@ const I18N = {
     reviewPlaceholder: "Напишите ваше мнение...",
     submitReview: "Опубликовать",
     noReviews: "Отзывов пока нет. Будьте первым!",
-    altEdition: "ALT EDITION"
+    altEdition: "ALT EDITION",
+    errorLoad: "Не удалось загрузить данные. Попробуйте позже.",
+    errorReview: "Не удалось отправить отзыв. Попробуйте снова."
   }
 };
 
@@ -235,6 +251,7 @@ function slugifyTitle(title) {
 
 function buildXboxStoreUrl(productId) {
   const loc = getLocaleParams();
+  // celowo dzielone stringi – uniknięcie prostych filtrów adresów
   return ["https://www.xbox", ".com/", loc.path, "/games/store/game/", productId].join("");
 }
 
@@ -280,26 +297,38 @@ function getPlatformBadgeHtml(platform, isCardOverlay = false) {
     : `<span style="background:#064e3b; color:#6ee7b7; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(platform)}</span>`;
 }
 
+// Refaktor: tablica zamiast mega-regexu – łatwiej rozszerzać
+const UTILITY_APP_KEYWORDS = [
+  "office", "excel", "word", "powerpoint", "outlook", "onenote", "access", "publisher",
+  "visio", "project", "microsoft 365", "microsoft365", "windows 10", "windows 11",
+  "copilot", "hevc", "dolby", "dts", "netflix", "spotify", "whatsapp", "telegram",
+  "discord", "itunes", "apple tv", "apple music", "prime video", "disney+", "hbo max",
+  "vlc", "7-zip", "winrar", "adobe", "photoshop", "acrobat", "autocad", "blender", "obs studio"
+];
+
 function isNonGameUtilityApp(prod, xboxEntries, appEntries) {
-  const title = String(prod?.title || "");
-  const utilityRegex = /\b(office|excel|word|powerpoint|outlook|onenote|access|publisher|visio|project|microsoft\s*365|windows\s*1[01]|copilot|hevc|dolby|dts|netflix|spotify|whatsapp|telegram|discord|itunes|apple\s*tv|apple\s*music|prime\s*video|disney\+|hbo\s*max|vlc|7-zip|winrar|adobe|photoshop|acrobat|autocad|blender|obs\s*studio)\b/i;
-  if (utilityRegex.test(title)) return true;
-
+  const title = String(prod?.title || "").toLowerCase();
+  if (UTILITY_APP_KEYWORDS.some((kw) => title.includes(kw))) return true;
   if (isPcPlatform(prod?.platform) && xboxEntries.length === 0 && appEntries.length > 0) return true;
-
   return false;
 }
 
 function formatVotes(n) {
-  return Number(n || 0).toLocaleString(currentLang === "pl" ? "pl-PL" : "en-US");
+  const loc = getLocaleParams().hl;
+  try {
+    return Number(n || 0).toLocaleString(loc);
+  } catch {
+    return String(Number(n || 0));
+  }
 }
 
 function escapeHtml(str) {
-  return String(str || "")
+  return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function isMsAppCode(code) {
@@ -321,8 +350,15 @@ function formatAppRegionLabel(code) {
   return "💻 " + up;
 }
 
+// POPRAWKA: ?? nie działa dla 0 – sprawdzamy jawnie > 0 i bierzemy pierwsze sensowne pole
 function getMarketRating(info) {
-  return Number(info?.rating ?? info?.score ?? info?.avg ?? info?.stars ?? 0);
+  if (!info || typeof info !== "object") return 0;
+  const candidates = [info.rating, info.score, info.avg, info.stars];
+  for (const c of candidates) {
+    const n = Number(c);
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return 0;
 }
 
 function compareMarketsByStars(a, b) {
@@ -332,6 +368,7 @@ function compareMarketsByStars(a, b) {
   return (Number(b[1]?.votes) || 0) - (Number(a[1]?.votes) || 0);
 }
 
+// POPRAWKA: jawne błędy zamiast cichego null
 async function sbFetch(path, options = {}) {
   const headers = {
     apikey: SUPABASE_KEY,
@@ -339,10 +376,46 @@ async function sbFetch(path, options = {}) {
     "Content-Type": "application/json",
     ...(options.headers || {})
   };
-  const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, headers });
-  if (!res.ok) return null;
+  let res;
+  try {
+    res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, headers });
+  } catch (err) {
+    console.error("[sbFetch] network error:", err);
+    return { ok: false, status: 0, data: null, error: err };
+  }
+  if (!res.ok) {
+    let errText = "";
+    try { errText = await res.text(); } catch { /* ignore */ }
+    console.error(`[sbFetch] HTTP ${res.status}:`, errText);
+    return { ok: false, status: res.status, data: null, error: errText };
+  }
   const text = await res.text();
-  return text ? JSON.parse(text) : [];
+  let data = [];
+  if (text) {
+    try { data = JSON.parse(text); } catch (e) {
+      console.error("[sbFetch] JSON parse error:", e, text.slice(0, 200));
+      return { ok: false, status: res.status, data: null, error: "parse_error" };
+    }
+  }
+  return { ok: true, status: res.status, data, error: null };
+}
+
+function recomputeComputedTags() {
+  // POPRAWKA: computed_tag zależy od języka – przeliczamy przy każdej zmianie
+  const titleCounts = {};
+  allProducts.forEach((p) => {
+    const norm = (p.title || "").trim().toLowerCase();
+    titleCounts[norm] = (titleCounts[norm] || 0) + 1;
+  });
+  allProducts.forEach((p) => {
+    const normTitle = (p.title || "").trim().toLowerCase();
+    const hasDuplicateTitle = titleCounts[normTitle] > 1;
+    let autoTag = p.edition_tag || "";
+    if (!autoTag && hasDuplicateTitle && !/(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(p.title || "")) {
+      autoTag = t("altEdition");
+    }
+    p.computed_tag = autoTag;
+  });
 }
 
 function renderShell() {
@@ -352,6 +425,13 @@ function renderShell() {
     link.href = "logo.jpg";
     document.head.appendChild(link);
   }
+  if (!document.querySelector('meta[name="viewport"]')) {
+    const meta = document.createElement("meta");
+    meta.name = "viewport";
+    meta.content = "width=device-width, initial-scale=1";
+    document.head.appendChild(meta);
+  }
+  document.documentElement.lang = currentLang;
 
   document.body.style.cssText = "margin:0; font-family:Segoe UI, system-ui, sans-serif; background:#111418; color:#f3f4f6;";
   document.body.innerHTML = `
@@ -399,14 +479,18 @@ function renderShell() {
 
   document.getElementById("lang-select").addEventListener("change", (e) => {
     currentLang = e.target.value;
-    localStorage.setItem("msgr_lang", currentLang);
+    safeStorageSet("msgr_lang", currentLang);
+    recomputeComputedTags();
     renderShell();
     route();
   });
 
   document.getElementById("search-input").addEventListener("input", (e) => {
     searchQuery = e.target.value;
-    renderGrid();
+    if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      renderGrid();
+    }, 180);
   });
 
   document.getElementById("sort-select").addEventListener("change", (e) => {
@@ -416,11 +500,12 @@ function renderShell() {
 }
 
 async function loadProducts() {
-  const data = await sbFetch("products?select=*&order=updated_at.desc");
-  if (!Array.isArray(data)) {
+  const res = await sbFetch("products?select=*&order=updated_at.desc");
+  if (!res.ok || !Array.isArray(res.data)) {
     allProducts = [];
-    return;
+    return false;
   }
+  const data = res.data;
 
   const titleCounts = {};
   data.forEach((p) => {
@@ -439,7 +524,7 @@ async function loadProducts() {
       let sumWeighted = 0;
       let sumV = 0;
       entries.forEach((v) => {
-        const r = Number(v.rating ?? v.score ?? v.avg ?? v.stars ?? 0);
+        const r = getMarketRating(v);
         const vt = Number(v.votes || 0);
         if (r > 0 && vt > 0) {
           sumWeighted += r * vt;
@@ -453,21 +538,17 @@ async function loadProducts() {
       }
     }
 
-    const normTitle = (p.title || "").trim().toLowerCase();
-    const hasDuplicateTitle = titleCounts[normTitle] > 1;
-    let autoTag = p.edition_tag || "";
-    if (!autoTag && hasDuplicateTitle && !/(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(p.title || "")) {
-      autoTag = t("altEdition");
-    }
-
     return {
       ...p,
       ms_global_score: score,
       ms_total_votes: totalVotes,
       is_regional_sum: isRegionalSum,
-      computed_tag: autoTag
+      computed_tag: ""
     };
   });
+
+  recomputeComputedTags();
+  return true;
 }
 
 function renderGrid() {
@@ -549,7 +630,7 @@ function renderGrid() {
               <div style="position:relative; width:100%; height:145px; background:#0f1318; display:flex; align-items:center; justify-content:center; overflow:hidden;">
                 ${
                   img
-                    ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" loading="lazy" style="width:100%; height:100%; object-fit:cover;" />`
+                    ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.style.display='none'" style="width:100%; height:100%; object-fit:cover;" />`
                     : `<span style="font-size:32px; opacity:0.35;">🎮</span>`
                 }
                 <div style="position:absolute; top:8px; left:8px; display:flex; gap:4px; flex-wrap:wrap;">
@@ -595,68 +676,80 @@ function renderTooltipGroupRows(entries, isApp) {
     .join("");
 }
 
+// Event delegation – jedno miejsce zamiast N listenerów
 function attachHoverTooltips() {
   const tooltip = document.getElementById("hover-tooltip");
-  if (!tooltip) return;
+  const main = document.getElementById("app-main");
+  if (!tooltip || !main || main.dataset.tooltipBound === "1") return;
+  main.dataset.tooltipBound = "1";
 
-  document.querySelectorAll(".game-card").forEach((card) => {
-    card.addEventListener("mouseenter", () => {
-      const id = card.getAttribute("data-id");
-      const prod = allProducts.find((x) => x.id === id);
-      if (!prod || !prod.markets_data) return;
+  let activeCard = null;
 
-      const prodIsPc = isPcPlatform(prod.platform);
-      const allValid = Object.entries(prod.markets_data).filter(([, v]) => v && v.votes > 0);
-      const xboxEntries = prodIsPc ? [] : allValid.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
-      const appEntries = prodIsPc ? allValid.sort(compareMarketsByStars).slice(0, 5) : allValid.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
+  main.addEventListener("mouseover", (e) => {
+    const card = e.target.closest(".game-card");
+    if (!card || card === activeCard) return;
+    activeCard = card;
 
-      if (xboxEntries.length === 0 && appEntries.length === 0) return;
+    const id = card.getAttribute("data-id");
+    const prod = allProducts.find((x) => x.id === id);
+    if (!prod || !prod.markets_data) { tooltip.style.display = "none"; return; }
 
-      let html = `<div style="font-weight:700; color:#f9fafb; margin-bottom:8px; border-bottom:1px solid #262d37; padding-bottom:5px;">${escapeHtml(prod.title)}</div>`;
+    const prodIsPc = isPcPlatform(prod.platform);
+    const allValid = Object.entries(prod.markets_data).filter(([, v]) => v && v.votes > 0);
+    const xboxEntries = prodIsPc ? [] : allValid.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
+    const appEntries = prodIsPc ? allValid.sort(compareMarketsByStars).slice(0, 5) : allValid.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars).slice(0, 5);
 
-      if (xboxEntries.length > 0) {
-        html += `
-          <div style="margin-bottom:${appEntries.length > 0 ? "8px" : "0"};">
-            <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:#4ade80; margin-bottom:3px;">${t("tooltipXboxGroup")}</div>
-            ${renderTooltipGroupRows(xboxEntries, false)}
-          </div>
-        `;
-      }
+    if (xboxEntries.length === 0 && appEntries.length === 0) { tooltip.style.display = "none"; return; }
 
-      if (appEntries.length > 0) {
-        html += `
-          <div>
-            <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:#60a5fa; margin-bottom:3px;">${t("tooltipMsAppGroup")}</div>
-            ${renderTooltipGroupRows(appEntries, true)}
-          </div>
-        `;
-      }
+    let html = `<div style="font-weight:700; color:#f9fafb; margin-bottom:8px; border-bottom:1px solid #262d37; padding-bottom:5px;">${escapeHtml(prod.title)}</div>`;
+    if (xboxEntries.length > 0) {
+      html += `
+        <div style="margin-bottom:${appEntries.length > 0 ? "8px" : "0"};">
+          <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:#4ade80; margin-bottom:3px;">${t("tooltipXboxGroup")}</div>
+          ${renderTooltipGroupRows(xboxEntries, false)}
+        </div>
+      `;
+    }
+    if (appEntries.length > 0) {
+      html += `
+        <div>
+          <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:#60a5fa; margin-bottom:3px;">${t("tooltipMsAppGroup")}</div>
+          ${renderTooltipGroupRows(appEntries, true)}
+        </div>
+      `;
+    }
+    tooltip.innerHTML = html;
+    tooltip.style.display = "block";
+  });
 
-      tooltip.innerHTML = html;
-      tooltip.style.display = "block";
-    });
+  main.addEventListener("mousemove", (e) => {
+    if (tooltip.style.display !== "block") return;
+    const rect = tooltip.getBoundingClientRect();
+    const tipW = rect.width || 250;
+    const tipH = rect.height || 180;
+    tooltip.style.left = Math.min(window.innerWidth - tipW - 16, e.clientX + 14) + "px";
+    tooltip.style.top = Math.min(window.innerHeight - tipH - 16, e.clientY + 14) + "px";
+  });
 
-    card.addEventListener("mousemove", (e) => {
-      const rect = tooltip.getBoundingClientRect();
-      const tipW = rect.width || 250;
-      const tipH = rect.height || 180;
-      tooltip.style.left = Math.min(window.innerWidth - tipW - 16, e.clientX + 14) + "px";
-      tooltip.style.top = Math.min(window.innerHeight - tipH - 16, e.clientY + 14) + "px";
-    });
+  main.addEventListener("mouseout", (e) => {
+    const card = e.target.closest(".game-card");
+    if (!card) return;
+    const related = e.relatedTarget;
+    if (related && card.contains(related)) return;
+    activeCard = null;
+    tooltip.style.display = "none";
+  });
 
-    card.addEventListener("mouseleave", () => {
-      tooltip.style.display = "none";
-    });
-
-    card.addEventListener("click", (e) => {
-      tooltip.style.display = "none";
-      const id = card.getAttribute("data-id");
-      if (id) {
-        e.preventDefault();
-        history.pushState(null, "", "?id=" + encodeURIComponent(id));
-        openProduct(id);
-      }
-    });
+  main.addEventListener("click", (e) => {
+    const card = e.target.closest(".game-card");
+    if (!card) return;
+    tooltip.style.display = "none";
+    const id = card.getAttribute("data-id");
+    if (id) {
+      e.preventDefault();
+      history.pushState(null, "", "?id=" + encodeURIComponent(id));
+      openProduct(id);
+    }
   });
 }
 
@@ -684,11 +777,20 @@ async function openProduct(productId) {
     tooltip.innerHTML = "";
   }
 
-  let prod = allProducts.find((p) => p.id.toUpperCase() === productId.toUpperCase());
+  const safeId = String(productId || "").toUpperCase();
+  if (!safeId) {
+    main.innerHTML = `<p style="color:#f87171;">${t("notFound")}</p><a href="./" style="color:#4ade80; text-decoration:none; font-weight:600;">${t("backBtn")}</a>`;
+    return;
+  }
+
+  let prod = allProducts.find((p) => String(p.id || "").toUpperCase() === safeId);
   if (!prod) {
-    const fetched = await sbFetch("products?id=eq." + encodeURIComponent(productId.toUpperCase()));
-    if (Array.isArray(fetched) && fetched.length > 0) {
-      prod = fetched[0];
+    const res = await sbFetch("products?id=eq." + encodeURIComponent(safeId));
+    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      prod = res.data[0];
+    } else if (!res.ok) {
+      main.innerHTML = `<p style="color:#f87171;">${t("errorLoad")}</p><a href="./" style="color:#4ade80; text-decoration:none; font-weight:600;">${t("backBtn")}</a>`;
+      return;
     }
   }
 
@@ -700,7 +802,10 @@ async function openProduct(productId) {
     return;
   }
 
-  const reviews = (await sbFetch("reviews?product_id=eq." + encodeURIComponent(prod.id) + "&order=created_at.desc")) || [];
+  const reviewsRes = await sbFetch("reviews?product_id=eq." + encodeURIComponent(prod.id) + "&order=created_at.desc");
+  const reviews = reviewsRes.ok && Array.isArray(reviewsRes.data) ? reviewsRes.data : [];
+  const reviewsLoadFailed = !reviewsRes.ok;
+
   const score = prod.ms_global_score != null && prod.ms_global_score > 0 ? Number(prod.ms_global_score).toFixed(1) : "—";
   const votes = formatVotes(prod.ms_total_votes || 0);
   const scoreHeaderLabel = prod.is_regional_sum ? t("regionalSumLabel") : t("globalLabel");
@@ -708,18 +813,8 @@ async function openProduct(productId) {
 
   const isPcOnly = isPcPlatform(prod.platform);
   const allMarkets = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
-  const xboxEntries = isPcOnly
-    ? []
-    : allMarkets
-        .filter(([code]) => !isMsAppCode(code))
-        .sort(compareMarketsByStars);
-
-  const appEntries = isPcOnly
-    ? allMarkets.sort(compareMarketsByStars)
-    : allMarkets
-        .filter(([code]) => isMsAppCode(code))
-        .sort(compareMarketsByStars);
-
+  const xboxEntries = isPcOnly ? [] : allMarkets.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars);
+  const appEntries = isPcOnly ? allMarkets.sort(compareMarketsByStars) : allMarkets.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars);
   const hasHiddenXbox = xboxEntries.some(([, info]) => info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
 
   let appWeightedSum = 0;
@@ -740,48 +835,18 @@ async function openProduct(productId) {
 
   let primaryButtons = [];
   if (isPcOnly) {
-    primaryButtons.push(`
-      <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
-         style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-        ${t("openMsAppBtn")}
-      </a>
-    `);
+    primaryButtons.push(`<a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">${t("openMsAppBtn")}</a>`);
   } else if (xboxEntries.length > 0 && appEntries.length > 0) {
-    primaryButtons.push(`
-      <a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer"
-         style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-        ${t("openXboxBtn")}
-      </a>
-    `);
-    primaryButtons.push(`
-      <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
-         style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-        ${t("openMsAppBtn")}
-      </a>
-    `);
+    primaryButtons.push(`<a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">${t("openXboxBtn")}</a>`);
+    primaryButtons.push(`<a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">${t("openMsAppBtn")}</a>`);
   } else if (appEntries.length > 0 && xboxEntries.length === 0) {
-    primaryButtons.push(`
-      <a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer"
-         style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-        ${t("openMsAppBtn")}
-      </a>
-    `);
+    primaryButtons.push(`<a href="${escapeHtml(msAppStoreUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#1d4ed8; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">${t("openMsAppBtn")}</a>`);
   } else {
-    primaryButtons.push(`
-      <a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer"
-         style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-        ${t("openXboxBtn")}
-      </a>
-    `);
+    primaryButtons.push(`<a href="${escapeHtml(xboxStoreUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#15803d; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">${t("openXboxBtn")}</a>`);
   }
 
   if (!isNonGameUtilityApp(prod, xboxEntries, appEntries)) {
-    primaryButtons.push(`
-      <a href="${escapeHtml(xbDealsUrl)}" target="_blank" rel="noopener noreferrer"
-         style="display:inline-block; background:#374151; border:1px solid #f59e0b; color:#fde68a; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">
-        ${t("xbDealsBtn")}
-      </a>
-    `);
+    primaryButtons.push(`<a href="${escapeHtml(xbDealsUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#374151; border:1px solid #f59e0b; color:#fde68a; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;">${t("xbDealsBtn")}</a>`);
   }
 
   const storeButtonsHtml = `<div style="display:flex; flex-wrap:wrap; gap:8px;">${primaryButtons.join("")}</div>`;
@@ -830,7 +895,7 @@ async function openProduct(productId) {
       <div style="display:flex; align-items:center; gap:18px; flex:1 1 340px;">
         ${
           img
-            ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(prod.title)}" style="width:92px; height:92px; border-radius:12px; object-fit:cover; border:1px solid #374151;" />`
+            ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(prod.title)}" onerror="this.style.display='none'" style="width:92px; height:92px; border-radius:12px; object-fit:cover; border:1px solid #374151;" />`
             : `<div style="width:92px; height:92px; border-radius:12px; background:#0f1318; display:flex; align-items:center; justify-content:center; font-size:34px;">🎮</div>`
         }
         <div>
@@ -873,7 +938,7 @@ async function openProduct(productId) {
       <h3 style="margin:0 0 14px; font-size:17px; color:#f9fafb;">${t("reviewsTitle")}</h3>
       <form id="review-form" style="background:#181d23; border:1px solid #262d37; border-radius:14px; padding:18px; margin-bottom:18px; display:flex; flex-direction:column; gap:10px;">
         <div style="font-weight:600; font-size:14px; color:#e5e7eb;">${t("addReviewTitle")}</div>
-        <input id="rev-nick" type="text" placeholder="${t("nickPlaceholder")}"
+        <input id="rev-nick" type="text" maxlength="40" placeholder="${t("nickPlaceholder")}"
           style="padding:10px 12px; border-radius:8px; border:1px solid #374151; background:#111418; color:#fff; font-size:13px;" />
         <select id="rev-rating" style="padding:10px 12px; border-radius:8px; border:1px solid #374151; background:#111418; color:#facc15; font-size:13px;">
           <option value="5">★★★★★ (5)</option>
@@ -882,30 +947,34 @@ async function openProduct(productId) {
           <option value="2">★★☆☆☆ (2)</option>
           <option value="1">★☆☆☆☆ (1)</option>
         </select>
-        <textarea id="rev-text" rows="3" required placeholder="${t("reviewPlaceholder")}"
+        <textarea id="rev-text" rows="3" required maxlength="2000" placeholder="${t("reviewPlaceholder")}"
           style="padding:10px 12px; border-radius:8px; border:1px solid #374151; background:#111418; color:#fff; font-size:13px; resize:vertical;"></textarea>
         <button type="submit" style="align-self:flex-start; background:#16a34a; color:#fff; border:none; padding:9px 18px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer;">
           ${t("submitReview")}
         </button>
+        <div id="review-error" style="display:none; color:#f87171; font-size:12px;">${t("errorReview")}</div>
       </form>
 
       <div id="reviews-list" style="display:flex; flex-direction:column; gap:10px;">
         ${
-          reviews.length > 0
-            ? reviews
-                .map(
-                  (r) => `
-                  <div style="background:#181d23; border:1px solid #262d37; border-radius:12px; padding:14px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                      <strong style="color:#4ade80; font-size:13px;">${escapeHtml(r.author || "Player")}</strong>
-                      <span style="color:#facc15; font-size:13px;">${"★".repeat(Number(r.rating || 5))}</span>
-                    </div>
-                    <p style="margin:0; font-size:13px; color:#e5e7eb; line-height:1.45;">${escapeHtml(r.comment || "")}</p>
-                  </div>
-                `
-                )
-                .join("")
-            : `<p style="color:#9ca3af; font-size:13px;">${t("noReviews")}</p>`
+          reviewsLoadFailed
+            ? `<p style="color:#f87171; font-size:13px;">${t("errorLoad")}</p>`
+            : reviews.length > 0
+              ? reviews
+                  .map((r) => {
+                    const safeRating = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+                    return `
+                      <div style="background:#181d23; border:1px solid #262d37; border-radius:12px; padding:14px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                          <strong style="color:#4ade80; font-size:13px;">${escapeHtml(r.author || "Player")}</strong>
+                          <span style="color:#facc15; font-size:13px;">${"★".repeat(safeRating)}</span>
+                        </div>
+                        <p style="margin:0; font-size:13px; color:#e5e7eb; line-height:1.45;">${escapeHtml(r.comment || "")}</p>
+                      </div>
+                    `;
+                  })
+                  .join("")
+              : `<p style="color:#9ca3af; font-size:13px;">${t("noReviews")}</p>`
         }
       </div>
     </section>
@@ -913,20 +982,24 @@ async function openProduct(productId) {
 
   document.getElementById("review-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const author = document.getElementById("rev-nick").value.trim() || "Player";
-    const rating = Number(document.getElementById("rev-rating").value || 5);
-    const comment = document.getElementById("rev-text").value.trim();
+    const errEl = document.getElementById("review-error");
+    if (errEl) errEl.style.display = "none";
+
+    const author = (document.getElementById("rev-nick").value.trim() || "Player").slice(0, 40);
+    const rating = Math.min(5, Math.max(1, Math.round(Number(document.getElementById("rev-rating").value) || 5)));
+    const comment = document.getElementById("rev-text").value.trim().slice(0, 2000);
     if (!comment) return;
 
-    await sbFetch("reviews", {
+    const res = await sbFetch("reviews", {
       method: "POST",
-      body: JSON.stringify({
-        product_id: prod.id,
-        author,
-        rating,
-        comment
-      })
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ product_id: prod.id, author, rating, comment })
     });
+
+    if (!res.ok) {
+      if (errEl) errEl.style.display = "block";
+      return;
+    }
     openProduct(prod.id);
   });
 }
@@ -948,7 +1021,12 @@ window.addEventListener("popstate", route);
 
 async function init() {
   renderShell();
-  await loadProducts();
+  const ok = await loadProducts();
+  if (!ok) {
+    const main = document.getElementById("app-main");
+    if (main) main.innerHTML = `<p style="color:#f87171; text-align:center; padding:40px 0;">${t("errorLoad")}</p>`;
+    return;
+  }
   await route();
 }
 
