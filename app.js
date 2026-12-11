@@ -1050,10 +1050,10 @@ init();
     container.id = 'cat3d-container';
     Object.assign(container.style, {
       position: 'absolute',
-      bottom: '-10px',  // Lekko w dół, żeby leżał na krawędzi
-      right: '5%',      // Po prawej stronie banera
-      width: '250px',   // Trochę szerszy, bo kot leży
-      height: '200px',
+      bottom: '-5px',
+      right: '20%',      // Przesunięcie w lewo
+      width: '180px',    // Zmniejszenie szerokości pola
+      height: '160px',   // Zmniejszenie wysokości pola
       pointerEvents: 'none',
       zIndex: '2'
     });
@@ -1091,7 +1091,7 @@ init();
         // Skalowanie
         const box = new THREE.Box3().setFromObject(catModel);
         const size = box.getSize(new THREE.Vector3());
-        const scale = 2.5 / size.y; // Dopasowanie rozmiaru
+        const scale = 1.8 / size.y; // Dopasowanie rozmiaru
         catModel.scale.setScalar(scale);
         
         // Ustawienie na ziemi
