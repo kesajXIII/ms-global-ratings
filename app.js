@@ -1051,7 +1051,7 @@ init();
     Object.assign(container.style, {
       position: 'absolute',
       bottom: '-5px',
-      left: '1%',        // <-- LEWA STRONA (możesz zwiększyć np. na 10% lub 15%, żeby odsunąć go od krawędzi)
+      left: '40%',        // <-- LEWA STRONA (możesz zwiększyć np. na 10% lub 15%, żeby odsunąć go od krawędzi)
       width: '180px',    // Zmniejszenie szerokości pola
       height: '160px',   // Zmniejszenie wysokości pola
       pointerEvents: 'none',
