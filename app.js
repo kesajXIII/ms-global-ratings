@@ -1026,19 +1026,15 @@ async function init() {
 
 init();
 
-
 // ============================================================================
-// CYBER-CAT 3D ENGINE (Three.js) - Poprawione pozycjonowanie
+// CYBER-CAT 3D ENGINE (Wersja: Leży i odpoczywa)
 // ============================================================================
 (function initCyberCat3D() {
   if (document.getElementById('cat3d-container')) return;
   if (window.__cyberCat3DMounted) return;
   window.__cyberCat3DMounted = true;
 
-  if (typeof THREE === 'undefined') {
-    console.warn("Three.js nie jest załadowany!");
-    return;
-  }
+  if (typeof THREE === 'undefined') return;
 
   let animId = null;
   let isVisible = true;
@@ -1054,10 +1050,10 @@ init();
     container.id = 'cat3d-container';
     Object.assign(container.style, {
       position: 'absolute',
-      bottom: '0px',       // <-- ZMIANA: Idealnie na dolnej linii
-      left: '0px',
-      width: '100%',
-      height: '130px',     // <-- ZMIANA: Przycięte pole, żeby nie skakał
+      bottom: '-10px',  // Lekko w dół, żeby leżał na krawędzi
+      right: '5%',      // Po prawej stronie banera
+      width: '250px',   // Trochę szerszy, bo kot leży
+      height: '200px',
       pointerEvents: 'none',
       zIndex: '2'
     });
@@ -1065,9 +1061,7 @@ init();
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.1, 100);
-    
-    // <-- ZMIANA: Opuszczamy kamerę, żeby patrzyła na dół banera
-    camera.position.set(0, 0.8, 4.5); 
+    camera.position.set(0, 0.8, 4.5);
     camera.lookAt(0, 0.4, 0);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -1087,16 +1081,7 @@ init();
 
     const loader = new THREE.GLTFLoader();
     let catModel = null;
-
-    const state = {
-      x: 110,
-      dir: 1,
-      speed: 85,
-      turning: false,
-      turnTimer: 0,
-      turnStartRot: 0,
-      targetRot: 0
-    };
+    let mixer = null;
 
     loader.load(
       "cat.glb",
@@ -1106,15 +1091,23 @@ init();
         // Skalowanie
         const box = new THREE.Box3().setFromObject(catModel);
         const size = box.getSize(new THREE.Vector3());
-        const scale = 2.2 / size.y; // <-- ZMIANA: Powiększenie kota
+        const scale = 2.5 / size.y; // Dopasowanie rozmiaru
         catModel.scale.setScalar(scale);
         
         // Ustawienie na ziemi
         catModel.position.y -= new THREE.Box3().setFromObject(catModel).min.y;
-        // Domyślny obrót (żeby patrzył w prawo)
+        
+        // OBRÓT: Ustawiamy kota tak, żeby leżał przodem do środka ekranu
         catModel.rotation.y = Math.PI / 2; 
         
         scene.add(catModel);
+
+        // URUCHAMIAMY ANIMACJĘ LEŻENIA
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(catModel);
+          const action = mixer.clipAction(gltf.animations[0]);
+          action.play();
+        }
       },
       undefined,
       (err) => console.error("Błąd ładowania cat.glb", err)
@@ -1127,39 +1120,9 @@ init();
       if (!isVisible) return;
 
       const dt = Math.min(clock.getDelta(), 0.1);
+      if (mixer) mixer.update(dt); // Aktualizacja animacji lizania
 
-      if (catModel) {
-        if (!state.turning) {
-          state.x += state.speed * state.dir * dt;
-          const margin = 50;
-          if (state.x > container.clientWidth - margin) {
-            state.x = container.clientWidth - margin;
-            startTurn(-1);
-          } else if (state.x < margin) {
-            state.x = margin;
-            startTurn(1);
-          }
-          catModel.position.x = (state.x / container.clientWidth - 0.5) * 5;
-        } else {
-          state.turnTimer += dt;
-          const t = Math.min(state.turnTimer / 0.8, 1);
-          const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-          catModel.rotation.y = state.turnStartRot + (state.targetRot - state.turnStartRot) * eased;
-          
-          if (t >= 1) {
-            state.turning = false;
-            state.dir *= -1;
-          }
-        }
-      }
       renderer.render(scene, camera);
-    }
-
-    function startTurn(newDir) {
-      state.turning = true;
-      state.turnTimer = 0;
-      state.turnStartRot = catModel.rotation.y;
-      state.targetRot = newDir > 0 ? Math.PI / 2 : -Math.PI / 2;
     }
 
     animate();
@@ -1170,12 +1133,6 @@ init();
       }, { threshold: 0 });
       io.observe(bannerEl);
     }
-
-    window.addEventListener('resize', () => {
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    });
   }
 
   setTimeout(mountCat, 300);
@@ -1191,3 +1148,4 @@ init();
     }, 300);
   };
 })();
+
