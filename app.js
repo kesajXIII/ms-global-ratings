@@ -1091,7 +1091,7 @@ init();
         // Skalowanie
         const box = new THREE.Box3().setFromObject(catModel);
         const size = box.getSize(new THREE.Vector3());
-        const scale = 1.8 / size.y; // Dopasowanie rozmiaru
+        const scale = 1.5 / size.y; // Dopasowanie rozmiaru
         catModel.scale.setScalar(scale);
         
         // Ustawienie na ziemi
