@@ -1050,7 +1050,7 @@ init();
     container.id = 'cat3d-container';
     Object.assign(container.style, {
       position: 'absolute',
-      bottom: '-5px',
+      bottom: '-15px',
       left: '35%',        // <-- LEWA STRONA (możesz zwiększyć np. na 10% lub 15%, żeby odsunąć go od krawędzi)
       width: '180px',    // Zmniejszenie szerokości pola
       height: '160px',   // Zmniejszenie wysokości pola
