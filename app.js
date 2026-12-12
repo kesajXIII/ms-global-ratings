@@ -608,6 +608,7 @@ function renderGrid() {
 
   if (list.length === 0) {
     main.innerHTML = `<p style="text-align:center; color:#9ca3af; padding:40px 0;">${t("empty")}</p>`;
+    if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
     return;
   }
 
@@ -653,6 +654,7 @@ function renderGrid() {
   `;
 
   attachHoverTooltips();
+  if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
 }
 
 function renderTooltipGroupRows(entries, isApp) {
@@ -996,6 +998,8 @@ async function openProduct(productId) {
     }
     openProduct(prod.id);
   });
+
+  if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
 }
 
 async function route() {
@@ -1027,36 +1031,60 @@ async function init() {
 init();
 
 (function initHubCyberCat() {
-  let animTimer = null;
-  let idleTimer = null;
-  let moodTimer = null;
-  let currentState = "belly";
+  let catFlowTimer = null;
+  let catBoredTimer = null;
+  let catAnimTimer = null;
+  const SCALE = 0.20;
 
-  const SCALE = 0.28;
-  const STATES = {
-    belly: {
-      file: "cat-belly.png",
-      frameW: 378,
-      frameH: 299,
-      frames: 4,
+  const CAT_STATES = {
+    peek: {
+      file: "cat-peek.png",
+      frameW: 350, frameH: 340, frames: 4,
+      cssClass: "anim-breathe",
+      sequence: new Array(0, 1, 2, 3),
+      durations: new Array(220, 200, 200, 450)
+    },
+    lookDown: {
+      file: "cat-look-down.png",
+      frameW: 350, frameH: 340, frames: 4,
+      cssClass: "",
       sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: [3500, 120, 160, 120, 160, 120]
+      durations: new Array(220, 260, 500, 500, 220, 200)
+    },
+    thumbUp: {
+      file: "cat-thumb-up.png",
+      frameW: 350, frameH: 340, frames: 4,
+      cssClass: "anim-glow",
+      sequence: new Array(0, 1, 2, 3, 2, 3, 2, 1),
+      durations: new Array(160, 180, 450, 450, 350, 450, 200, 180)
+    },
+    meh: {
+      file: "cat-meh.png",
+      frameW: 350, frameH: 340, frames: 4,
+      cssClass: "anim-breathe",
+      sequence: new Array(0, 1, 2, 3, 2, 1),
+      durations: new Array(280, 320, 550, 550, 320, 280)
+    },
+    thumbDown: {
+      file: "cat-thumb-down.png",
+      frameW: 350, frameH: 340, frames: 4,
+      cssClass: "",
+      sequence: new Array(0, 1, 2, 3, 2, 3, 2, 1),
+      durations: new Array(200, 240, 480, 480, 350, 480, 240, 200)
     },
     bored: {
-      file: "cat-bored.png",
-      frameW: 385,
-      frameH: 236,
-      frames: 4,
-      sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: [3000, 240, 280, 1200, 260, 220]
+      file: "cat-peek-bored.png",
+      frameW: 420, frameH: 340, frames: 4,
+      cssClass: "anim-breathe",
+      sequence: new Array(0, 1, 2, 3),
+      durations: new Array(600, 750, 550, 400)
     },
-    wash: {
-      file: "cat-wash.png",
-      frameW: 303,
-      frameH: 413,
-      frames: 6,
-      sequence: new Array(0, 1, 2, 3, 4, 5, 4, 3, 2),
-      durations: [1200, 140, 170, 160, 170, 150, 160, 170, 150]
+    sleep: {
+      file: "cat-sleep.png",
+      frameW: 420, frameH: 340, frames: 4,
+      cssClass: "anim-breathe",
+      sequence: new Array(0, 1, 2, 0, 3, 3),
+      durations: new Array(1400, 180, 1200, 1600, 2200, 2200)
     }
   };
 
@@ -1065,56 +1093,82 @@ init();
     const style = document.createElement("style");
     style.id = "hub-cyber-cat-styles";
     style.textContent =
-      "#hub-cyber-cat { position: absolute; background-repeat: no-repeat; transform-origin: center bottom; cursor: pointer; z-index: 50; filter: drop-shadow(0 4px 10px rgba(0, 255, 102, 0.25)); transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }" +
-      "#hub-cyber-cat.stand-up { transform: translateY(-8px) scale(0.94, 1.08); }" +
-      "#hub-cyber-cat.lie-down { transform: translateY(2px) scale(1.07, 0.90); }" +
+      "@keyframes hubCatBreathe { 0%, 100% { transform: translateX(-50%) scaleY(1); } 50% { transform: translateX(-50%) scaleY(1.035); } }" +
+      "@keyframes hubCatGlow { 0%, 100% { filter: drop-shadow(0 4px 10px rgba(34, 197, 94, 0.35)); } 50% { filter: drop-shadow(0 6px 18px rgba(74, 222, 128, 0.9)); } }" +
+      "#hub-cyber-cat { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: center bottom; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; z-index: 20; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7)); transition: opacity 0.25s ease; }" +
+      "#hub-cyber-cat.anim-breathe { animation: hubCatBreathe 3.2s ease-in-out infinite; }" +
+      "#hub-cyber-cat.anim-glow { animation: hubCatGlow 1.6s ease-in-out infinite; }" +
       "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
     document.head.appendChild(style);
   }
 
-  window.mountHubCyberCat = function mountHubCyberCat() {
+  function findAnchorAndReaction() {
+    const main = document.getElementById("app-main");
+    if (main) {
+      const scoreCards = main.querySelectorAll("div");
+      for (const el of scoreCards) {
+        const txt = el.textContent || "";
+        if (el.children.length === 2 && /\d+\.\d+\s*\/\s*5\s*★/.test(txt) && el.offsetHeight > 40 && el.offsetHeight < 130) {
+          const match = txt.match(/(\d+\.\d+)\s*\/\s*5\s*★/);
+          const score = match ? parseFloat(match[1]) : null;
+          let reaction = "bored";
+          if (score !== null && !Number.isNaN(score)) {
+            if (score > 3.5) reaction = "thumbUp";
+            else if (score >= 2.5) reaction = "meh";
+            else reaction = "thumbDown";
+          }
+          return { anchor: el, reaction, offsetLeft: "50%" };
+        }
+      }
+    }
+
+    const searchInput = document.getElementById("search-input");
+    if (searchInput) {
+      const hasEmptyMsg = main && main.querySelectorAll(".game-card").length === 0 && searchQuery.trim().length > 0;
+      return {
+        anchor: searchInput.parentElement || searchInput,
+        reaction: hasEmptyMsg ? "thumbDown" : "thumbUp",
+        offsetLeft: "18%"
+      };
+    }
+    return null;
+  }
+
+  window.mountHubCyberCat = function mountHubCyberCat(customReaction) {
     injectStyles();
-    clearTimeout(animTimer);
-    clearTimeout(idleTimer);
-    clearTimeout(moodTimer);
+    clearTimeout(catFlowTimer);
+    clearTimeout(catBoredTimer);
+    clearTimeout(catAnimTimer);
 
     const oldCat = document.getElementById("hub-cyber-cat");
     if (oldCat) oldCat.remove();
 
-    const sortSelect = document.getElementById("sort-select");
-    if (!sortSelect) return;
+    const target = findAnchorAndReaction();
+    if (!target || !target.anchor) return;
 
-    const parent = sortSelect.parentElement;
-    if (window.getComputedStyle(parent).position === "static") {
-      parent.style.position = "relative";
+    const anchor = target.anchor;
+    if (window.getComputedStyle(anchor).position === "static") {
+      anchor.style.position = "relative";
     }
 
     const catEl = document.createElement("div");
     catEl.id = "hub-cyber-cat";
+    catEl.style.left = target.offsetLeft;
     catEl.title = "Mrau! Kliknij mnie";
-    parent.appendChild(catEl);
+    anchor.appendChild(catEl);
 
-    function positionCat() {
-      if (!document.body.contains(catEl)) return;
-      const searchInput = document.getElementById("search-input") || sortSelect;
-      const rect = searchInput.getBoundingClientRect();
-      const parentRect = parent.getBoundingClientRect();
-      const catWidth = catEl.offsetWidth || (378 * SCALE);
-      const leftPos = (rect.left - parentRect.left) - catWidth - 18;
-      const bottomPos = (parentRect.bottom - rect.bottom) - 4;
+    function setCatState(stateName, loopOnce) {
+      clearTimeout(catAnimTimer);
+      const cfg = CAT_STATES[stateName];
+      if (!cfg || !document.body.contains(catEl)) return;
 
-      catEl.style.left = leftPos + "px";
-      catEl.style.bottom = bottomPos + "px";
-    }
+      const w = Math.round(cfg.frameW * SCALE);
+      const h = Math.round(cfg.frameH * SCALE);
 
-    function playSheet(stateKey) {
-      clearTimeout(animTimer);
-      const cfg = STATES[stateKey];
-      const w = cfg.frameW * SCALE;
-      const h = cfg.frameH * SCALE;
-
+      catEl.className = cfg.cssClass || "";
       catEl.style.width = w + "px";
       catEl.style.height = h + "px";
+      catEl.style.top = "-" + (h - 3) + "px";
       catEl.style.backgroundImage = 'url("' + cfg.file + '")';
       catEl.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
 
@@ -1124,46 +1178,46 @@ init();
         const frameIndex = cfg.sequence[step];
         catEl.style.backgroundPosition = "-" + (frameIndex * w) + "px 0px";
         const delay = cfg.durations[step];
-        step = (step + 1) % cfg.sequence.length;
-        animTimer = setTimeout(nextFrame, delay);
+        step++;
+        if (step >= cfg.sequence.length) {
+          if (loopOnce) return;
+          step = 0;
+        }
+        catAnimTimer = setTimeout(nextFrame, delay);
       }
       nextFrame();
     }
 
-    function setCatState(newState) {
-      if (currentState === newState) return;
-      const animClass = (newState === "wash") ? "stand-up" : "lie-down";
-      currentState = newState;
-
-      catEl.classList.add(animClass);
-      setTimeout(function () {
-        playSheet(newState);
-        catEl.classList.remove(animClass);
-      }, 130);
+    function scheduleBoredom() {
+      clearTimeout(catBoredTimer);
+      catBoredTimer = setTimeout(() => {
+        if (!document.body.contains(catEl)) return;
+        setCatState("bored", true);
+        catBoredTimer = setTimeout(() => {
+          if (document.body.contains(catEl)) setCatState("sleep", false);
+        }, 2300);
+      }, 12000);
     }
 
-    catEl.addEventListener("click", function () {
-      setCatState("wash");
-      clearTimeout(moodTimer);
-      moodTimer = setTimeout(function () { setCatState("belly"); }, 12000);
+    function triggerLookAndReact(overrideReaction) {
+      clearTimeout(catFlowTimer);
+      clearTimeout(catBoredTimer);
+      setCatState("lookDown", true);
+      catFlowTimer = setTimeout(() => {
+        const reaction = overrideReaction || target.reaction;
+        setCatState(reaction === "bored" ? "sleep" : reaction, false);
+        if (reaction !== "bored") scheduleBoredom();
+      }, 1800);
+    }
+
+    setCatState("peek", true);
+    catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
+
+    catEl.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerLookAndReact();
     });
-
-    function resetInactivity() {
-      clearTimeout(idleTimer);
-      if (currentState === "bored") setCatState("belly");
-      idleTimer = setTimeout(function () {
-        if (currentState === "belly") setCatState("bored");
-      }, 20000);
-    }
-
-    window.addEventListener("mousemove", resetInactivity, { passive: true });
-    window.addEventListener("resize", positionCat, { passive: true });
-
-    currentState = "belly";
-    positionCat();
-    playSheet("belly");
-    resetInactivity();
   };
-
-  window.mountHubCyberCat();
 })();
+
