@@ -1056,22 +1056,22 @@ init();
       file: "cat-thumb-up.png",
       frameW: 350, frameH: 340, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(160, 180, 450, 450, 200, 180)
+      sequence: new Array(0, 1, 2, 3),
+      durations: new Array(140, 160, 220, 800)
     },
     meh: {
       file: "cat-meh.png",
       frameW: 350, frameH: 340, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(280, 320, 550, 550, 320, 280)
+      sequence: new Array(0, 1, 2, 3),
+      durations: new Array(200, 240, 300, 800)
     },
     thumbDown: {
       file: "cat-thumb-down.png",
       frameW: 350, frameH: 340, frames: 4,
       cssClass: "",
-      sequence: new Array(0, 1, 2, 3, 2, 3, 2, 1),
-      durations: new Array(200, 240, 480, 480, 350, 480, 240, 200)
+      sequence: new Array(0, 1, 2, 3),
+      durations: new Array(160, 180, 240, 800)
     },
     bored: {
       file: "cat-peek-bored.png",
@@ -1204,7 +1204,7 @@ init();
         catBoredTimer = setTimeout(() => {
           if (document.body.contains(catEl)) setCatState("sleep", false);
         }, 2300);
-      }, 12000);
+      }, 5000);
     }
 
     function triggerLookAndReact(overrideReaction) {
@@ -1213,10 +1213,15 @@ init();
       setCatState("lookDown", true);
       catFlowTimer = setTimeout(() => {
         const reaction = overrideReaction || target.reaction;
-        setCatState(reaction === "bored" ? "sleep" : reaction, false);
-        if (reaction !== "bored") scheduleBoredom();
-      }, 1800);
+        if (reaction === "bored") {
+          setCatState("sleep", false);
+        } else {
+          setCatState(reaction, true);
+          scheduleBoredom();
+        }
+      }, 1500);
     }
+
 
     setCatState("peek", true);
     catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
