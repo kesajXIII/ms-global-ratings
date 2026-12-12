@@ -1096,9 +1096,11 @@ init();
 
     function positionCat() {
       if (!document.body.contains(catEl)) return;
-      const rect = sortSelect.getBoundingClientRect();
+      const searchInput = document.getElementById("search-input") || sortSelect;
+      const rect = searchInput.getBoundingClientRect();
       const parentRect = parent.getBoundingClientRect();
-      const leftPos = (rect.right - parentRect.left) + 18;
+      const catWidth = catEl.offsetWidth || (378 * SCALE);
+      const leftPos = (rect.left - parentRect.left) - catWidth - 18;
       const bottomPos = (parentRect.bottom - rect.bottom) - 4;
 
       catEl.style.left = leftPos + "px";
