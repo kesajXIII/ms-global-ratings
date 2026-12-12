@@ -1057,7 +1057,7 @@ init();
       frameW: 350, frameH: 340, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(160, 180, 450, 450, 350, 450, 200, 180)
+      durations: new Array(160, 180, 450, 450, 200, 180)
     },
     meh: {
       file: "cat-meh.png",
