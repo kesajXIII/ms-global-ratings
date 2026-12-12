@@ -765,7 +765,7 @@ function renderMarketCards(entries, isAppSection = false) {
     .join("");
 }
 
-async function openProduct(productId) {
+async function openProduct(productId, skipCatMount = false) {
   const main = document.getElementById("app-main");
   const tooltip = document.getElementById("hover-tooltip");
   if (tooltip) {
@@ -996,10 +996,11 @@ async function openProduct(productId) {
       if (errEl) errEl.style.display = "block";
       return;
     }
-    openProduct(prod.id);
+    await openProduct(prod.id, true);
+    if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat("thumbUp", "review");
   });
 
-  if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
+  if (!skipCatMount && typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
 }
 
 async function route() {
@@ -1102,8 +1103,15 @@ init();
     document.head.appendChild(style);
   }
 
-  function findAnchorAndReaction() {
+   function findAnchorAndReaction(mode) {
     const main = document.getElementById("app-main");
+    if (mode === "review" && main) {
+      const firstReviewCard = document.querySelector("#reviews-list > div");
+      if (firstReviewCard) {
+        return { anchor: firstReviewCard, reaction: "thumbUp", offsetLeft: "85%" };
+      }
+    }
+
     if (main) {
       const scoreCards = main.querySelectorAll("div");
       for (const el of scoreCards) {
@@ -1134,7 +1142,7 @@ init();
     return null;
   }
 
-  window.mountHubCyberCat = function mountHubCyberCat(customReaction) {
+  window.mountHubCyberCat = function mountHubCyberCat(customReaction, mode) {
     injectStyles();
     clearTimeout(catFlowTimer);
     clearTimeout(catBoredTimer);
@@ -1143,7 +1151,7 @@ init();
     const oldCat = document.getElementById("hub-cyber-cat");
     if (oldCat) oldCat.remove();
 
-    const target = findAnchorAndReaction();
+    const target = findAnchorAndReaction(mode);
     if (!target || !target.anchor) return;
 
     const anchor = target.anchor;
@@ -1212,6 +1220,15 @@ init();
 
     setCatState("peek", true);
     catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
+
+    if (mode === "review") {
+      clearTimeout(catBoredTimer);
+      catBoredTimer = setTimeout(() => {
+        if (document.body.contains(catEl)) {
+          window.mountHubCyberCat();
+        }
+      }, 4500);
+    }
 
     catEl.addEventListener("click", (e) => {
       e.preventDefault();
