@@ -477,7 +477,7 @@ function renderShell() {
     recomputeComputedTags();
     renderShell();
     route();
-    if (window.__cyberCatRemount) window.__cyberCatRemount();
+    if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
   });
 
   document.getElementById("search-input").addEventListener("input", (e) => {
@@ -1025,3 +1025,143 @@ async function init() {
 }
 
 init();
+
+(function initHubCyberCat() {
+  let animTimer = null;
+  let idleTimer = null;
+  let moodTimer = null;
+  let currentState = "belly";
+
+  const SCALE = 0.28;
+  const STATES = {
+    belly: {
+      file: "cat-belly.png",
+      frameW: 378,
+      frameH: 299,
+      frames: 4,
+      sequence: new Array(0, 1, 2, 3, 2, 1),
+      durations: [3500, 120, 160, 120, 160, 120]
+    },
+    bored: {
+      file: "cat-bored.png",
+      frameW: 385,
+      frameH: 236,
+      frames: 4,
+      sequence: new Array(0, 1, 2, 3, 2, 1),
+      durations: [3000, 240, 280, 1200, 260, 220]
+    },
+    wash: {
+      file: "cat-wash.png",
+      frameW: 303,
+      frameH: 413,
+      frames: 6,
+      sequence: new Array(0, 1, 2, 3, 4, 5, 4, 3, 2),
+      durations: [1200, 140, 170, 160, 170, 150, 160, 170, 150]
+    }
+  };
+
+  function injectStyles() {
+    if (document.getElementById("hub-cyber-cat-styles")) return;
+    const style = document.createElement("style");
+    style.id = "hub-cyber-cat-styles";
+    style.textContent =
+      "#hub-cyber-cat { position: absolute; background-repeat: no-repeat; transform-origin: center bottom; cursor: pointer; z-index: 50; filter: drop-shadow(0 4px 10px rgba(0, 255, 102, 0.25)); transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }" +
+      "#hub-cyber-cat.stand-up { transform: translateY(-8px) scale(0.94, 1.08); }" +
+      "#hub-cyber-cat.lie-down { transform: translateY(2px) scale(1.07, 0.90); }" +
+      "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
+    document.head.appendChild(style);
+  }
+
+  window.mountHubCyberCat = function mountHubCyberCat() {
+    injectStyles();
+    clearTimeout(animTimer);
+    clearTimeout(idleTimer);
+    clearTimeout(moodTimer);
+
+    const oldCat = document.getElementById("hub-cyber-cat");
+    if (oldCat) oldCat.remove();
+
+    const sortSelect = document.getElementById("sort-select");
+    if (!sortSelect) return;
+
+    const parent = sortSelect.parentElement;
+    if (window.getComputedStyle(parent).position === "static") {
+      parent.style.position = "relative";
+    }
+
+    const catEl = document.createElement("div");
+    catEl.id = "hub-cyber-cat";
+    catEl.title = "Mrau! Kliknij mnie";
+    parent.appendChild(catEl);
+
+    function positionCat() {
+      if (!document.body.contains(catEl)) return;
+      const rect = sortSelect.getBoundingClientRect();
+      const parentRect = parent.getBoundingClientRect();
+      const leftPos = (rect.right - parentRect.left) + 18;
+      const bottomPos = (parentRect.bottom - rect.bottom) - 4;
+
+      catEl.style.left = leftPos + "px";
+      catEl.style.bottom = bottomPos + "px";
+    }
+
+    function playSheet(stateKey) {
+      clearTimeout(animTimer);
+      const cfg = STATES[stateKey];
+      const w = cfg.frameW * SCALE;
+      const h = cfg.frameH * SCALE;
+
+      catEl.style.width = w + "px";
+      catEl.style.height = h + "px";
+      catEl.style.backgroundImage = 'url("' + cfg.file + '")';
+      catEl.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
+
+      let step = 0;
+      function nextFrame() {
+        if (!document.body.contains(catEl)) return;
+        const frameIndex = cfg.sequence[step];
+        catEl.style.backgroundPosition = "-" + (frameIndex * w) + "px 0px";
+        const delay = cfg.durations[step];
+        step = (step + 1) % cfg.sequence.length;
+        animTimer = setTimeout(nextFrame, delay);
+      }
+      nextFrame();
+    }
+
+    function setCatState(newState) {
+      if (currentState === newState) return;
+      const animClass = (newState === "wash") ? "stand-up" : "lie-down";
+      currentState = newState;
+
+      catEl.classList.add(animClass);
+      setTimeout(function () {
+        playSheet(newState);
+        catEl.classList.remove(animClass);
+      }, 130);
+    }
+
+    catEl.addEventListener("click", function () {
+      setCatState("wash");
+      clearTimeout(moodTimer);
+      moodTimer = setTimeout(function () { setCatState("belly"); }, 12000);
+    });
+
+    function resetInactivity() {
+      clearTimeout(idleTimer);
+      if (currentState === "bored") setCatState("belly");
+      idleTimer = setTimeout(function () {
+        if (currentState === "belly") setCatState("bored");
+      }, 20000);
+    }
+
+    window.addEventListener("mousemove", resetInactivity, { passive: true });
+    window.addEventListener("resize", positionCat, { passive: true });
+
+    currentState = "belly";
+    positionCat();
+    playSheet("belly");
+    resetInactivity();
+  };
+
+  window.mountHubCyberCat();
+})();
