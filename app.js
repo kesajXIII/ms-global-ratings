@@ -429,7 +429,7 @@ function renderShell() {
 
   document.body.style.cssText = "margin:0; font-family:Segoe UI, system-ui, sans-serif; background:#111418; color:#f3f4f6;";
   document.body.innerHTML = `
-    <header style="background:linear-gradient(rgba(7, 25, 12, 0.25), rgba(7, 25, 12, 0.35)), url('banner.jpg') center/100% 100% no-repeat; padding:28px 20px 32px; border-bottom:1px solid #1f2937; position:relative;">
+    <header style="background:linear-gradient(rgba(7, 25, 12, 0.25), rgba(7, 25, 12, 0.35)), url('banner.jpg') center/100% 100% no-repeat; padding:28px 20px 32px; border-bottom:1px solid #1f2937; position:sticky; top:0; z-index:100; box-shadow:0 8px 24px rgba(0,0,0,0.65);">
       <div style="max-width:1100px; margin:0 auto; position:relative;">
         <div style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:12px;">
           <a href="${EXT_STORE_URL}" target="_blank" style="background:rgba(7, 41, 7, 0.9); color:#facc15; border:1px solid #facc15; padding:6px 12px; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">
