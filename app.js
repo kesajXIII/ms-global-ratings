@@ -1055,8 +1055,8 @@ init();
     thumbUp: {
       file: "cat-thumb-up.png",
       frameW: 350, frameH: 340, frames: 4,
-      cssClass: "anim-glow",
-      sequence: new Array(0, 1, 2, 3, 2, 3, 2, 1),
+      cssClass: "anim-breathe",
+      sequence: new Array(0, 1, 2, 3, 2, 1),
       durations: new Array(160, 180, 450, 450, 350, 450, 200, 180)
     },
     meh: {
