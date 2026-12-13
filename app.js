@@ -1198,7 +1198,7 @@ init();
       const hasQuery = searchQuery.trim().length > 0;
       if (!hasQuery) {
         if (window.innerWidth >= 1260) {
-          return { anchor: document.body, reaction: "scout", offsetLeft: "auto", isFixedScout: true };
+          return { anchor: document.body, reaction: "loungerChill", offsetLeft: "auto", isFixedScout: true };
         }
         const sortSelect = document.getElementById("sort-select");
         if (sortSelect) {
@@ -1281,11 +1281,6 @@ init();
         catAnimTimer = setTimeout(pNext, d);
       }
       pNext();
-      return;
-    }
-        catAnimTimer = setTimeout(closeStep, d);
-      }
-      closeStep();
       return;
     }
 
@@ -1385,13 +1380,13 @@ init();
       }, 1300);
     }
 
-    if (target.isFixedScout) {
+    function startLoungerCycle() {
+      if (!document.body.contains(catEl)) return;
       setCatState("zipOpen", true);
       catFlowTimer = setTimeout(() => {
         setCatState("loungerSetup", true);
         catFlowTimer = setTimeout(() => {
           setCatState("loungerChill", false);
-          // Po 15 sekundach drzemki kot składa leżak i wraca do zamka (kliknięcie budzi go ponownie)
           catBoredTimer = setTimeout(() => {
             if (!document.body.contains(catEl)) return;
             setCatState("loungerPack", true);
@@ -1405,6 +1400,10 @@ init();
           }, 15000);
         }, 1100);
       }, 820);
+    }
+
+    if (target.isFixedScout) {
+      startLoungerCycle();
     } else {
       setCatState("peek", true);
       catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
