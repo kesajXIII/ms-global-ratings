@@ -1102,6 +1102,18 @@ init();
       "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
     document.head.appendChild(style);
   }
+    let preloaded = false;
+  function preloadCatImages() {
+    if (preloaded) return;
+    preloaded = true;
+    Object.values(CAT_STATES).forEach((cfg) => {
+      const img = new Image();
+      img.src = cfg.file;
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {});
+      }
+    });
+  }
 
    function findAnchorAndReaction(mode) {
     const main = document.getElementById("app-main");
@@ -1144,6 +1156,7 @@ init();
 
   window.mountHubCyberCat = function mountHubCyberCat(customReaction, mode) {
     injectStyles();
+    preloadCatImages();
     clearTimeout(catFlowTimer);
     clearTimeout(catBoredTimer);
     clearTimeout(catAnimTimer);
@@ -1177,8 +1190,9 @@ init();
       catEl.style.width = w + "px";
       catEl.style.height = h + "px";
       catEl.style.top = "-" + (h - 3) + "px";
-      catEl.style.backgroundImage = 'url("' + cfg.file + '")';
       catEl.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
+      catEl.style.backgroundPosition = "-" + (cfg.sequence[0] * w) + "px 0px";
+      catEl.style.backgroundImage = 'url("' + cfg.file + '")';
 
       let step = 0;
       function nextFrame() {
