@@ -1055,13 +1055,29 @@ init();
       sequence: new Array(5, 4, 3, 1, 0),
       durations: new Array(110, 110, 120, 120, 140)
     },
-    scout: {
+    loungerSetup: {
       dx: 0, dy: 0,
-      file: "cat-radar.png",
-      frameW: 160, frameH: 180, frames: 4,
-      cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(550, 550, 620, 750, 520, 480)
+      file: "cat-lounger.png",
+      frameW: 190, frameH: 180, frames: 6,
+      cssClass: "",
+      sequence: new Array(0, 1, 2),
+      durations: new Array(320, 360, 400)
+    },
+    loungerChill: {
+      dx: 0, dy: 0,
+      file: "cat-lounger.png",
+      frameW: 190, frameH: 180, frames: 6,
+      cssClass: "",
+      sequence: new Array(2, 3, 2, 3),
+      durations: new Array(1600, 1800, 1500, 1900)
+    },
+    loungerPack: {
+      dx: 0, dy: 0,
+      file: "cat-lounger.png",
+      frameW: 190, frameH: 180, frames: 6,
+      cssClass: "",
+      sequence: new Array(4, 5),
+      durations: new Array(340, 360)
     },
     peek: {
       dx: 0, dy: 0,
@@ -1217,26 +1233,56 @@ init();
 
     if (existingCat && isScoutZipperActive && !target.isFixedScout) {
       isScoutZipperActive = false;
-      const cfg = CAT_STATES.zipClose;
-      const w = Math.round(cfg.frameW * 0.62);
-      const h = Math.round(cfg.frameH * 0.62);
-      existingCat.className = "";
-      existingCat.style.width = w + "px";
-      existingCat.style.height = h + "px";
-      existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
-      existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
-      let step = 0;
-      function closeStep() {
+      function runZipClose() {
         if (!document.body.contains(existingCat)) return;
-        const fIdx = cfg.sequence[step];
-        existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
-        const d = cfg.durations[step];
-        step++;
-        if (step >= cfg.sequence.length) {
-          existingCat.remove();
-          window.mountHubCyberCat(customReaction, mode);
+        const cfg = CAT_STATES.zipClose;
+        const w = Math.round(cfg.frameW * 0.62);
+        const h = Math.round(cfg.frameH * 0.62);
+        existingCat.className = "";
+        existingCat.style.width = w + "px";
+        existingCat.style.height = h + "px";
+        existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
+        existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
+        let zStep = 0;
+        function zNext() {
+          if (!document.body.contains(existingCat)) return;
+          const fIdx = cfg.sequence[zStep];
+          existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
+          const d = cfg.durations[zStep];
+          zStep++;
+          if (zStep >= cfg.sequence.length) {
+            existingCat.remove();
+            window.mountHubCyberCat(customReaction, mode);
+            return;
+          }
+          catAnimTimer = setTimeout(zNext, d);
+        }
+        zNext();
+      }
+
+      const pCfg = CAT_STATES.loungerPack;
+      const pw = Math.round(pCfg.frameW * 0.62);
+      const ph = Math.round(pCfg.frameH * 0.62);
+      existingCat.style.width = pw + "px";
+      existingCat.style.height = ph + "px";
+      existingCat.style.backgroundSize = (pw * pCfg.frames) + "px " + ph + "px";
+      existingCat.style.backgroundImage = 'url("' + pCfg.file + '")';
+      let pStep = 0;
+      function pNext() {
+        if (!document.body.contains(existingCat)) return;
+        const fIdx = pCfg.sequence[pStep];
+        existingCat.style.backgroundPosition = "-" + (fIdx * pw) + "px 0px";
+        const d = pCfg.durations[pStep];
+        pStep++;
+        if (pStep >= pCfg.sequence.length) {
+          runZipClose();
           return;
         }
+        catAnimTimer = setTimeout(pNext, d);
+      }
+      pNext();
+      return;
+    }
         catAnimTimer = setTimeout(closeStep, d);
       }
       closeStep();
@@ -1324,7 +1370,7 @@ init();
       clearTimeout(catFlowTimer);
       clearTimeout(catBoredTimer);
       if (target.isFixedScout) {
-        setCatState("scout", false);
+        setCatState("loungerChill", false);
         return;
       }
       setCatState("lookDown", true);
@@ -1341,7 +1387,24 @@ init();
 
     if (target.isFixedScout) {
       setCatState("zipOpen", true);
-      catFlowTimer = setTimeout(() => setCatState("scout", false), 820);
+      catFlowTimer = setTimeout(() => {
+        setCatState("loungerSetup", true);
+        catFlowTimer = setTimeout(() => {
+          setCatState("loungerChill", false);
+          // Po 15 sekundach drzemki kot składa leżak i wraca do zamka (kliknięcie budzi go ponownie)
+          catBoredTimer = setTimeout(() => {
+            if (!document.body.contains(catEl)) return;
+            setCatState("loungerPack", true);
+            catFlowTimer = setTimeout(() => {
+              setCatState("zipClose", true);
+              catFlowTimer = setTimeout(() => {
+                if (document.body.contains(catEl)) catEl.remove();
+                isScoutZipperActive = false;
+              }, 650);
+            }, 720);
+          }, 15000);
+        }, 1100);
+      }, 820);
     } else {
       setCatState("peek", true);
       catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
@@ -1360,7 +1423,7 @@ init();
       e.preventDefault();
       e.stopPropagation();
       if (target.isFixedScout) {
-        setCatState("scout", false);
+        setCatState("loungerChill", false);
       } else {
         triggerLookAndReact();
       }
