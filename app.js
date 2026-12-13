@@ -1152,7 +1152,7 @@ init();
       return {
         anchor: searchInput.parentElement || searchInput,
         reaction: hasEmptyMsg ? "thumbDown" : "thumbUp",
-        offsetLeft: "18%"
+        offsetLeft: "6%"
       };
     }
     return null;
