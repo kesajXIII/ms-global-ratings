@@ -1044,7 +1044,7 @@ init();
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 3),
-        durations: new Array(80, 45, 55, 45, 55, 45, 220)
+      durations: new Array(120, 110, 110, 220)
     },
     lookDown: {
         dx: 0, dy: 0,
@@ -1052,7 +1052,7 @@ init();
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "",
       sequence: new Array(0, 1, 2, 3),
-        durations: new Array(90, 45, 60, 45, 480, 45, 480)
+      durations: new Array(130, 150, 520, 520)
     },
     thumbUp: {
         dx: 1.4, dy: 0,
@@ -1060,15 +1060,15 @@ init();
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 3, 2, 1),
-        durations: new Array(80, 40, 55, 40, 95, 45, 820, 45, 80, 40, 90)
+      durations: new Array(115, 130, 180, 820, 160, 130)
     },
     meh: {
         dx: 0, dy: 0.5,
       file: "cat-meh.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3, 2, 1),
-        durations: new Array(100, 45, 440, 50, 440, 45, 180)
+      sequence: new Array(0, 1, 2, 3),
+      durations: new Array(140, 520, 520, 200)
     },
     thumbDown: {
         dx: 0, dy: 0,
@@ -1076,7 +1076,7 @@ init();
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "",
       sequence: new Array(0, 1, 2, 3, 2, 1),
-        durations: new Array(85, 45, 60, 45, 95, 45, 820, 45, 80, 40, 95)
+      durations: new Array(125, 140, 180, 820, 160, 130)
     },
     bored: {
         dx: 0, dy: 0,
@@ -1084,7 +1084,7 @@ init();
       frameW: 168, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 3),
-        durations: new Array(380, 90, 550, 90, 380, 90, 350)
+      durations: new Array(520, 720, 520, 420)
     },
     sleep: {
         dx: 0, dy: 0,
@@ -1092,7 +1092,7 @@ init();
       frameW: 168, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 0, 3, 3),
-        durations: new Array(1700, 75, 100, 75, 1500, 110, 1300, 110, 2500, 2500)
+      durations: new Array(1900, 180, 1500, 2100, 3000, 3000)
     }
   };
 
