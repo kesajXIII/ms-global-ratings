@@ -1035,57 +1035,64 @@ init();
   let catFlowTimer = null;
   let catBoredTimer = null;
   let catAnimTimer = null;
-  const SCALE = 0.20;
+  const SCALE = 0.55;
 
   const CAT_STATES = {
     peek: {
+        dx: 0, dy: 0,
       file: "cat-peek.png",
-      frameW: 350, frameH: 340, frames: 4,
+      frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 3),
-      durations: new Array(220, 200, 200, 450)
+        durations: new Array(80, 45, 55, 45, 55, 45, 220)
     },
     lookDown: {
+        dx: 0, dy: 0,
       file: "cat-look-down.png",
-      frameW: 350, frameH: 340, frames: 4,
+      frameW: 140, frameH: 136, frames: 4,
       cssClass: "",
-      sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(220, 260, 500, 500, 220, 200)
+      sequence: new Array(0, 1, 2, 3),
+        durations: new Array(90, 45, 60, 45, 480, 45, 480)
     },
     thumbUp: {
+        dx: 1.4, dy: 0,
       file: "cat-thumb-up.png",
-      frameW: 350, frameH: 340, frames: 4,
+      frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(130, 150, 220, 750, 180, 150)
+        durations: new Array(80, 40, 55, 40, 95, 45, 820, 45, 80, 40, 90)
     },
     meh: {
+        dx: 0, dy: 0.5,
       file: "cat-meh.png",
-      frameW: 350, frameH: 340, frames: 4,
+      frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(160, 180, 250, 750, 200, 160)
+        durations: new Array(100, 45, 440, 50, 440, 45, 180)
     },
     thumbDown: {
+        dx: 0, dy: 0,
       file: "cat-thumb-down.png",
-      frameW: 350, frameH: 340, frames: 4,
+      frameW: 140, frameH: 136, frames: 4,
       cssClass: "",
       sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(140, 160, 220, 750, 180, 150)
+        durations: new Array(85, 45, 60, 45, 95, 45, 820, 45, 80, 40, 95)
     },
     bored: {
+        dx: 0, dy: 0,
       file: "cat-peek-bored.png",
-      frameW: 420, frameH: 340, frames: 4,
+      frameW: 168, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 3),
-      durations: new Array(600, 750, 550, 400)
+        durations: new Array(380, 90, 550, 90, 380, 90, 350)
     },
     sleep: {
+        dx: 0, dy: 0,
       file: "cat-sleep.png",
-      frameW: 420, frameH: 340, frames: 4,
+      frameW: 168, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
       sequence: new Array(0, 1, 2, 0, 3, 3),
-      durations: new Array(1400, 180, 1200, 1600, 2200, 2200)
+        durations: new Array(1700, 75, 100, 75, 1500, 110, 1300, 110, 2500, 2500)
     }
   };
 
@@ -1094,11 +1101,11 @@ init();
     const style = document.createElement("style");
     style.id = "hub-cyber-cat-styles";
     style.textContent =
-      "@keyframes hubCatBreathe { 0%, 100% { transform: translateX(-50%) scaleY(1); } 50% { transform: translateX(-50%) scaleY(1.035); } }" +
-      "@keyframes hubCatGlow { 0%, 100% { filter: drop-shadow(0 4px 10px rgba(34, 197, 94, 0.35)); } 50% { filter: drop-shadow(0 6px 18px rgba(74, 222, 128, 0.9)); } }" +
-      "#hub-cyber-cat { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: center bottom; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; z-index: 20; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7)); transition: opacity 0.25s ease; }" +
-      "#hub-cyber-cat.anim-breathe { animation: hubCatBreathe 3.2s ease-in-out infinite; }" +
-      "#hub-cyber-cat.anim-glow { animation: hubCatGlow 1.6s ease-in-out infinite; }" +
+      "@keyframes hubCatBreathe { 0%, 100% { transform: translateX(-50%) rotate(0deg); } 35% { transform: translateX(-50%) rotate(1.1deg); } 75% { transform: translateX(-50%) rotate(-0.9deg); } }" +
+      "@keyframes hubCatFramePop { 0% { margin-top: 1px; } 50% { margin-top: -1px; } 100% { margin-top: 0px; } }" +
+      "#hub-cyber-cat { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: center bottom; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; z-index: 20; backface-visibility: hidden; }" +
+      "#hub-cyber-cat.frame-pop { animation: hubCatFramePop 0.14s ease-out; }" +
+      "#hub-cyber-cat.anim-breathe { animation: hubCatBreathe 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }" +
       "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
     document.head.appendChild(style);
   }
@@ -1193,7 +1200,8 @@ init();
       catEl.className = cfg.cssClass || "";
       catEl.style.width = w + "px";
       catEl.style.height = h + "px";
-      catEl.style.top = "-" + (h - 3) + "px";
+      catEl.style.top = "-" + (h - 3 - (cfg.dy || 0)) + "px";
+      catEl.style.marginLeft = (cfg.dx || 0) + "px";
       catEl.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
       catEl.style.backgroundPosition = "-" + (cfg.sequence[0] * w) + "px 0px";
       catEl.style.backgroundImage = 'url("' + cfg.file + '")';
@@ -1203,6 +1211,7 @@ init();
         if (!document.body.contains(catEl)) return;
         const frameIndex = cfg.sequence[step];
         catEl.style.backgroundPosition = "-" + (frameIndex * w) + "px 0px";
+        catEl.classList.remove("frame-pop"); void catEl.offsetWidth; catEl.classList.add("frame-pop");
         const delay = cfg.durations[step];
         step++;
         if (step >= cfg.sequence.length) {
@@ -1233,9 +1242,9 @@ init();
           goSleep();
         } else {
           setCatState(reaction, true);
-          catBoredTimer = setTimeout(goSleep, 1600);
+          catBoredTimer = setTimeout(goSleep, 1650);
         }
-      }, 1400);
+      }, 1300);
     }
 
 
