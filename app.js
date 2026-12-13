@@ -1409,8 +1409,8 @@ init();
     function startLoungerCycle() {
       if (!document.body.contains(catEl)) return;
       catEl.style.visibility = "hidden";
-      const zSeq =;
-      const zDur =;
+      const zSeq = new Array(0, 1, 3, 4);
+      const zDur = new Array(130, 140, 150, 180);
       let zStep = 0;
       function openZipStep() {
         if (!document.body.contains(catEl)) return;
@@ -1428,8 +1428,8 @@ init();
               setCatState("loungerPack", true);
               catFlowTimer = setTimeout(() => {
                 if (document.body.contains(catEl)) catEl.remove();
-                const czSeq =;
-                const czDur =;
+                const czSeq = new Array(4, 3, 1, 0);
+                const czDur = new Array(110, 120, 120, 140);
                 let czStep = 0;
                 function closeZipStep() {
                   if (!zipEl || !document.body.contains(zipEl)) return;
