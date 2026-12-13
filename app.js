@@ -1035,11 +1035,12 @@ init();
   let catFlowTimer = null;
   let catBoredTimer = null;
   let catAnimTimer = null;
+  let isScoutZipperActive = false;
   const SCALE = 0.55;
 
   const CAT_STATES = {
     zipOpen: {
-        dx: 0, dy: 0,
+      dx: 0, dy: 0,
       file: "cat-zipper.png",
       frameW: 160, frameH: 180, frames: 6,
       cssClass: "",
@@ -1047,7 +1048,7 @@ init();
       durations: new Array(130, 140, 150, 150, 220)
     },
     zipClose: {
-        dx: 0, dy: 0,
+      dx: 0, dy: 0,
       file: "cat-zipper.png",
       frameW: 160, frameH: 180, frames: 6,
       cssClass: "",
@@ -1055,7 +1056,7 @@ init();
       durations: new Array(110, 110, 120, 120, 140)
     },
     scout: {
-        dx: 0, dy: 0,
+      dx: 0, dy: 0,
       file: "cat-radar.png",
       frameW: 160, frameH: 180, frames: 4,
       cssClass: "anim-breathe",
@@ -1063,7 +1064,7 @@ init();
       durations: new Array(550, 550, 620, 750, 520, 480)
     },
     peek: {
-        dx: 0, dy: 0,
+      dx: 0, dy: 0,
       file: "cat-peek.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
@@ -1071,7 +1072,7 @@ init();
       durations: new Array(120, 110, 110, 220)
     },
     lookDown: {
-        dx: 0, dy: 0,
+      dx: 0, dy: 0,
       file: "cat-look-down.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "",
@@ -1079,7 +1080,7 @@ init();
       durations: new Array(130, 150, 520, 520)
     },
     thumbUp: {
-        dx: 1.4, dy: 0,
+      dx: 1.4, dy: 0,
       file: "cat-thumb-up.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
@@ -1087,7 +1088,7 @@ init();
       durations: new Array(115, 130, 180, 820, 160, 130)
     },
     meh: {
-        dx: 0, dy: 0.5,
+      dx: 0, dy: 0.5,
       file: "cat-meh.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
@@ -1095,7 +1096,7 @@ init();
       durations: new Array(140, 520, 520, 200)
     },
     thumbDown: {
-        dx: 0, dy: 0,
+      dx: 0, dy: 0,
       file: "cat-thumb-down.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "",
@@ -1103,7 +1104,7 @@ init();
       durations: new Array(125, 140, 180, 820, 160, 130)
     },
     bored: {
-        dx: 0, dy: 0,
+      dx: 0, dy: 0,
       file: "cat-peek-bored.png",
       frameW: 168, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
@@ -1111,7 +1112,7 @@ init();
       durations: new Array(520, 720, 520, 420)
     },
     sleep: {
-        dx: 0, dy: 0,
+      dx: 0, dy: 0,
       file: "cat-sleep.png",
       frameW: 168, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
@@ -1133,6 +1134,7 @@ init();
       "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
     document.head.appendChild(style);
   }
+
   function preloadCatImages() {
     if (document.getElementById("hub-cat-cache")) return;
     const cacheBox = document.createElement("div");
@@ -1141,16 +1143,12 @@ init();
     Object.values(CAT_STATES).forEach((cfg) => {
       const img = new Image();
       img.src = cfg.file;
-      if (typeof img.decode === "function") {
-        img.decode().catch(() => {});
-      }
+      if (typeof img.decode === "function") img.decode().catch(() => {});
       cacheBox.appendChild(img);
     });
     if (document.body) document.body.appendChild(cacheBox);
   }
   preloadCatImages();
-
-     let isScoutZipperActive = false;
 
   function findAnchorAndReaction(mode) {
     const main = document.getElementById("app-main");
@@ -1217,8 +1215,6 @@ init();
       return;
     }
 
-    // Jeśli zwiadowca z zamkiem jest otwarty na dole, a użytkownik zaczął wpisywać hasło:
-    // najpierw zamknij zamek (zipClose), a dopiero potem przenieś kota nad pasek wyszukiwania!
     if (existingCat && isScoutZipperActive && !target.isFixedScout) {
       isScoutZipperActive = false;
       const cfg = CAT_STATES.zipClose;
@@ -1247,7 +1243,6 @@ init();
       return;
     }
 
-    // Jeśli zwiadowca z zamkiem już stoi i nadal jesteśmy na pustej wyszukiwarce, nie przerywaj mu
     if (existingCat && isScoutZipperActive && target.isFixedScout) {
       return;
     }
@@ -1304,6 +1299,7 @@ init();
         catEl.style.backgroundPosition = "-" + (frameIndex * w) + "px 0px";
         if (!target.isFixedScout) {
           catEl.classList.remove("frame-pop"); void catEl.offsetWidth; catEl.classList.add("frame-pop");
+        }
         const delay = cfg.durations[step];
         step++;
         if (step >= cfg.sequence.length) {
@@ -1371,4 +1367,3 @@ init();
     });
   };
 })();
-
