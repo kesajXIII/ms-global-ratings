@@ -1056,22 +1056,22 @@ init();
       file: "cat-thumb-up.png",
       frameW: 350, frameH: 340, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3),
-      durations: new Array(140, 160, 220, 800)
+      sequence: new Array(0, 1, 2, 3, 2, 1),
+      durations: new Array(130, 150, 220, 750, 180, 150)
     },
     meh: {
       file: "cat-meh.png",
       frameW: 350, frameH: 340, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3),
-      durations: new Array(200, 240, 300, 800)
+      sequence: new Array(0, 1, 2, 3, 2, 1),
+      durations: new Array(160, 180, 250, 750, 200, 160)
     },
     thumbDown: {
       file: "cat-thumb-down.png",
       frameW: 350, frameH: 340, frames: 4,
       cssClass: "",
-      sequence: new Array(0, 1, 2, 3),
-      durations: new Array(160, 180, 240, 800)
+      sequence: new Array(0, 1, 2, 3, 2, 1),
+      durations: new Array(140, 160, 220, 750, 180, 150)
     },
     bored: {
       file: "cat-peek-bored.png",
@@ -1196,15 +1196,13 @@ init();
       nextFrame();
     }
 
-    function scheduleBoredom() {
+    function goSleep() {
       clearTimeout(catBoredTimer);
+      if (!document.body.contains(catEl)) return;
+      setCatState("bored", true);
       catBoredTimer = setTimeout(() => {
-        if (!document.body.contains(catEl)) return;
-        setCatState("bored", true);
-        catBoredTimer = setTimeout(() => {
-          if (document.body.contains(catEl)) setCatState("sleep", false);
-        }, 2300);
-      }, 5000);
+        if (document.body.contains(catEl)) setCatState("sleep", false);
+      }, 2200);
     }
 
     function triggerLookAndReact(overrideReaction) {
@@ -1214,12 +1212,12 @@ init();
       catFlowTimer = setTimeout(() => {
         const reaction = overrideReaction || target.reaction;
         if (reaction === "bored") {
-          setCatState("sleep", false);
+          goSleep();
         } else {
           setCatState(reaction, true);
-          scheduleBoredom();
+          catBoredTimer = setTimeout(goSleep, 1600);
         }
-      }, 1500);
+      }, 1400);
     }
 
 
