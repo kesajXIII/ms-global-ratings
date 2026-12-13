@@ -1102,18 +1102,22 @@ init();
       "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
     document.head.appendChild(style);
   }
-    let preloaded = false;
   function preloadCatImages() {
-    if (preloaded) return;
-    preloaded = true;
+    if (document.getElementById("hub-cat-cache")) return;
+    const cacheBox = document.createElement("div");
+    cacheBox.id = "hub-cat-cache";
+    cacheBox.style.cssText = "position:fixed; width:1px; height:1px; overflow:hidden; opacity:0.01; pointer-events:none; z-index:-1;";
     Object.values(CAT_STATES).forEach((cfg) => {
       const img = new Image();
       img.src = cfg.file;
       if (typeof img.decode === "function") {
         img.decode().catch(() => {});
       }
+      cacheBox.appendChild(img);
     });
+    if (document.body) document.body.appendChild(cacheBox);
   }
+  preloadCatImages();
 
    function findAnchorAndReaction(mode) {
     const main = document.getElementById("app-main");
