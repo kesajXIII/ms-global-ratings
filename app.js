@@ -1038,6 +1038,30 @@ init();
   const SCALE = 0.55;
 
   const CAT_STATES = {
+    zipOpen: {
+        dx: 0, dy: 0,
+      file: "cat-zipper.png",
+      frameW: 160, frameH: 180, frames: 6,
+      cssClass: "",
+      sequence: new Array(0, 1, 3, 4, 5),
+      durations: new Array(130, 140, 150, 150, 220)
+    },
+    zipClose: {
+        dx: 0, dy: 0,
+      file: "cat-zipper.png",
+      frameW: 160, frameH: 180, frames: 6,
+      cssClass: "",
+      sequence: new Array(5, 4, 3, 1, 0),
+      durations: new Array(110, 110, 120, 120, 140)
+    },
+    scout: {
+        dx: 0, dy: 0,
+      file: "cat-radar.png",
+      frameW: 160, frameH: 180, frames: 4,
+      cssClass: "anim-breathe",
+      sequence: new Array(0, 1, 2, 3, 2, 1),
+      durations: new Array(550, 550, 620, 750, 520, 480)
+    },
     peek: {
         dx: 0, dy: 0,
       file: "cat-peek.png",
@@ -1126,12 +1150,14 @@ init();
   }
   preloadCatImages();
 
-   function findAnchorAndReaction(mode) {
+     let isScoutZipperActive = false;
+
+  function findAnchorAndReaction(mode) {
     const main = document.getElementById("app-main");
     if (mode === "review" && main) {
       const firstReviewCard = document.querySelector("#reviews-list > div");
       if (firstReviewCard) {
-        return { anchor: firstReviewCard, reaction: "thumbUp", offsetLeft: "85%" };
+        return { anchor: firstReviewCard, reaction: "thumbUp", offsetLeft: "85%", isFixedScout: false };
       }
     }
 
@@ -1148,18 +1174,29 @@ init();
             else if (score >= 2.5) reaction = "meh";
             else reaction = "thumbDown";
           }
-          return { anchor: el, reaction, offsetLeft: "50%" };
+          return { anchor: el, reaction, offsetLeft: "50%", isFixedScout: false };
         }
       }
     }
 
     const searchInput = document.getElementById("search-input");
     if (searchInput) {
-      const hasEmptyMsg = main && main.querySelectorAll(".game-card").length === 0 && searchQuery.trim().length > 0;
+      const hasQuery = searchQuery.trim().length > 0;
+      if (!hasQuery) {
+        if (window.innerWidth >= 1260) {
+          return { anchor: document.body, reaction: "scout", offsetLeft: "auto", isFixedScout: true };
+        }
+        const sortSelect = document.getElementById("sort-select");
+        if (sortSelect) {
+          return { anchor: sortSelect.parentElement || sortSelect, reaction: "thumbUp", offsetLeft: "86%", isFixedScout: false };
+        }
+      }
+      const hasEmptyMsg = main && main.querySelectorAll(".game-card").length === 0 && hasQuery;
       return {
         anchor: searchInput.parentElement || searchInput,
         reaction: hasEmptyMsg ? "thumbDown" : "thumbUp",
-        offsetLeft: "6%"
+        offsetLeft: "6%",
+        isFixedScout: false
       };
     }
     return null;
@@ -1172,36 +1209,90 @@ init();
     clearTimeout(catBoredTimer);
     clearTimeout(catAnimTimer);
 
-    const oldCat = document.getElementById("hub-cyber-cat");
-    if (oldCat) oldCat.remove();
-
+    const existingCat = document.getElementById("hub-cyber-cat");
     const target = findAnchorAndReaction(mode);
-    if (!target || !target.anchor) return;
+    if (!target || !target.anchor) {
+      if (existingCat) existingCat.remove();
+      isScoutZipperActive = false;
+      return;
+    }
+
+    // Jeśli zwiadowca z zamkiem jest otwarty na dole, a użytkownik zaczął wpisywać hasło:
+    // najpierw zamknij zamek (zipClose), a dopiero potem przenieś kota nad pasek wyszukiwania!
+    if (existingCat && isScoutZipperActive && !target.isFixedScout) {
+      isScoutZipperActive = false;
+      const cfg = CAT_STATES.zipClose;
+      const w = Math.round(cfg.frameW * 0.62);
+      const h = Math.round(cfg.frameH * 0.62);
+      existingCat.className = "";
+      existingCat.style.width = w + "px";
+      existingCat.style.height = h + "px";
+      existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
+      existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
+      let step = 0;
+      function closeStep() {
+        if (!document.body.contains(existingCat)) return;
+        const fIdx = cfg.sequence[step];
+        existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
+        const d = cfg.durations[step];
+        step++;
+        if (step >= cfg.sequence.length) {
+          existingCat.remove();
+          window.mountHubCyberCat(customReaction, mode);
+          return;
+        }
+        catAnimTimer = setTimeout(closeStep, d);
+      }
+      closeStep();
+      return;
+    }
+
+    // Jeśli zwiadowca z zamkiem już stoi i nadal jesteśmy na pustej wyszukiwarce, nie przerywaj mu
+    if (existingCat && isScoutZipperActive && target.isFixedScout) {
+      return;
+    }
+
+    if (existingCat) existingCat.remove();
+    isScoutZipperActive = Boolean(target.isFixedScout);
 
     const anchor = target.anchor;
-    if (window.getComputedStyle(anchor).position === "static") {
+    if (!target.isFixedScout && window.getComputedStyle(anchor).position === "static") {
       anchor.style.position = "relative";
     }
 
     const catEl = document.createElement("div");
     catEl.id = "hub-cyber-cat";
-    catEl.style.left = target.offsetLeft;
+    if (target.isFixedScout) {
+      catEl.style.position = "fixed";
+      catEl.style.right = "22px";
+      catEl.style.bottom = "20px";
+      catEl.style.left = "auto";
+      catEl.style.top = "auto";
+      catEl.style.transform = "none";
+      catEl.style.zIndex = "90";
+    } else {
+      catEl.style.left = target.offsetLeft;
+    }
     catEl.title = "Mrau! Kliknij mnie";
     anchor.appendChild(catEl);
+
+    const activeScale = target.isFixedScout ? 0.62 : SCALE;
 
     function setCatState(stateName, loopOnce) {
       clearTimeout(catAnimTimer);
       const cfg = CAT_STATES[stateName];
       if (!cfg || !document.body.contains(catEl)) return;
 
-      const w = Math.round(cfg.frameW * SCALE);
-      const h = Math.round(cfg.frameH * SCALE);
+      const w = Math.round(cfg.frameW * activeScale);
+      const h = Math.round(cfg.frameH * activeScale);
 
-      catEl.className = cfg.cssClass || "";
+      catEl.className = target.isFixedScout ? "" : (cfg.cssClass || "");
       catEl.style.width = w + "px";
       catEl.style.height = h + "px";
-      catEl.style.top = "-" + (h - 3 - (cfg.dy || 0)) + "px";
-      catEl.style.marginLeft = (cfg.dx || 0) + "px";
+      if (!target.isFixedScout) {
+        catEl.style.top = "-" + (h - 3 - (cfg.dy || 0)) + "px";
+        catEl.style.marginLeft = (cfg.dx || 0) + "px";
+      }
       catEl.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
       catEl.style.backgroundPosition = "-" + (cfg.sequence[0] * w) + "px 0px";
       catEl.style.backgroundImage = 'url("' + cfg.file + '")';
@@ -1211,7 +1302,8 @@ init();
         if (!document.body.contains(catEl)) return;
         const frameIndex = cfg.sequence[step];
         catEl.style.backgroundPosition = "-" + (frameIndex * w) + "px 0px";
-        catEl.classList.remove("frame-pop"); void catEl.offsetWidth; catEl.classList.add("frame-pop");
+        if (!target.isFixedScout) {
+          catEl.classList.remove("frame-pop"); void catEl.offsetWidth; catEl.classList.add("frame-pop");
         const delay = cfg.durations[step];
         step++;
         if (step >= cfg.sequence.length) {
@@ -1225,7 +1317,7 @@ init();
 
     function goSleep() {
       clearTimeout(catBoredTimer);
-      if (!document.body.contains(catEl)) return;
+      if (!document.body.contains(catEl) || target.isFixedScout) return;
       setCatState("bored", true);
       catBoredTimer = setTimeout(() => {
         if (document.body.contains(catEl)) setCatState("sleep", false);
@@ -1235,6 +1327,10 @@ init();
     function triggerLookAndReact(overrideReaction) {
       clearTimeout(catFlowTimer);
       clearTimeout(catBoredTimer);
+      if (target.isFixedScout) {
+        setCatState("scout", false);
+        return;
+      }
       setCatState("lookDown", true);
       catFlowTimer = setTimeout(() => {
         const reaction = overrideReaction || target.reaction;
@@ -1247,9 +1343,13 @@ init();
       }, 1300);
     }
 
-
-    setCatState("peek", true);
-    catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
+    if (target.isFixedScout) {
+      setCatState("zipOpen", true);
+      catFlowTimer = setTimeout(() => setCatState("scout", false), 820);
+    } else {
+      setCatState("peek", true);
+      catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
+    }
 
     if (mode === "review") {
       clearTimeout(catBoredTimer);
@@ -1263,7 +1363,11 @@ init();
     catEl.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      triggerLookAndReact();
+      if (target.isFixedScout) {
+        setCatState("scout", false);
+      } else {
+        triggerLookAndReact();
+      }
     });
   };
 })();
