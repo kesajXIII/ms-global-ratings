@@ -1036,10 +1036,61 @@ init();
   let catBoredTimer = null;
   let catAnimTimer = null;
   let isScoutZipperActive = false;
+  let isTilePatrolActive = false;
   let currentScoutSide = "right";
+  let tileVisitsCount = 0;
+  let lastTileIndex = -1;
   const SCALE = 0.55;
 
   const CAT_STATES = {
+    sidePeekIn: {
+      dx: 0, dy: 0,
+      file: "cat-side-peek.png",
+      frameW: 140, frameH: 140, frames: 6,
+      cssClass: "",
+      sequence: new Array(0, 1),
+      durations: new Array(220, 480)
+    },
+    sideShock: {
+      dx: 0, dy: 0,
+      file: "cat-side-peek.png",
+      frameW: 140, frameH: 140, frames: 6,
+      cssClass: "",
+      sequence: new Array(2, 1, 2),
+      durations: new Array(650, 220, 750)
+    },
+    sideChuckle: {
+      dx: 0, dy: 0,
+      file: "cat-side-peek.png",
+      frameW: 140, frameH: 140, frames: 6,
+      cssClass: "",
+      sequence: new Array(3, 1, 3),
+      durations: new Array(650, 220, 750)
+    },
+    sideYawn: {
+      dx: 0, dy: 0,
+      file: "cat-side-peek.png",
+      frameW: 140, frameH: 140, frames: 6,
+      cssClass: "",
+      sequence: new Array(4, 1, 4),
+      durations: new Array(750, 250, 800)
+    },
+    sidePurr: {
+      dx: 0, dy: 0,
+      file: "cat-side-peek.png",
+      frameW: 140, frameH: 140, frames: 6,
+      cssClass: "",
+      sequence: new Array(5, 1, 5),
+      durations: new Array(650, 200, 750)
+    },
+    sidePeekOut: {
+      dx: 0, dy: 0,
+      file: "cat-side-peek.png",
+      frameW: 140, frameH: 140, frames: 6,
+      cssClass: "",
+      sequence: new Array(1, 0),
+      durations: new Array(180, 160)
+    },
     sceneOpen: {
       dx: 0, dy: 0,
       file: "cat-hub-scene.png",
@@ -1129,7 +1180,7 @@ init();
     style.textContent =
       "@keyframes hubCatBreathe { 0%, 100% { transform: translateX(-50%) rotate(0deg); } 35% { transform: translateX(-50%) rotate(1.1deg); } 75% { transform: translateX(-50%) rotate(-0.9deg); } }" +
       "@keyframes hubCatFramePop { 0% { margin-top: 1px; } 50% { margin-top: -1px; } 100% { margin-top: 0px; } }" +
-      "#hub-cyber-cat { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: center bottom; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; z-index: 20; backface-visibility: hidden; }" +
+      "#hub-cyber-cat { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: center bottom; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; z-index: 25; backface-visibility: hidden; }" +
       "#hub-cyber-cat.frame-pop { animation: hubCatFramePop 0.14s ease-out; }" +
       "#hub-cyber-cat.anim-breathe { animation: hubCatBreathe 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }" +
       "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
@@ -1166,12 +1217,42 @@ init();
     }
   }
 
+  function pickVisibleEdgeCard() {
+    const cards = Array.from(document.querySelectorAll("#app-main .game-card"));
+    if (!cards.length) return null;
+    const vh = window.innerHeight;
+    const visible = cards.map((el, idx) => ({ el, idx, rect: el.getBoundingClientRect() }))
+      .filter(item => item.rect.top >= 70 && item.rect.bottom <= vh - 10);
+    const pool = visible.length ? visible : cards.slice(0, 8).map((el, idx) => ({ el, idx, rect: el.getBoundingClientRect() }));
+
+    const candidates = [];
+    pool.forEach(item => {
+      if (item.idx === lastTileIndex && pool.length > 1) return;
+      const hasLeftNeighbor = pool.some(o => o !== item && Math.abs(o.rect.top - item.rect.top) < 25 && o.rect.right <= item.rect.left + 5);
+      const hasRightNeighbor = pool.some(o => o !== item && Math.abs(o.rect.top - item.rect.top) < 25 && o.rect.left >= item.rect.right - 5);
+      if (!hasRightNeighbor && item.rect.right + 85 <= window.innerWidth) {
+        candidates.push({ card: item.el, idx: item.idx, side: "right" });
+      }
+      if (!hasLeftNeighbor && item.rect.left - 85 >= 0) {
+        candidates.push({ card: item.el, idx: item.idx, side: "left" });
+      }
+    });
+
+    if (!candidates.length) {
+      const fallback = pool[Math.floor(Math.random() * pool.length)];
+      return { card: fallback.el, idx: fallback.idx, side: "right" };
+    }
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    lastTileIndex = chosen.idx;
+    return chosen;
+  }
+
   function findAnchorAndReaction(mode) {
     const main = document.getElementById("app-main");
     if (mode === "review" && main) {
       const firstReviewCard = document.querySelector("#reviews-list > div");
       if (firstReviewCard) {
-        return { anchor: firstReviewCard, reaction: "thumbUp", offsetLeft: "85%", isFixedScout: false };
+        return { anchor: firstReviewCard, reaction: "thumbUp", offsetLeft: "85%", hubMode: "single" };
       }
     }
 
@@ -1188,7 +1269,7 @@ init();
             else if (score >= 2.5) reaction = "meh";
             else reaction = "thumbDown";
           }
-          return { anchor: el, reaction, offsetLeft: "50%", isFixedScout: false };
+          return { anchor: el, reaction, offsetLeft: "50%", hubMode: "single" };
         }
       }
     }
@@ -1198,11 +1279,11 @@ init();
       const hasQuery = searchQuery.trim().length > 0;
       if (!hasQuery) {
         if (window.innerWidth >= 1340) {
-          return { anchor: document.body, reaction: "sceneChill", offsetLeft: "auto", isFixedScout: true };
+          return { anchor: document.body, reaction: "sideShock", offsetLeft: "auto", hubMode: "patrol" };
         }
         const sortSelect = document.getElementById("sort-select");
         if (sortSelect) {
-          return { anchor: sortSelect.parentElement || sortSelect, reaction: "thumbUp", offsetLeft: "86%", isFixedScout: false };
+          return { anchor: sortSelect.parentElement || sortSelect, reaction: "thumbUp", offsetLeft: "86%", hubMode: "single" };
         }
       }
       const hasEmptyMsg = main && main.querySelectorAll(".game-card").length === 0 && hasQuery;
@@ -1210,108 +1291,18 @@ init();
         anchor: searchInput.parentElement || searchInput,
         reaction: hasEmptyMsg ? "thumbDown" : "thumbUp",
         offsetLeft: "6%",
-        isFixedScout: false
+        hubMode: "single"
       };
     }
     return null;
   }
-
-  window.mountHubCyberCat = function mountHubCyberCat(customReaction, mode) {
-    injectStyles();
-    preloadCatImages();
-    clearTimeout(catFlowTimer);
-    clearTimeout(catBoredTimer);
-    clearTimeout(catAnimTimer);
-
-    const existingCat = document.getElementById("hub-cyber-cat");
-    const target = findAnchorAndReaction(mode);
-    if (!target || !target.anchor) {
-      if (existingCat) existingCat.remove();
-      isScoutZipperActive = false;
-      return;
-    }
-
-    // Jeśli scena z leżakiem jest otwarta, a użytkownik zaczął wpisywać hasło w wyszukiwarkę:
-    // zamknij zamek od tyłu (sceneClose) i przejdź nad pasek wyszukiwania!
-    if (existingCat && isScoutZipperActive && !target.isFixedScout) {
-      isScoutZipperActive = false;
-      const cfg = CAT_STATES.sceneClose;
-      const w = Math.round(cfg.frameW * 0.65);
-      const h = Math.round(cfg.frameH * 0.65);
-      existingCat.className = "";
-      existingCat.style.width = w + "px";
-      existingCat.style.height = h + "px";
-      existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
-      existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
-      let step = 0;
-      function closeNext() {
-        if (!document.body.contains(existingCat)) return;
-        const fIdx = cfg.sequence[step];
-        existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
-        const d = cfg.durations[step];
-        step++;
-        if (step >= cfg.sequence.length) {
-          existingCat.remove();
-          window.mountHubCyberCat(customReaction, mode);
-          return;
-        }
-        catAnimTimer = setTimeout(closeNext, d);
-      }
-      closeNext();
-      return;
-    }
-
-    if (existingCat && isScoutZipperActive && target.isFixedScout) {
-      return;
-    }
-
-    if (existingCat) existingCat.remove();
-    isScoutZipperActive = Boolean(target.isFixedScout);
-
-    const anchor = target.anchor;
-    if (!target.isFixedScout && window.getComputedStyle(anchor).position === "static") {
-      anchor.style.position = "relative";
-    }
-
-    const catEl = document.createElement("div");
-    catEl.id = "hub-cyber-cat";
-    if (target.isFixedScout) {
-      catEl.style.position = "fixed";
-      catEl.style.zIndex = "90";
-      applySidePosition(catEl, currentScoutSide);
-    } else {
-      catEl.style.left = target.offsetLeft;
-    }
-    catEl.title = "Mrau! Kliknij mnie";
-    anchor.appendChild(catEl);
-
-    const activeScale = target.isFixedScout ? 0.65 : SCALE;
-
-    function setCatState(stateName, loopOnce, onComplete) {
-      clearTimeout(catAnimTimer);
-      const cfg = CAT_STATES[stateName];
-      if (!cfg || !document.body.contains(catEl)) return;
-
-      const w = Math.round(cfg.frameW * activeScale);
-      const h = Math.round(cfg.frameH * activeScale);
-
-      catEl.className = target.isFixedScout ? "" : (cfg.cssClass || "");
-      catEl.style.width = w + "px";
-      catEl.style.height = h + "px";
-      if (!target.isFixedScout) {
-        catEl.style.top = "-" + (h - 3 - (cfg.dy || 0)) + "px";
-        catEl.style.marginLeft = (cfg.dx || 0) + "px";
-      }
-      catEl.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
-      catEl.style.backgroundPosition = "-" + (cfg.sequence[0] * w) + "px 0px";
-      catEl.style.backgroundImage = 'url("' + cfg.file + '")';
 
       let step = 0;
       function nextFrame() {
         if (!document.body.contains(catEl)) return;
         const frameIndex = cfg.sequence[step];
         catEl.style.backgroundPosition = "-" + (frameIndex * w) + "px 0px";
-        if (!target.isFixedScout) {
+        if (target.hubMode === "single") {
           catEl.classList.remove("frame-pop"); void catEl.offsetWidth; catEl.classList.add("frame-pop");
         }
         const delay = cfg.durations[step];
@@ -1328,58 +1319,133 @@ init();
       nextFrame();
     }
 
+    if (target.hubMode === "patrol") {
+      const EMOTIONS = new Array("sideShock", "sideChuckle", "sideYawn");
+
+      function startLoungerBreak() {
+        clearTimeout(catFlowTimer);
+        clearTimeout(catBoredTimer);
+        isTilePatrolActive = false;
+        isScoutZipperActive = true;
+
+        catEl.style.position = "fixed";
+        catEl.style.zIndex = "90";
+        catEl.style.marginLeft = "0px";
+        document.body.appendChild(catEl);
+        applySidePosition(catEl, currentScoutSide);
+        catEl.style.display = "block";
+
+        playSprite("sceneOpen", 0.65, true, () => {
+          playSprite("sceneChill", 0.65, false);
+          catBoredTimer = setTimeout(() => {
+            if (!document.body.contains(catEl) || !isScoutZipperActive) return;
+            playSprite("sceneClose", 0.65, true, () => {
+              catEl.style.display = "none";
+              isScoutZipperActive = false;
+              isTilePatrolActive = true;
+              currentScoutSide = currentScoutSide === "right" ? "left" : "right";
+              tileVisitsCount = 0;
+              catFlowTimer = setTimeout(patrolNextTile, 2500);
+            });
+          }, 22000);
+        });
+      }
+
+      function patrolNextTile() {
+        if (!isTilePatrolActive) return;
+        const pick = pickVisibleEdgeCard();
+        if (!pick || !pick.card) {
+          startLoungerBreak();
+          return;
+        }
+
+        if (window.getComputedStyle(pick.card).position === "static") {
+          pick.card.style.position = "relative";
+        }
+        pick.card.style.overflow = "visible";
+
+        catEl.style.position = "absolute";
+        catEl.style.zIndex = "25";
+        catEl.style.top = "auto";
+        catEl.style.bottom = "14px";
+        catEl.style.marginLeft = "0px";
+        catEl.style.display = "block";
+
+        if (pick.side === "right") {
+          catEl.style.left = "calc(100% - 2px)";
+          catEl.style.right = "auto";
+          catEl.style.transform = "none";
+        } else {
+          catEl.style.right = "calc(100% - 2px)";
+          catEl.style.left = "auto";
+          catEl.style.transform = "scaleX(-1)";
+        }
+
+        pick.card.appendChild(catEl);
+        const emotion = EMOTIONS[tileVisitsCount % EMOTIONS.length];
+        tileVisitsCount++;
+
+        playSprite("sidePeekIn", 0.60, true, () => {
+          playSprite(emotion, 0.60, true, () => {
+            playSprite("sidePeekOut", 0.60, true, () => {
+              catEl.style.display = "none";
+              if (tileVisitsCount >= 3) {
+                catFlowTimer = setTimeout(startLoungerBreak, 1200);
+              } else {
+                catFlowTimer = setTimeout(patrolNextTile, 1800);
+              }
+            });
+          });
+        });
+      }
+
+      catEl.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearTimeout(catFlowTimer);
+        clearTimeout(catBoredTimer);
+        if (isTilePatrolActive) {
+          playSprite("sidePurr", 0.60, true, () => {
+            playSprite("sidePeekOut", 0.60, true, () => {
+              catEl.style.display = "none";
+              startLoungerBreak();
+            });
+          });
+        } else if (isScoutZipperActive) {
+          playSprite("sceneChill", 0.65, false);
+        }
+      });
+
+      patrolNextTile();
+      return;
+    }
+
+    catEl.style.left = target.offsetLeft;
+    anchor.appendChild(catEl);
+
     function goSleep() {
       clearTimeout(catBoredTimer);
-      if (!document.body.contains(catEl) || target.isFixedScout) return;
-      setCatState("bored", true);
-      catBoredTimer = setTimeout(() => {
-        if (document.body.contains(catEl)) setCatState("sleep", false);
-      }, 2200);
+      if (!document.body.contains(catEl)) return;
+      playSprite("bored", SCALE, true, () => {
+        if (document.body.contains(catEl)) playSprite("sleep", SCALE, false);
+      });
     }
 
     function triggerLookAndReact(overrideReaction) {
       clearTimeout(catFlowTimer);
       clearTimeout(catBoredTimer);
-      if (target.isFixedScout) {
-        setCatState("sceneChill", false);
-        return;
-      }
-      setCatState("lookDown", true);
-      catFlowTimer = setTimeout(() => {
+      playSprite("lookDown", SCALE, true, () => {
         const reaction = overrideReaction || target.reaction;
         if (reaction === "bored") {
           goSleep();
         } else {
-          setCatState(reaction, true);
+          playSprite(reaction, SCALE, true);
           catBoredTimer = setTimeout(goSleep, 1650);
         }
-      }, 1300);
-    }
-
-    function startSceneCycle() {
-      if (!document.body.contains(catEl) || !isScoutZipperActive) return;
-      applySidePosition(catEl, currentScoutSide);
-      catEl.style.display = "block";
-
-      setCatState("sceneOpen", true, () => {
-        setCatState("sceneChill", false);
-        catBoredTimer = setTimeout(() => {
-          if (!document.body.contains(catEl) || !isScoutZipperActive) return;
-          setCatState("sceneClose", true, () => {
-            catEl.style.display = "none";
-            currentScoutSide = currentScoutSide === "right" ? "left" : "right";
-            catFlowTimer = setTimeout(startSceneCycle, 10000);
-          });
-        }, 22000);
       });
     }
 
-    if (target.isFixedScout) {
-      startSceneCycle();
-    } else {
-      setCatState("peek", true);
-      catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
-    }
+    playSprite("peek", SCALE, true, () => triggerLookAndReact(customReaction));
 
     if (mode === "review") {
       clearTimeout(catBoredTimer);
@@ -1393,11 +1459,7 @@ init();
     catEl.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (target.isFixedScout) {
-        setCatState("sceneChill", false);
-      } else {
-        triggerLookAndReact();
-      }
+      triggerLookAndReact();
     });
   };
 })();
