@@ -1049,7 +1049,7 @@ init();
       frameW: 140, frameH: 140, frames: 6,
       cssClass: "",
       sequence: new Array(0, 1),
-      durations: new Array(220, 480)
+      durations: new Array(320, 850)
     },
     sideShock: {
       dx: 0, dy: 0,
@@ -1057,7 +1057,7 @@ init();
       frameW: 140, frameH: 140, frames: 6,
       cssClass: "",
       sequence: new Array(2, 1, 2),
-      durations: new Array(650, 220, 750)
+      durations: new Array(1100, 380, 1300)
     },
     sideChuckle: {
       dx: 0, dy: 0,
@@ -1065,7 +1065,7 @@ init();
       frameW: 140, frameH: 140, frames: 6,
       cssClass: "",
       sequence: new Array(3, 1, 3),
-      durations: new Array(650, 220, 750)
+      durations: new Array(1100, 380, 1300)
     },
     sideYawn: {
       dx: 0, dy: 0,
@@ -1073,7 +1073,7 @@ init();
       frameW: 140, frameH: 140, frames: 6,
       cssClass: "",
       sequence: new Array(4, 1, 4),
-      durations: new Array(750, 250, 800)
+      durations: new Array(1250, 420, 1400)
     },
     sidePurr: {
       dx: 0, dy: 0,
@@ -1081,7 +1081,7 @@ init();
       frameW: 140, frameH: 140, frames: 6,
       cssClass: "",
       sequence: new Array(5, 1, 5),
-      durations: new Array(650, 200, 750)
+      durations: new Array(950, 320, 1100)
     },
     sidePeekOut: {
       dx: 0, dy: 0,
@@ -1089,7 +1089,7 @@ init();
       frameW: 140, frameH: 140, frames: 6,
       cssClass: "",
       sequence: new Array(1, 0),
-      durations: new Array(180, 160)
+      durations: new Array(280, 260)
     },
     sceneOpen: {
       dx: 0, dy: 0,
@@ -1223,28 +1223,21 @@ init();
     const vh = window.innerHeight;
     const visible = cards.map((el, idx) => ({ el, idx, rect: el.getBoundingClientRect() }))
       .filter(item => item.rect.top >= 70 && item.rect.bottom <= vh - 10);
-    const pool = visible.length ? visible : cards.slice(0, 8).map((el, idx) => ({ el, idx, rect: el.getBoundingClientRect() }));
+    const pool = visible.length ? visible : cards.slice(0, 12).map((el, idx) => ({ el, idx, rect: el.getBoundingClientRect() }));
 
-    const candidates = [];
-    pool.forEach(item => {
-      if (item.idx === lastTileIndex && pool.length > 1) return;
-      const hasLeftNeighbor = pool.some(o => o !== item && Math.abs(o.rect.top - item.rect.top) < 25 && o.rect.right <= item.rect.left + 5);
-      const hasRightNeighbor = pool.some(o => o !== item && Math.abs(o.rect.top - item.rect.top) < 25 && o.rect.left >= item.rect.right - 5);
-      if (!hasRightNeighbor && item.rect.right + 85 <= window.innerWidth) {
-        candidates.push({ card: item.el, idx: item.idx, side: "right" });
-      }
-      if (!hasLeftNeighbor && item.rect.left - 85 >= 0) {
-        candidates.push({ card: item.el, idx: item.idx, side: "left" });
-      }
-    });
+    const filtered = pool.length > 1 ? pool.filter(item => item.idx !== lastTileIndex) : pool;
+    const chosenItem = filtered[Math.floor(Math.random() * filtered.length)];
+    lastTileIndex = chosenItem.idx;
 
-    if (!candidates.length) {
-      const fallback = pool[Math.floor(Math.random() * pool.length)];
-      return { card: fallback.el, idx: fallback.idx, side: "right" };
+    const canRight = chosenItem.rect.right + 85 <= window.innerWidth;
+    const canLeft = chosenItem.rect.left - 85 >= 0;
+    let side = "right";
+    if (canRight && canLeft) {
+      side = Math.random() < 0.5 ? "right" : "left";
+    } else if (canLeft) {
+      side = "left";
     }
-    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-    lastTileIndex = chosen.idx;
-    return chosen;
+    return { card: chosenItem.el, idx: chosenItem.idx, side };
   }
 
   function findAnchorAndReaction(mode) {
@@ -1474,7 +1467,7 @@ init();
               if (tileVisitsCount >= 3) {
                 catFlowTimer = setTimeout(startLoungerBreak, 1200);
               } else {
-                catFlowTimer = setTimeout(patrolNextTile, 1800);
+                catFlowTimer = setTimeout(patrolNextTile, 2800);
               }
             });
           });
