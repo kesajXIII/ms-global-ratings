@@ -1036,6 +1036,7 @@ init();
   let catBoredTimer = null;
   let catAnimTimer = null;
   let isScoutZipperActive = false;
+  let currentScoutSide = "right";
   const SCALE = 0.55;
 
   const CAT_STATES = {
@@ -1147,7 +1148,7 @@ init();
       "#hub-cyber-cat { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: center bottom; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; z-index: 20; backface-visibility: hidden; }" +
       "#hub-cyber-cat.frame-pop { animation: hubCatFramePop 0.14s ease-out; }" +
       "#hub-cyber-cat.anim-breathe { animation: hubCatBreathe 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }" +
-      "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
+      "@media (max-width: 768px) { #hub-cyber-cat, #hub-cyber-zipper { display: none; } }";
     document.head.appendChild(style);
   }
 
@@ -1162,9 +1163,41 @@ init();
       if (typeof img.decode === "function") img.decode().catch(() => {});
       cacheBox.appendChild(img);
     });
+    const emptyZipImg = new Image();
+    emptyZipImg.src = "empty-zipper.png";
+    cacheBox.appendChild(emptyZipImg);
     if (document.body) document.body.appendChild(cacheBox);
   }
   preloadCatImages();
+
+  function applySidePosition(zipEl, catEl, side) {
+    const isLeft = side === "left";
+    const flip = isLeft ? "scaleX(-1)" : "none";
+    if (zipEl) {
+      zipEl.style.bottom = "22px";
+      zipEl.style.top = "auto";
+      zipEl.style.transform = flip;
+      if (isLeft) {
+        zipEl.style.left = "max(8px, calc(50% - 675px))";
+        zipEl.style.right = "auto";
+      } else {
+        zipEl.style.right = "max(8px, calc(50% - 675px))";
+        zipEl.style.left = "auto";
+      }
+    }
+    if (catEl) {
+      catEl.style.bottom = "22px";
+      catEl.style.top = "auto";
+      catEl.style.transform = flip;
+      if (isLeft) {
+        catEl.style.left = "max(48px, calc(50% - 635px))";
+        catEl.style.right = "auto";
+      } else {
+        catEl.style.right = "max(48px, calc(50% - 635px))";
+        catEl.style.left = "auto";
+      }
+    }
+  }
 
   function findAnchorAndReaction(mode) {
     const main = document.getElementById("app-main");
@@ -1197,7 +1230,7 @@ init();
     if (searchInput) {
       const hasQuery = searchQuery.trim().length > 0;
       if (!hasQuery) {
-        if (window.innerWidth >= 1260) {
+        if (window.innerWidth >= 1340) {
           return { anchor: document.body, reaction: "loungerChill", offsetLeft: "auto", isFixedScout: true };
         }
         const sortSelect = document.getElementById("sort-select");
@@ -1226,6 +1259,8 @@ init();
     const existingCat = document.getElementById("hub-cyber-cat");
     const target = findAnchorAndReaction(mode);
     if (!target || !target.anchor) {
+      const z = document.getElementById("hub-cyber-zipper");
+      if (z) z.remove();
       if (existingCat) existingCat.remove();
       isScoutZipperActive = false;
       return;
@@ -1255,6 +1290,10 @@ init();
           const d = cfg.durations[zStep];
           zStep++;
           if (zStep >= cfg.sequence.length) {
+            existingZip.remove();
+            window.mountHubCyberCat(customReaction, mode);
+            return;
+          }
             existingZip.remove();
             window.mountHubCyberCat(customReaction, mode);
             return;
@@ -1306,7 +1345,7 @@ init();
     if (target.isFixedScout) {
       zipEl = document.createElement("div");
       zipEl.id = "hub-cyber-zipper";
-      zipEl.style.cssText = "position:fixed; right:22px; bottom:20px; background-repeat:no-repeat; pointer-events:none; z-index:89;";
+      zipEl.style.cssText = "position:fixed; background-repeat:no-repeat; pointer-events:none; z-index:89;";
       document.body.appendChild(zipEl);
     }
 
@@ -1314,12 +1353,8 @@ init();
     catEl.id = "hub-cyber-cat";
     if (target.isFixedScout) {
       catEl.style.position = "fixed";
-      catEl.style.right = "62px";
-      catEl.style.bottom = "20px";
-      catEl.style.left = "auto";
-      catEl.style.top = "auto";
-      catEl.style.transform = "none";
       catEl.style.zIndex = "90";
+      applySidePosition(zipEl, catEl, currentScoutSide);
     } else {
       catEl.style.left = target.offsetLeft;
     }
@@ -1407,13 +1442,18 @@ init();
     }
 
     function startLoungerCycle() {
-      if (!document.body.contains(catEl)) return;
+      if (!document.body.contains(catEl) || !isScoutZipperActive) return;
+      applySidePosition(zipEl, catEl, currentScoutSide);
+      if (zipEl) zipEl.style.display = "block";
+      catEl.style.display = "block";
       catEl.style.visibility = "hidden";
+
       const zSeq = new Array(0, 1, 3, 4);
-      const zDur = new Array(130, 140, 150, 180);
+      const zDur = new Array(140, 150, 160, 180);
       let zStep = 0;
+
       function openZipStep() {
-        if (!document.body.contains(catEl)) return;
+        if (!document.body.contains(catEl) || !isScoutZipperActive) return;
         if (zStep === zSeq.length - 1) {
           const zCfg = CAT_STATES.zipOpen;
           const zw = Math.round(zCfg.frameW * activeScale);
@@ -1429,27 +1469,27 @@ init();
         const d = zDur[zStep];
         zStep++;
         if (zStep >= zSeq.length) {
-          // Zamek zostaje otwarty w tle (klatka 4), a kot wychodzi i rozkłada leżak!
           catEl.style.visibility = "visible";
           setCatState("loungerSetup", true);
           catFlowTimer = setTimeout(() => {
             setCatState("loungerChill", false);
             catBoredTimer = setTimeout(() => {
-              if (!document.body.contains(catEl)) return;
+              if (!document.body.contains(catEl) || !isScoutZipperActive) return;
               setCatState("loungerPack", true);
               catFlowTimer = setTimeout(() => {
-                if (document.body.contains(catEl)) catEl.remove();
+                catEl.style.display = "none";
                 const czSeq = new Array(4, 3, 1, 0);
-                const czDur = new Array(110, 120, 120, 140);
+                const czDur = new Array(120, 130, 130, 150);
                 let czStep = 0;
                 function closeZipStep() {
-                  if (!zipEl || !document.body.contains(zipEl)) return;
+                  if (!zipEl || !document.body.contains(zipEl) || !isScoutZipperActive) return;
                   setZipFrame(czSeq[czStep]);
                   const cd = czDur[czStep];
                   czStep++;
                   if (czStep >= czSeq.length) {
-                    if (document.body.contains(zipEl)) zipEl.remove();
-                    isScoutZipperActive = false;
+                    zipEl.style.display = "none";
+                    currentScoutSide = currentScoutSide === "right" ? "left" : "right";
+                    catFlowTimer = setTimeout(startLoungerCycle, 10000);
                     return;
                   }
                   catAnimTimer = setTimeout(closeZipStep, cd);
