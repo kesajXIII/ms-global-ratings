@@ -1414,7 +1414,18 @@ init();
       let zStep = 0;
       function openZipStep() {
         if (!document.body.contains(catEl)) return;
-        setZipFrame(zSeq[zStep]);
+        if (zStep === zSeq.length - 1) {
+          const zCfg = CAT_STATES.zipOpen;
+          const zw = Math.round(zCfg.frameW * activeScale);
+          const zh = Math.round(zCfg.frameH * activeScale);
+          zipEl.style.width = zw + "px";
+          zipEl.style.height = zh + "px";
+          zipEl.style.backgroundSize = zw + "px " + zh + "px";
+          zipEl.style.backgroundPosition = "0px 0px";
+          zipEl.style.backgroundImage = 'url("empty-zipper.png")';
+        } else {
+          setZipFrame(zSeq[zStep]);
+        }
         const d = zDur[zStep];
         zStep++;
         if (zStep >= zSeq.length) {
