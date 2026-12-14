@@ -1040,45 +1040,29 @@ init();
   const SCALE = 0.55;
 
   const CAT_STATES = {
-    zipOpen: {
+    sceneOpen: {
       dx: 0, dy: 0,
-      file: "cat-zipper.png",
-      frameW: 160, frameH: 180, frames: 6,
+      file: "cat-hub-scene.png",
+      frameW: 190, frameH: 180, frames: 8,
       cssClass: "",
-      sequence: new Array(0, 1, 3, 4, 5),
-      durations: new Array(130, 140, 150, 150, 220)
+      sequence: new Array(0, 1, 2, 3, 4),
+      durations: new Array(95, 105, 130, 150, 165)
     },
-    zipClose: {
+    sceneChill: {
       dx: 0, dy: 0,
-      file: "cat-zipper.png",
-      frameW: 160, frameH: 180, frames: 6,
+      file: "cat-hub-scene.png",
+      frameW: 190, frameH: 180, frames: 8,
       cssClass: "",
-      sequence: new Array(5, 4, 3, 1, 0),
-      durations: new Array(110, 110, 120, 120, 140)
-    },
-    loungerSetup: {
-      dx: 0, dy: 0,
-      file: "cat-lounger.png",
-      frameW: 190, frameH: 180, frames: 6,
-      cssClass: "",
-      sequence: new Array(0, 1, 2),
-      durations: new Array(320, 360, 400)
-    },
-    loungerChill: {
-      dx: 0, dy: 0,
-      file: "cat-lounger.png",
-      frameW: 190, frameH: 180, frames: 6,
-      cssClass: "",
-      sequence: new Array(2, 3, 2, 3),
+      sequence: new Array(5, 6, 5, 6),
       durations: new Array(1600, 1800, 1500, 1900)
     },
-    loungerPack: {
+    sceneClose: {
       dx: 0, dy: 0,
-      file: "cat-lounger.png",
-      frameW: 190, frameH: 180, frames: 6,
+      file: "cat-hub-scene.png",
+      frameW: 190, frameH: 180, frames: 8,
       cssClass: "",
-      sequence: new Array(4, 5),
-      durations: new Array(340, 360)
+      sequence: new Array(7, 3, 2, 1, 0),
+      durations: new Array(155, 130, 110, 95, 95)
     },
     peek: {
       dx: 0, dy: 0,
@@ -1148,7 +1132,7 @@ init();
       "#hub-cyber-cat { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: center bottom; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; z-index: 20; backface-visibility: hidden; }" +
       "#hub-cyber-cat.frame-pop { animation: hubCatFramePop 0.14s ease-out; }" +
       "#hub-cyber-cat.anim-breathe { animation: hubCatBreathe 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }" +
-      "@media (max-width: 768px) { #hub-cyber-cat, #hub-cyber-zipper { display: none; } }";
+      "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
     document.head.appendChild(style);
   }
 
@@ -1163,39 +1147,22 @@ init();
       if (typeof img.decode === "function") img.decode().catch(() => {});
       cacheBox.appendChild(img);
     });
-    const emptyZipImg = new Image();
-    emptyZipImg.src = "empty-zipper.png";
-    cacheBox.appendChild(emptyZipImg);
     if (document.body) document.body.appendChild(cacheBox);
   }
   preloadCatImages();
 
-  function applySidePosition(zipEl, catEl, side) {
+  function applySidePosition(catEl, side) {
+    if (!catEl) return;
     const isLeft = side === "left";
-    const flip = isLeft ? "scaleX(-1)" : "none";
-    if (zipEl) {
-      zipEl.style.bottom = "22px";
-      zipEl.style.top = "auto";
-      zipEl.style.transform = flip;
-      if (isLeft) {
-        zipEl.style.left = "max(8px, calc(50% - 675px))";
-        zipEl.style.right = "auto";
-      } else {
-        zipEl.style.right = "max(8px, calc(50% - 675px))";
-        zipEl.style.left = "auto";
-      }
-    }
-    if (catEl) {
-      catEl.style.bottom = "22px";
-      catEl.style.top = "auto";
-      catEl.style.transform = flip;
-      if (isLeft) {
-        catEl.style.left = "max(48px, calc(50% - 635px))";
-        catEl.style.right = "auto";
-      } else {
-        catEl.style.right = "max(48px, calc(50% - 635px))";
-        catEl.style.left = "auto";
-      }
+    catEl.style.bottom = "22px";
+    catEl.style.top = "auto";
+    catEl.style.transform = isLeft ? "none" : "scaleX(-1)";
+    if (isLeft) {
+      catEl.style.left = "max(12px, calc(50% - 680px))";
+      catEl.style.right = "auto";
+    } else {
+      catEl.style.right = "max(12px, calc(50% - 680px))";
+      catEl.style.left = "auto";
     }
   }
 
@@ -1231,7 +1198,7 @@ init();
       const hasQuery = searchQuery.trim().length > 0;
       if (!hasQuery) {
         if (window.innerWidth >= 1340) {
-          return { anchor: document.body, reaction: "loungerChill", offsetLeft: "auto", isFixedScout: true };
+          return { anchor: document.body, reaction: "sceneChill", offsetLeft: "auto", isFixedScout: true };
         }
         const sortSelect = document.getElementById("sort-select");
         if (sortSelect) {
@@ -1259,67 +1226,38 @@ init();
     const existingCat = document.getElementById("hub-cyber-cat");
     const target = findAnchorAndReaction(mode);
     if (!target || !target.anchor) {
-      const z = document.getElementById("hub-cyber-zipper");
-      if (z) z.remove();
       if (existingCat) existingCat.remove();
       isScoutZipperActive = false;
       return;
     }
 
+    // Jeśli scena z leżakiem jest otwarta, a użytkownik zaczął wpisywać hasło w wyszukiwarkę:
+    // zamknij zamek od tyłu (sceneClose) i przejdź nad pasek wyszukiwania!
     if (existingCat && isScoutZipperActive && !target.isFixedScout) {
       isScoutZipperActive = false;
-      const existingZip = document.getElementById("hub-cyber-zipper");
-      function runZipClose() {
-        if (document.body.contains(existingCat)) existingCat.remove();
-        if (!existingZip || !document.body.contains(existingZip)) {
+      const cfg = CAT_STATES.sceneClose;
+      const w = Math.round(cfg.frameW * 0.65);
+      const h = Math.round(cfg.frameH * 0.65);
+      existingCat.className = "";
+      existingCat.style.width = w + "px";
+      existingCat.style.height = h + "px";
+      existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
+      existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
+      let step = 0;
+      function closeNext() {
+        if (!document.body.contains(existingCat)) return;
+        const fIdx = cfg.sequence[step];
+        existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
+        const d = cfg.durations[step];
+        step++;
+        if (step >= cfg.sequence.length) {
+          existingCat.remove();
           window.mountHubCyberCat(customReaction, mode);
           return;
         }
-        const cfg = CAT_STATES.zipClose;
-        const w = Math.round(cfg.frameW * 0.62);
-        const h = Math.round(cfg.frameH * 0.62);
-        existingZip.style.width = w + "px";
-        existingZip.style.height = h + "px";
-        existingZip.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
-        existingZip.style.backgroundImage = 'url("' + cfg.file + '")';
-        let zStep = 0;
-        function zNext() {
-          if (!document.body.contains(existingZip)) return;
-          const fIdx = cfg.sequence[zStep];
-          existingZip.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
-          const d = cfg.durations[zStep];
-          zStep++;
-          if (zStep >= cfg.sequence.length) {
-            existingZip.remove();
-            window.mountHubCyberCat(customReaction, mode);
-            return;
-          }
-          catAnimTimer = setTimeout(zNext, d);
-        }
-        zNext();
+        catAnimTimer = setTimeout(closeNext, d);
       }
-
-      const pCfg = CAT_STATES.loungerPack;
-      const pw = Math.round(pCfg.frameW * 0.62);
-      const ph = Math.round(pCfg.frameH * 0.62);
-      existingCat.style.width = pw + "px";
-      existingCat.style.height = ph + "px";
-      existingCat.style.backgroundSize = (pw * pCfg.frames) + "px " + ph + "px";
-      existingCat.style.backgroundImage = 'url("' + pCfg.file + '")';
-      let pStep = 0;
-      function pNext() {
-        if (!document.body.contains(existingCat)) return;
-        const fIdx = pCfg.sequence[pStep];
-        existingCat.style.backgroundPosition = "-" + (fIdx * pw) + "px 0px";
-        const d = pCfg.durations[pStep];
-        pStep++;
-        if (pStep >= pCfg.sequence.length) {
-          runZipClose();
-          return;
-        }
-        catAnimTimer = setTimeout(pNext, d);
-      }
-      pNext();
+      closeNext();
       return;
     }
 
@@ -1327,8 +1265,6 @@ init();
       return;
     }
 
-    const oldZip = document.getElementById("hub-cyber-zipper");
-    if (oldZip) oldZip.remove();
     if (existingCat) existingCat.remove();
     isScoutZipperActive = Boolean(target.isFixedScout);
 
@@ -1337,41 +1273,21 @@ init();
       anchor.style.position = "relative";
     }
 
-    let zipEl = null;
-    if (target.isFixedScout) {
-      zipEl = document.createElement("div");
-      zipEl.id = "hub-cyber-zipper";
-      zipEl.style.cssText = "position:fixed; background-repeat:no-repeat; pointer-events:none; z-index:89;";
-      document.body.appendChild(zipEl);
-    }
-
     const catEl = document.createElement("div");
     catEl.id = "hub-cyber-cat";
     if (target.isFixedScout) {
       catEl.style.position = "fixed";
       catEl.style.zIndex = "90";
-      applySidePosition(zipEl, catEl, currentScoutSide);
+      applySidePosition(catEl, currentScoutSide);
     } else {
       catEl.style.left = target.offsetLeft;
     }
     catEl.title = "Mrau! Kliknij mnie";
     anchor.appendChild(catEl);
 
-    const activeScale = target.isFixedScout ? 0.62 : SCALE;
+    const activeScale = target.isFixedScout ? 0.65 : SCALE;
 
-    function setZipFrame(frameIdx) {
-      if (!zipEl || !document.body.contains(zipEl)) return;
-      const zCfg = CAT_STATES.zipOpen;
-      const zw = Math.round(zCfg.frameW * activeScale);
-      const zh = Math.round(zCfg.frameH * activeScale);
-      zipEl.style.width = zw + "px";
-      zipEl.style.height = zh + "px";
-      zipEl.style.backgroundSize = (zw * zCfg.frames) + "px " + zh + "px";
-      zipEl.style.backgroundImage = 'url("' + zCfg.file + '")';
-      zipEl.style.backgroundPosition = "-" + (frameIdx * zw) + "px 0px";
-    }
-
-    function setCatState(stateName, loopOnce) {
+    function setCatState(stateName, loopOnce, onComplete) {
       clearTimeout(catAnimTimer);
       const cfg = CAT_STATES[stateName];
       if (!cfg || !document.body.contains(catEl)) return;
@@ -1401,7 +1317,10 @@ init();
         const delay = cfg.durations[step];
         step++;
         if (step >= cfg.sequence.length) {
-          if (loopOnce) return;
+          if (loopOnce) {
+            if (onComplete) onComplete();
+            return;
+          }
           step = 0;
         }
         catAnimTimer = setTimeout(nextFrame, delay);
@@ -1422,7 +1341,7 @@ init();
       clearTimeout(catFlowTimer);
       clearTimeout(catBoredTimer);
       if (target.isFixedScout) {
-        setCatState("loungerChill", false);
+        setCatState("sceneChill", false);
         return;
       }
       setCatState("lookDown", true);
@@ -1437,72 +1356,26 @@ init();
       }, 1300);
     }
 
-    function startLoungerCycle() {
+    function startSceneCycle() {
       if (!document.body.contains(catEl) || !isScoutZipperActive) return;
-      applySidePosition(zipEl, catEl, currentScoutSide);
-      if (zipEl) zipEl.style.display = "block";
+      applySidePosition(catEl, currentScoutSide);
       catEl.style.display = "block";
-      catEl.style.visibility = "hidden";
 
-      const zSeq = new Array(0, 1, 3, 4);
-      const zDur = new Array(140, 150, 160, 180);
-      let zStep = 0;
-
-      function openZipStep() {
-        if (!document.body.contains(catEl) || !isScoutZipperActive) return;
-        if (zStep === zSeq.length - 1) {
-          const zCfg = CAT_STATES.zipOpen;
-          const zw = Math.round(zCfg.frameW * activeScale);
-          const zh = Math.round(zCfg.frameH * activeScale);
-          zipEl.style.width = zw + "px";
-          zipEl.style.height = zh + "px";
-          zipEl.style.backgroundSize = zw + "px " + zh + "px";
-          zipEl.style.backgroundPosition = "0px 0px";
-          zipEl.style.backgroundImage = 'url("empty-zipper.png")';
-        } else {
-          setZipFrame(zSeq[zStep]);
-        }
-        const d = zDur[zStep];
-        zStep++;
-        if (zStep >= zSeq.length) {
-          catEl.style.visibility = "visible";
-          setCatState("loungerSetup", true);
-          catFlowTimer = setTimeout(() => {
-            setCatState("loungerChill", false);
-            catBoredTimer = setTimeout(() => {
-              if (!document.body.contains(catEl) || !isScoutZipperActive) return;
-              setCatState("loungerPack", true);
-              catFlowTimer = setTimeout(() => {
-                catEl.style.display = "none";
-                const czSeq = new Array(4, 3, 1, 0);
-                const czDur = new Array(120, 130, 130, 150);
-                let czStep = 0;
-                function closeZipStep() {
-                  if (!zipEl || !document.body.contains(zipEl) || !isScoutZipperActive) return;
-                  setZipFrame(czSeq[czStep]);
-                  const cd = czDur[czStep];
-                  czStep++;
-                  if (czStep >= czSeq.length) {
-                    zipEl.style.display = "none";
-                    currentScoutSide = currentScoutSide === "right" ? "left" : "right";
-                    catFlowTimer = setTimeout(startLoungerCycle, 10000);
-                    return;
-                  }
-                  catAnimTimer = setTimeout(closeZipStep, cd);
-                }
-                closeZipStep();
-              }, 720);
-            }, 15000);
-          }, 1100);
-          return;
-        }
-        catAnimTimer = setTimeout(openZipStep, d);
-      }
-      openZipStep();
+      setCatState("sceneOpen", true, () => {
+        setCatState("sceneChill", false);
+        catBoredTimer = setTimeout(() => {
+          if (!document.body.contains(catEl) || !isScoutZipperActive) return;
+          setCatState("sceneClose", true, () => {
+            catEl.style.display = "none";
+            currentScoutSide = currentScoutSide === "right" ? "left" : "right";
+            catFlowTimer = setTimeout(startSceneCycle, 10000);
+          });
+        }, 22000);
+      });
     }
 
     if (target.isFixedScout) {
-      startLoungerCycle();
+      startSceneCycle();
     } else {
       setCatState("peek", true);
       catFlowTimer = setTimeout(() => triggerLookAndReact(customReaction), 900);
@@ -1521,7 +1394,7 @@ init();
       e.preventDefault();
       e.stopPropagation();
       if (target.isFixedScout) {
-        setCatState("loungerChill", false);
+        setCatState("sceneChill", false);
       } else {
         triggerLookAndReact();
       }
