@@ -1297,6 +1297,88 @@ init();
     return null;
   }
 
+  window.mountHubCyberCat = function mountHubCyberCat(customReaction, mode) {
+    injectStyles();
+    preloadCatImages();
+    clearTimeout(catFlowTimer);
+    clearTimeout(catBoredTimer);
+    clearTimeout(catAnimTimer);
+
+    const existingCat = document.getElementById("hub-cyber-cat");
+    const target = findAnchorAndReaction(mode);
+    if (!target || !target.anchor) {
+      if (existingCat) existingCat.remove();
+      isScoutZipperActive = false;
+      isTilePatrolActive = false;
+      return;
+    }
+
+    if (existingCat && isScoutZipperActive && target.hubMode !== "patrol") {
+      isScoutZipperActive = false;
+      isTilePatrolActive = false;
+      const cfg = CAT_STATES.sceneClose;
+      const w = Math.round(cfg.frameW * 0.65);
+      const h = Math.round(cfg.frameH * 0.65);
+      existingCat.className = "";
+      existingCat.style.width = w + "px";
+      existingCat.style.height = h + "px";
+      existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
+      existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
+      let step = 0;
+      function closeNext() {
+        if (!document.body.contains(existingCat)) return;
+        const fIdx = cfg.sequence[step];
+        existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
+        const d = cfg.durations[step];
+        step++;
+        if (step >= cfg.sequence.length) {
+          existingCat.remove();
+          window.mountHubCyberCat(customReaction, mode);
+          return;
+        }
+        catAnimTimer = setTimeout(closeNext, d);
+      }
+      closeNext();
+      return;
+    }
+
+    if (existingCat && (isScoutZipperActive || isTilePatrolActive) && target.hubMode === "patrol") {
+      return;
+    }
+
+    if (existingCat) existingCat.remove();
+    isScoutZipperActive = false;
+    isTilePatrolActive = target.hubMode === "patrol";
+
+    const anchor = target.anchor;
+    if (target.hubMode === "single" && window.getComputedStyle(anchor).position === "static") {
+      anchor.style.position = "relative";
+    }
+
+    const catEl = document.createElement("div");
+    catEl.id = "hub-cyber-cat";
+    catEl.style.zIndex = "25";
+    catEl.title = "Mrau! Kliknij mnie";
+
+    function playSprite(stateName, scaleVal, loopOnce, onComplete) {
+      clearTimeout(catAnimTimer);
+      const cfg = CAT_STATES[stateName];
+      if (!cfg || !document.body.contains(catEl)) return;
+
+      const w = Math.round(cfg.frameW * scaleVal);
+      const h = Math.round(cfg.frameH * scaleVal);
+
+      catEl.className = target.hubMode === "single" ? (cfg.cssClass || "") : "";
+      catEl.style.width = w + "px";
+      catEl.style.height = h + "px";
+      if (target.hubMode === "single") {
+        catEl.style.top = "-" + (h - 3 - (cfg.dy || 0)) + "px";
+        catEl.style.marginLeft = (cfg.dx || 0) + "px";
+      }
+      catEl.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
+      catEl.style.backgroundPosition = "-" + (cfg.sequence[0] * w) + "px 0px";
+      catEl.style.backgroundImage = 'url("' + cfg.file + '")';
+
       let step = 0;
       function nextFrame() {
         if (!document.body.contains(catEl)) return;
