@@ -1294,10 +1294,6 @@ init();
             window.mountHubCyberCat(customReaction, mode);
             return;
           }
-            existingZip.remove();
-            window.mountHubCyberCat(customReaction, mode);
-            return;
-          }
           catAnimTimer = setTimeout(zNext, d);
         }
         zNext();
