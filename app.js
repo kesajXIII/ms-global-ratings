@@ -1314,7 +1314,7 @@ init();
     catEl.id = "hub-cyber-cat";
     if (target.isFixedScout) {
       catEl.style.position = "fixed";
-      catEl.style.right = "42px";
+      catEl.style.right = "62px";
       catEl.style.bottom = "20px";
       catEl.style.left = "auto";
       catEl.style.top = "auto";
