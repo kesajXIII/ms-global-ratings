@@ -1,4 +1,4 @@
-﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -25,6 +25,7 @@ let searchQuery = "";
 let sortBy = "top_pop";
 let categoryFilter = "all";
 let searchDebounceTimer = null;
+let activeProductReqId = 0;
 
 const I18N = {
   pl: {
@@ -62,7 +63,7 @@ const I18N = {
     reviewPlaceholder: "Napisz co sądzisz o tym produkcie...",
     submitReview: "Opublikuj opinię",
     noReviews: "Brak jeszcze opinii społeczności. Bądź pierwszy!",
-    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "WALUTA", filterAll: "Wszystkie", filterGames: "Gry", filterDlc: "DLC / Dodatki", filterCurrency: "Waluta / Punkty",
+    altEdition: "ALT EDITION", tagBaseGame: "BAZOWA GRA", tagDlc: "DLC", tagCurrency: "WALUTA", filterAll: "Wszystkie", filterGames: "Gry", filterDlc: "DLC / Dodatki", filterCurrency: "Waluta / Punkty",
     errorLoad: "Nie udało się załadować danych. Spróbuj ponownie później.",
     errorReview: "Nie udało się dodać opinii. Spróbuj ponownie."
   },
@@ -101,7 +102,7 @@ const I18N = {
     reviewPlaceholder: "Write what you think about this product...",
     submitReview: "Submit Review",
     noReviews: "No community reviews yet. Be the first!",
-    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "CURRENCY", filterAll: "All types", filterGames: "Games", filterDlc: "DLC / Add-ons", filterCurrency: "Currency / Points",
+    altEdition: "ALT EDITION", tagBaseGame: "BASE GAME", tagDlc: "DLC", tagCurrency: "CURRENCY", filterAll: "All types", filterGames: "Games", filterDlc: "DLC / Add-ons", filterCurrency: "Currency / Points",
     errorLoad: "Failed to load data. Please try again later.",
     errorReview: "Failed to submit review. Please try again."
   },
@@ -140,7 +141,7 @@ const I18N = {
     reviewPlaceholder: "Escribe tu opinión...",
     submitReview: "Publicar reseña",
     noReviews: "Aún no hay reseñas. ¡Sé el primero!",
-    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "MONEDA", filterAll: "Todos", filterGames: "Juegos", filterDlc: "DLC / Complementos", filterCurrency: "Moneda / Puntos",
+    altEdition: "ALT EDITION", tagBaseGame: "JUEGO BASE", tagDlc: "DLC", tagCurrency: "MONEDA", filterAll: "Todos", filterGames: "Juegos", filterDlc: "DLC / Complementos", filterCurrency: "Moneda / Puntos",
     errorLoad: "No se pudieron cargar los datos. Inténtalo más tarde.",
     errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo."
   },
@@ -179,7 +180,7 @@ const I18N = {
     reviewPlaceholder: "写下您的评价...",
     submitReview: "提交评论",
     noReviews: "暂无评论，快来抢沙发！",
-    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "游戏货币", filterAll: "全部类型", filterGames: "完整游戏", filterDlc: "DLC / 扩展包", filterCurrency: "货币 / 点数",
+    altEdition: "ALT EDITION", tagBaseGame: "本体游戏", tagDlc: "DLC", tagCurrency: "游戏货币", filterAll: "全部类型", filterGames: "完整游戏", filterDlc: "DLC / 扩展包", filterCurrency: "货币 / 点数",
     errorLoad: "加载数据失败，请稍后重试。",
     errorReview: "提交评论失败，请重试。"
   },
@@ -218,7 +219,7 @@ const I18N = {
     reviewPlaceholder: "Напишите ваше мнение...",
     submitReview: "Опубликовать",
     noReviews: "Отзывов пока нет. Будьте первым!",
-    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "ВАЛЮТА", filterAll: "Все типы", filterGames: "Игры", filterDlc: "DLC / Дополнения", filterCurrency: "Валюта / Очки",
+    altEdition: "ALT EDITION", tagBaseGame: "ИГРА", tagDlc: "DLC", tagCurrency: "ВАЛЮТА", filterAll: "Все типы", filterGames: "Игры", filterDlc: "DLC / Дополнения", filterCurrency: "Валюта / Очки",
     errorLoad: "Не удалось загрузить данные. Попробуйте позже.",
     errorReview: "Не удалось отправить отзыв. Попробуйте снова."
   }
@@ -251,7 +252,7 @@ function slugifyTitle(title) {
 
 function buildXboxStoreUrl(productId) {
   const loc = getLocaleParams();
-  return ["https://www.xbox", ".com/", loc.path, "/games/store/game/", productId].join("");
+  return ["https://www.xbox", ".com/", loc.path, "/games/store/game/", encodeURIComponent(String(productId || ""))].join("");
 }
 
 function buildMsStorePcUrl(title, productId) {
@@ -262,7 +263,7 @@ function buildMsStorePcUrl(title, productId) {
     const slug = slugifyTitle(rawTitle);
     return ["https://www.microsoft", ".com/", loc.path, "/microsoft-365/p/", slug, "/", String(productId || "").toLowerCase()].join("");
   }
-  return ["https://apps.microsoft", ".com/detail/", productId, "?hl=", loc.hl, "&gl=", loc.gl].join("");
+  return ["https://apps.microsoft", ".com/detail/", encodeURIComponent(String(productId || "")), "?hl=", loc.hl, "&gl=", loc.gl].join("");
 }
 
 function buildXbDealsUrl(title, productId) {
@@ -374,7 +375,8 @@ async function sbFetch(path, options = {}) {
   };
   let res;
   try {
-    res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, headers });
+    const signal = options.signal || (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined);
+    res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...options, headers, signal });
   } catch (err) {
     console.error("[sbFetch] network error:", err);
     return { ok: false, status: 0, data: null, error: err };
@@ -397,19 +399,39 @@ async function sbFetch(path, options = {}) {
 }
 
 function recomputeComputedTags() {
-  const titleCounts = {};
+  const groups = {};
   allProducts.forEach((p) => {
     const norm = (p.title || "").trim().toLowerCase();
-    titleCounts[norm] = (titleCounts[norm] || 0) + 1;
+    if (!groups[norm]) groups[norm] = [];
+    groups[norm].push(p);
   });
-  allProducts.forEach((p) => {
-    const normTitle = (p.title || "").trim().toLowerCase();
-    const hasDuplicateTitle = titleCounts[normTitle] > 1;
-    let autoTag = p.edition_tag || "";
-    if (!autoTag && hasDuplicateTitle && !/(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(p.title || "")) {
-      autoTag = t("altEdition");
-    }
-    p.computed_tag = autoTag;
+
+  Object.values(groups).forEach((items) => {
+    items.sort((a, b) => {
+      const aSpecial = a.edition_tag ? 1 : 0;
+      const bSpecial = b.edition_tag ? 1 : 0;
+      if (aSpecial !== bSpecial) return aSpecial - bSpecial;
+      const votesDiff = (Number(b.ms_total_votes) || 0) - (Number(a.ms_total_votes) || 0);
+      if (votesDiff !== 0) return votesDiff;
+      return Object.keys(b.markets_data || {}).length - Object.keys(a.markets_data || {}).length;
+    });
+
+    items.forEach((p, idx) => {
+      let autoTag = p.edition_tag || "";
+      const allM = Object.entries(p.markets_data || {}).filter(([, v]) => v && v.votes > 0);
+      const xEntries = allM.filter(([c]) => !isMsAppCode(c));
+      const aEntries = allM.filter(([c]) => isMsAppCode(c));
+      const isApp = isNonGameUtilityApp(p, xEntries, aEntries);
+
+      if (!autoTag && !isApp) {
+        if (idx === 0) {
+          autoTag = "BASE_GAME";
+        } else if (!/(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(p.title || "")) {
+          autoTag = t("altEdition");
+        }
+      }
+      p.computed_tag = autoTag;
+    });
   });
 }
 
@@ -431,6 +453,11 @@ function getEditionBadgeHtml(tag, isOverlay = true) {
     bg = isOverlay ? "rgba(133,77,14,0.94)" : "#854d0e";
     color = "#fef08a";
     border = "#eab308";
+  } else if (up === "BASE_GAME") {
+    label = t("tagBaseGame");
+    bg = isOverlay ? "rgba(6,78,59,0.92)" : "#064e3b";
+    color = "#6ee7b7";
+    border = "#10b981";
   } else if (up === "BUNDLE") {
     bg = isOverlay ? "rgba(30,58,138,0.92)" : "#1e3a8a";
     color = "#bfdbfe";
@@ -507,13 +534,13 @@ function renderShell() {
     <div id="hover-tooltip" style="display:none; position:fixed; z-index:9999; background:#181d23; color:#f9fafb; border:1px solid #374151; border-radius:12px; padding:12px 14px; box-shadow:0 12px 28px rgba(0,0,0,0.75); font-size:12px; pointer-events:none; min-width:210px; max-width:290px;"></div>
   `;
 
-  document.getElementById("lang-select").addEventListener("change", (e) => {
+  document.getElementById("lang-select").addEventListener("change", async (e) => {
     currentLang = e.target.value;
     safeStorageSet("msgr_lang", currentLang);
     recomputeComputedTags();
     renderShell();
-    route();
-    if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
+    await route();
+    if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat(null, "reset");
   });
 
   document.getElementById("search-input").addEventListener("input", (e) => {
@@ -533,11 +560,40 @@ function renderShell() {
     categoryFilter = e.target.value;
     renderGrid();
   });
+}
 
-  document.getElementById("category-select").addEventListener("change", (e) => {
-    categoryFilter = e.target.value;
-    renderGrid();
-  });
+function normalizeProductStats(p) {
+  const markets = p.markets_data || {};
+  const entries = Object.values(markets).filter((v) => v && Number(v.votes) > 0);
+  let score = p.ms_global_score != null ? Number(p.ms_global_score) : null;
+  let totalVotes = Number(p.ms_total_votes || 0);
+  let isRegionalSum = false;
+
+  if ((score === null || score === 0 || totalVotes === 0) && entries.length > 0) {
+    let sumWeighted = 0;
+    let sumV = 0;
+    entries.forEach((v) => {
+      const r = getMarketRating(v);
+      const vt = Number(v.votes || 0);
+      if (r > 0 && vt > 0) {
+        sumWeighted += r * vt;
+        sumV += vt;
+      }
+    });
+    if (sumV > 0) {
+      score = sumWeighted / sumV;
+      totalVotes = sumV;
+      isRegionalSum = true;
+    }
+  }
+
+  return {
+    ...p,
+    ms_global_score: score,
+    ms_total_votes: totalVotes,
+    is_regional_sum: isRegionalSum,
+    computed_tag: p.computed_tag || ""
+  };
 }
 
 async function loadProducts() {
@@ -554,39 +610,7 @@ async function loadProducts() {
     titleCounts[norm] = (titleCounts[norm] || 0) + 1;
   });
 
-  allProducts = data.map((p) => {
-    const markets = p.markets_data || {};
-    const entries = Object.values(markets).filter((v) => v && Number(v.votes) > 0);
-    let score = p.ms_global_score != null ? Number(p.ms_global_score) : null;
-    let totalVotes = Number(p.ms_total_votes || 0);
-    let isRegionalSum = false;
-
-    if ((score === null || score === 0 || totalVotes === 0) && entries.length > 0) {
-      let sumWeighted = 0;
-      let sumV = 0;
-      entries.forEach((v) => {
-        const r = getMarketRating(v);
-        const vt = Number(v.votes || 0);
-        if (r > 0 && vt > 0) {
-          sumWeighted += r * vt;
-          sumV += vt;
-        }
-      });
-      if (sumV > 0) {
-        score = sumWeighted / sumV;
-        totalVotes = sumV;
-        isRegionalSum = true;
-      }
-    }
-
-    return {
-      ...p,
-      ms_global_score: score,
-      ms_total_votes: totalVotes,
-      is_regional_sum: isRegionalSum,
-      computed_tag: ""
-    };
-  });
+  allProducts = data.map(normalizeProductStats);
 
   recomputeComputedTags();
   return true;
@@ -816,6 +840,7 @@ function renderMarketCards(entries, isAppSection = false) {
 }
 
 async function openProduct(productId, skipCatMount = false) {
+  const reqId = ++activeProductReqId;
   const main = document.getElementById("app-main");
   const tooltip = document.getElementById("hover-tooltip");
   if (tooltip) {
@@ -833,7 +858,14 @@ async function openProduct(productId, skipCatMount = false) {
   if (!prod) {
     const res = await sbFetch("products?id=eq." + encodeURIComponent(safeId));
     if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
-      prod = res.data[0];
+      prod = normalizeProductStats(res.data[0]);
+      if (!prod.computed_tag) {
+        const allM = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
+        const xEntries = allM.filter(([c]) => !isMsAppCode(c));
+        const aEntries = allM.filter(([c]) => isMsAppCode(c));
+        const isSpecialTitle = /(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(prod.title || "");
+        prod.computed_tag = prod.edition_tag || (!isNonGameUtilityApp(prod, xEntries, aEntries) && !isSpecialTitle ? "BASE_GAME" : "");
+      }
     } else if (!res.ok) {
       main.innerHTML = `<p style="color:#f87171;">${t("errorLoad")}</p><a href="./" style="color:#4ade80; text-decoration:none; font-weight:600;">${t("backBtn")}</a>`;
       return;
@@ -848,7 +880,9 @@ async function openProduct(productId, skipCatMount = false) {
     return;
   }
 
-  const reviewsRes = await sbFetch("reviews?product_id=eq." + encodeURIComponent(prod.id) + "&order=created_at.desc");
+  if (reqId !== activeProductReqId) return;
+  const reviewsRes = await sbFetch("reviews?product_id=eq." + encodeURIComponent(String(prod.id || safeId)) + "&order=created_at.desc");
+  if (reqId !== activeProductReqId) return;
   const reviews = reviewsRes.ok && Array.isArray(reviewsRes.data) ? reviewsRes.data : [];
   const reviewsLoadFailed = !reviewsRes.ok;
 
@@ -1028,6 +1062,10 @@ async function openProduct(productId, skipCatMount = false) {
 
   document.getElementById("review-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
+    const submitBtn = formEl.querySelector('button[type="submit"]');
+    if (submitBtn && submitBtn.disabled) return;
+
     const errEl = document.getElementById("review-error");
     if (errEl) errEl.style.display = "none";
 
@@ -1036,6 +1074,11 @@ async function openProduct(productId, skipCatMount = false) {
     const comment = document.getElementById("rev-text").value.trim().slice(0, 2000);
     if (!comment) return;
 
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = "0.6";
+    }
+
     const res = await sbFetch("reviews", {
       method: "POST",
       headers: { Prefer: "return=minimal" },
@@ -1043,6 +1086,10 @@ async function openProduct(productId, skipCatMount = false) {
     });
 
     if (!res.ok) {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "1";
+      }
       if (errEl) errEl.style.display = "block";
       return;
     }
@@ -1056,7 +1103,7 @@ async function openProduct(productId, skipCatMount = false) {
 async function route() {
   const params = new URLSearchParams(window.location.search);
   const hash = location.hash || "";
-  const match = hash.match(/product\/([a-zA-Z0-9]+)/i) || hash.match(/product=([a-zA-Z0-9]+)/i);
+  const match = hash.match(/product\/([a-zA-Z0-9_-]+)/i) || hash.match(/product=([a-zA-Z0-9_-]+)/i);
   const pid = params.get("id") || (match ? match[1].toUpperCase() : null);
 
   if (pid) {
@@ -1078,8 +1125,6 @@ async function init() {
   }
   await route();
 }
-
-init();
 
 (function initHubCyberCat() {
   let catFlowTimer = null;
@@ -1113,8 +1158,8 @@ init();
       file: "cat-ball-juggle.png",
       frameW: 140, frameH: 140, frames: 3,
       cssClass: "",
-      sequence: new Array(0, 1, 2, 1, 0),
-      durations: new Array(320, 300, 360, 300, 320)
+      sequence: [0, 1, 2, 1, 0],
+      durations: [320, 300, 360, 300, 320]
     },
     ballCatch: {
       dx: 0, dy: 0,
@@ -1137,16 +1182,16 @@ init();
       file: "cat-side-peek.png",
       frameW: 140, frameH: 140, frames: 8,
       cssClass: "",
-      sequence: new Array(4, 3, 4),
-      durations: new Array(1750, 550, 1950)
+      sequence: [4, 3, 4],
+      durations: [1750, 550, 1950]
     },
     sideChuckle: {
       dx: 0, dy: 0,
       file: "cat-side-peek.png",
       frameW: 140, frameH: 140, frames: 8,
       cssClass: "",
-      sequence: new Array(5, 3, 5),
-      durations: new Array(1750, 550, 1950)
+      sequence: [5, 3, 5],
+      durations: [1750, 550, 1950]
     },
     sideYawn: {
       dx: 0, dy: 0,
@@ -1458,9 +1503,10 @@ init();
       return;
     }
 
-    if (existingCat && (isScoutZipperActive || isTilePatrolActive) && target.hubMode === "playground") {
+    if (mode !== "reset" && existingCat && (isScoutZipperActive || isTilePatrolActive) && target.hubMode === "playground") {
       return;
     }
+    document.querySelectorAll(".hub-ps-portal, #hub-ps-mouse").forEach(el => el.remove());
 
     removeXboxBall();
     if (existingCat) existingCat.remove();
@@ -1846,6 +1892,7 @@ init();
         // Wybór psikusa:
         // Jeśli jest na dole: 34% turlanie po dole, 33% wybicie na górny baner, 33% wybicie na kafelki
         // Jeśli jest na banerze: 50% turlanie po banerze na drugą stronę, 50% wybicie z banera na kafelki!
+        let actionType;
         if (isBannerZone) { if (!bannerPrankBag.length) { bannerPrankBag = ["rollHorizontal", "kickVertical", "tiles"].sort(() => Math.random() - 0.5); } actionType = bannerPrankBag.pop(); } else { if (!bottomPrankBag.length) { bottomPrankBag = ["rollHorizontal", "kickVertical", "tiles"].sort(() => Math.random() - 0.5); } actionType = bottomPrankBag.pop(); }
 
         const actorBottomStyle = isBannerZone ? "auto" : "16px";
@@ -1853,9 +1900,10 @@ init();
         const mouseTopStyle = isBannerZone ? (getBannerFloorTop() + 44) + "px" : "auto";
         const mouseBottomStyle = isBannerZone ? "auto" : "14px";
 
-        const startPortalX = (actionType === "rollHorizontal")
-          ? (isLeftLounger ? Math.max(8, ballRect.left - 165) : Math.min(window.innerWidth - 72, ballRect.right + 105))
-          : (isLeftLounger ? (ballRect.right + 16) : (ballRect.left - 80));
+        const rawPortalX = (actionType === "rollHorizontal")
+          ? (isLeftLounger ? ballRect.left - 165 : ballRect.right + 105)
+          : (isLeftLounger ? ballRect.right + 16 : ballRect.left - 80);
+        const startPortalX = Math.max(8, Math.min(window.innerWidth - 72, rawPortalX));
 
         const portal1 = document.createElement("div");
         portal1.className = "hub-ps-portal";
@@ -1993,7 +2041,7 @@ init();
           } else if (actionType === "kickVertical") {
             // WYBICIE PIŁKI Z DOŁU NA GÓRNY BANER HUB (losowo lewa lub prawa krawędź banera)
             const mouseOutX = isLeftLounger ? (startPortalX + 6) : (startPortalX - 10);
-            const ballHitX = isLeftLounger ? (ballRect.right - 14) : (ballRect.left - 44);
+            const ballHitX = Math.max(8, Math.min(window.innerWidth - 84, isLeftLounger ? (ballRect.right - 14) : (ballRect.left - 44)));
             mouse.style.left = Math.round(mouseOutX) + "px";
             startMouseRun(isLeftLounger, [0, 1]);
 
@@ -2076,7 +2124,7 @@ init();
           } else {
             // WYBICIE PIŁKI NA KAFELKI GIER (z dołu LUB z górnego banera!)
             const mouseOutX = isLeftLounger ? (startPortalX + 6) : (startPortalX - 10);
-            const ballHitX = isLeftLounger ? (ballRect.right - 14) : (ballRect.left - 44);
+            const ballHitX = Math.max(8, Math.min(window.innerWidth - 84, isLeftLounger ? (ballRect.right - 14) : (ballRect.left - 44)));
             mouse.style.left = Math.round(mouseOutX) + "px";
             startMouseRun(isLeftLounger, [0, 1]);
 
@@ -2202,25 +2250,4 @@ init();
   };
 })();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+init();
