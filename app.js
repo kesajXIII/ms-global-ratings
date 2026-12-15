@@ -310,7 +310,7 @@ function isNonGameUtilityApp(prod, xboxEntries, appEntries) {
   const title = String(prod?.title || "").trim().toLowerCase();
   if (title === "xbox" || title === "xbox accessories" || title === "xbox game bar") return true;
   if (UTILITY_APP_KEYWORDS.some((kw) => new RegExp("(^|[^a-z0-9])" + kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)", "i").test(title))) return true;
-  if (xboxEntries.length === 0 && appEntries.length > 0) return true;
+  if (!hasXboxPlat && xboxEntries.length === 0 && appEntries.length > 0) return true;
   return false;
 }
 
@@ -2263,6 +2263,7 @@ async function init() {
 })();
 
 init();
+
 
 
 
