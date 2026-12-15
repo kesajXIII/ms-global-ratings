@@ -1,4 +1,4 @@
-const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -309,7 +309,7 @@ function isNonGameUtilityApp(prod, xboxEntries, appEntries) {
   if (String(prod?.edition_tag || "").toUpperCase() === "APP") return true;
   const title = String(prod?.title || "").trim().toLowerCase();
   if (title === "xbox" || title === "xbox accessories" || title === "xbox game bar") return true;
-  if (UTILITY_APP_KEYWORDS.some((kw) => title.includes(kw))) return true;
+  if (UTILITY_APP_KEYWORDS.some((kw) => new RegExp("(^|[^a-z0-9])" + kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)", "i").test(title))) return true;
   if (xboxEntries.length === 0 && appEntries.length > 0) return true;
   return false;
 }
@@ -2263,3 +2263,4 @@ async function init() {
 })();
 
 init();
+
