@@ -63,7 +63,7 @@ const I18N = {
     reviewPlaceholder: "Napisz co sądzisz o tym produkcie...",
     submitReview: "Opublikuj opinię",
     noReviews: "Brak jeszcze opinii społeczności. Bądź pierwszy!",
-    altEdition: "ALT EDITION", tagBaseGame: "BAZOWA GRA", tagDlc: "DLC", tagCurrency: "WALUTA", filterAll: "Wszystkie", filterGames: "Gry", filterDlc: "DLC / Dodatki", filterCurrency: "Waluta / Punkty",
+    altEdition: "ALT EDITION", tagBaseGame: "BAZOWA GRA", tagApp: "APLIKACJA", tagDlc: "DLC", tagCurrency: "WALUTA", filterAll: "Wszystkie", filterGames: "Gry", filterDlc: "DLC / Dodatki", filterCurrency: "Waluta / Punkty", filterApps: "Aplikacje",
     errorLoad: "Nie udało się załadować danych. Spróbuj ponownie później.",
     errorReview: "Nie udało się dodać opinii. Spróbuj ponownie."
   },
@@ -102,7 +102,7 @@ const I18N = {
     reviewPlaceholder: "Write what you think about this product...",
     submitReview: "Submit Review",
     noReviews: "No community reviews yet. Be the first!",
-    altEdition: "ALT EDITION", tagBaseGame: "BASE GAME", tagDlc: "DLC", tagCurrency: "CURRENCY", filterAll: "All types", filterGames: "Games", filterDlc: "DLC / Add-ons", filterCurrency: "Currency / Points",
+    altEdition: "ALT EDITION", tagBaseGame: "BASE GAME", tagApp: "APP", tagDlc: "DLC", tagCurrency: "CURRENCY", filterAll: "All types", filterGames: "Games", filterDlc: "DLC / Add-ons", filterCurrency: "Currency / Points", filterApps: "Apps",
     errorLoad: "Failed to load data. Please try again later.",
     errorReview: "Failed to submit review. Please try again."
   },
@@ -141,7 +141,7 @@ const I18N = {
     reviewPlaceholder: "Escribe tu opinión...",
     submitReview: "Publicar reseña",
     noReviews: "Aún no hay reseñas. ¡Sé el primero!",
-    altEdition: "ALT EDITION", tagBaseGame: "JUEGO BASE", tagDlc: "DLC", tagCurrency: "MONEDA", filterAll: "Todos", filterGames: "Juegos", filterDlc: "DLC / Complementos", filterCurrency: "Moneda / Puntos",
+    altEdition: "ALT EDITION", tagBaseGame: "JUEGO BASE", tagApp: "APLICACIÓN", tagDlc: "DLC", tagCurrency: "MONEDA", filterAll: "Todos", filterGames: "Juegos", filterDlc: "DLC / Complementos", filterCurrency: "Moneda / Puntos", filterApps: "Aplicaciones",
     errorLoad: "No se pudieron cargar los datos. Inténtalo más tarde.",
     errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo."
   },
@@ -180,7 +180,7 @@ const I18N = {
     reviewPlaceholder: "写下您的评价...",
     submitReview: "提交评论",
     noReviews: "暂无评论，快来抢沙发！",
-    altEdition: "ALT EDITION", tagBaseGame: "本体游戏", tagDlc: "DLC", tagCurrency: "游戏货币", filterAll: "全部类型", filterGames: "完整游戏", filterDlc: "DLC / 扩展包", filterCurrency: "货币 / 点数",
+    altEdition: "ALT EDITION", tagBaseGame: "本体游戏", tagApp: "应用", tagDlc: "DLC", tagCurrency: "游戏货币", filterAll: "全部类型", filterGames: "完整游戏", filterDlc: "DLC / 扩展包", filterCurrency: "货币 / 点数", filterApps: "应用软件",
     errorLoad: "加载数据失败，请稍后重试。",
     errorReview: "提交评论失败，请重试。"
   },
@@ -219,7 +219,7 @@ const I18N = {
     reviewPlaceholder: "Напишите ваше мнение...",
     submitReview: "Опубликовать",
     noReviews: "Отзывов пока нет. Будьте первым!",
-    altEdition: "ALT EDITION", tagBaseGame: "ИГРА", tagDlc: "DLC", tagCurrency: "ВАЛЮТА", filterAll: "Все типы", filterGames: "Игры", filterDlc: "DLC / Дополнения", filterCurrency: "Валюта / Очки",
+    altEdition: "ALT EDITION", tagBaseGame: "ИГРА", tagApp: "ПРИЛОЖЕНИЕ", tagDlc: "DLC", tagCurrency: "ВАЛЮТА", filterAll: "Все типы", filterGames: "Игры", filterDlc: "DLC / Дополнения", filterCurrency: "Валюта / Очки", filterApps: "Приложения",
     errorLoad: "Не удалось загрузить данные. Попробуйте позже.",
     errorReview: "Не удалось отправить отзыв. Попробуйте снова."
   }
@@ -306,9 +306,11 @@ const UTILITY_APP_KEYWORDS = [
 ];
 
 function isNonGameUtilityApp(prod, xboxEntries, appEntries) {
-  const title = String(prod?.title || "").toLowerCase();
+  if (String(prod?.edition_tag || "").toUpperCase() === "APP") return true;
+  const title = String(prod?.title || "").trim().toLowerCase();
+  if (title === "xbox" || title === "xbox accessories" || title === "xbox game bar") return true;
   if (UTILITY_APP_KEYWORDS.some((kw) => title.includes(kw))) return true;
-  if (isPcPlatform(prod?.platform) && xboxEntries.length === 0 && appEntries.length > 0) return true;
+  if (xboxEntries.length === 0 && appEntries.length > 0) return true;
   return false;
 }
 
@@ -423,8 +425,10 @@ function recomputeComputedTags() {
       const aEntries = allM.filter(([c]) => isMsAppCode(c));
       const isApp = isNonGameUtilityApp(p, xEntries, aEntries);
 
-      if (!autoTag && !isApp) {
-        if (idx === 0) {
+      if (!autoTag) {
+        if (isApp) {
+          autoTag = "APP";
+        } else if (idx === 0) {
           autoTag = "BASE_GAME";
         } else if (!/(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(p.title || "")) {
           autoTag = t("altEdition");
@@ -453,6 +457,11 @@ function getEditionBadgeHtml(tag, isOverlay = true) {
     bg = isOverlay ? "rgba(133,77,14,0.94)" : "#854d0e";
     color = "#fef08a";
     border = "#eab308";
+  } else if (up === "APP") {
+    label = t("tagApp");
+    bg = isOverlay ? "rgba(14,116,144,0.92)" : "#155e75";
+    color = "#a5f3fc";
+    border = "#06b6d4";
   } else if (up === "BASE_GAME") {
     label = t("tagBaseGame");
     bg = isOverlay ? "rgba(6,78,59,0.92)" : "#064e3b";
@@ -514,6 +523,7 @@ function renderShell() {
               <option value="games" ${categoryFilter === "games" ? "selected" : ""}>${t("filterGames")}</option>
               <option value="dlc" ${categoryFilter === "dlc" ? "selected" : ""}>${t("filterDlc")}</option>
               <option value="currency" ${categoryFilter === "currency" ? "selected" : ""}>${t("filterCurrency")}</option>
+              <option value="apps" ${categoryFilter === "apps" ? "selected" : ""}>${t("filterApps")}</option>
             </select>
             <select id="sort-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
               <option value="top_pop" ${sortBy === "top_pop" ? "selected" : ""}>${t("sortTopPop")}</option>
@@ -626,7 +636,8 @@ function renderGrid() {
     const tagUp = String(p.computed_tag || p.edition_tag || "").toUpperCase();
     if (categoryFilter === "dlc" && tagUp !== "DLC") return false;
     if (categoryFilter === "currency" && tagUp !== "CURRENCY") return false;
-    if (categoryFilter === "games" && (tagUp === "DLC" || tagUp === "CURRENCY")) return false;
+    if (categoryFilter === "apps" && tagUp !== "APP") return false;
+    if (categoryFilter === "games" && (tagUp === "DLC" || tagUp === "CURRENCY" || tagUp === "APP")) return false;
     if (!q) return true;
     return (
       (p.title || "").toLowerCase().includes(q) ||
@@ -864,7 +875,8 @@ async function openProduct(productId, skipCatMount = false) {
         const xEntries = allM.filter(([c]) => !isMsAppCode(c));
         const aEntries = allM.filter(([c]) => isMsAppCode(c));
         const isSpecialTitle = /(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(prod.title || "");
-        prod.computed_tag = prod.edition_tag || (!isNonGameUtilityApp(prod, xEntries, aEntries) && !isSpecialTitle ? "BASE_GAME" : "");
+        const isAppDirect = isNonGameUtilityApp(prod, xEntries, aEntries);
+        prod.computed_tag = prod.edition_tag || (isAppDirect ? "APP" : (!isSpecialTitle ? "BASE_GAME" : ""));
       }
     } else if (!res.ok) {
       main.innerHTML = `<p style="color:#f87171;">${t("errorLoad")}</p><a href="./" style="color:#4ade80; text-decoration:none; font-weight:600;">${t("backBtn")}</a>`;
@@ -991,7 +1003,7 @@ async function openProduct(productId, skipCatMount = false) {
 
       <div style="display:flex; flex-direction:column; gap:10px;">
         ${
-          (isPcOnly || (score === "—" && appAvgScore))
+          (isPcOnly || isNonGameUtilityApp(prod, xboxEntries, appEntries) || (score === "—" && appAvgScore))
             ? `
               <div style="background:rgba(30, 58, 138, 0.35); border:1px solid #2563eb; border-radius:14px; padding:14px 24px; text-align:center; min-width:210px;">
                 <div style="font-size:28px; font-weight:800; color:#60a5fa;">${score !== "—" ? score : (appAvgScore || "—")} / 5 ★</div>
