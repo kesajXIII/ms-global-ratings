@@ -1,4 +1,4 @@
-﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -23,6 +23,8 @@ if (!["pl", "en", "es", "zh", "ru"].includes(currentLang)) currentLang = "en";
 let allProducts = [];
 let searchQuery = "";
 let sortBy = "top_pop";
+let categoryFilter = "all";
+let categoryFilter = "all";
 let searchDebounceTimer = null;
 
 const I18N = {
@@ -61,7 +63,7 @@ const I18N = {
     reviewPlaceholder: "Napisz co sądzisz o tym produkcie...",
     submitReview: "Opublikuj opinię",
     noReviews: "Brak jeszcze opinii społeczności. Bądź pierwszy!",
-    altEdition: "ALT EDITION",
+    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "WALUTA", filterAll: "Wszystkie", filterGames: "Gry", filterDlc: "DLC / Dodatki", filterCurrency: "Waluta / Punkty",
     errorLoad: "Nie udało się załadować danych. Spróbuj ponownie później.",
     errorReview: "Nie udało się dodać opinii. Spróbuj ponownie."
   },
@@ -100,7 +102,7 @@ const I18N = {
     reviewPlaceholder: "Write what you think about this product...",
     submitReview: "Submit Review",
     noReviews: "No community reviews yet. Be the first!",
-    altEdition: "ALT EDITION",
+    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "CURRENCY", filterAll: "All types", filterGames: "Games", filterDlc: "DLC / Add-ons", filterCurrency: "Currency / Points",
     errorLoad: "Failed to load data. Please try again later.",
     errorReview: "Failed to submit review. Please try again."
   },
@@ -139,7 +141,7 @@ const I18N = {
     reviewPlaceholder: "Escribe tu opinión...",
     submitReview: "Publicar reseña",
     noReviews: "Aún no hay reseñas. ¡Sé el primero!",
-    altEdition: "ALT EDITION",
+    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "MONEDA", filterAll: "Todos", filterGames: "Juegos", filterDlc: "DLC / Complementos", filterCurrency: "Moneda / Puntos",
     errorLoad: "No se pudieron cargar los datos. Inténtalo más tarde.",
     errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo."
   },
@@ -178,7 +180,7 @@ const I18N = {
     reviewPlaceholder: "写下您的评价...",
     submitReview: "提交评论",
     noReviews: "暂无评论，快来抢沙发！",
-    altEdition: "ALT EDITION",
+    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "游戏货币", filterAll: "全部类型", filterGames: "完整游戏", filterDlc: "DLC / 扩展包", filterCurrency: "货币 / 点数",
     errorLoad: "加载数据失败，请稍后重试。",
     errorReview: "提交评论失败，请重试。"
   },
@@ -217,7 +219,7 @@ const I18N = {
     reviewPlaceholder: "Напишите ваше мнение...",
     submitReview: "Опубликовать",
     noReviews: "Отзывов пока нет. Будьте первым!",
-    altEdition: "ALT EDITION",
+    altEdition: "ALT EDITION", tagDlc: "DLC", tagCurrency: "ВАЛЮТА", filterAll: "Все типы", filterGames: "Игры", filterDlc: "DLC / Дополнения", filterCurrency: "Валюта / Очки",
     errorLoad: "Не удалось загрузить данные. Попробуйте позже.",
     errorReview: "Не удалось отправить отзыв. Попробуйте снова."
   }
@@ -412,6 +414,64 @@ function recomputeComputedTags() {
   });
 }
 
+function getEditionBadgeHtml(tag, isOverlay = true) {
+  if (!tag) return "";
+  const up = String(tag).toUpperCase();
+  let label = tag;
+  let bg = isOverlay ? "rgba(120,53,15,0.92)" : "#78350f";
+  let color = "#fde68a";
+  let border = "#f59e0b";
+
+  if (up === "DLC") {
+    label = t("tagDlc");
+    bg = isOverlay ? "rgba(88,28,135,0.92)" : "#581c87";
+    color = "#e9d5ff";
+    border = "#a855f7";
+  } else if (up === "CURRENCY") {
+    label = t("tagCurrency");
+    bg = isOverlay ? "rgba(133,77,14,0.94)" : "#854d0e";
+    color = "#fef08a";
+    border = "#eab308";
+  } else if (up === "BUNDLE") {
+    bg = isOverlay ? "rgba(30,58,138,0.92)" : "#1e3a8a";
+    color = "#bfdbfe";
+    border = "#3b82f6";
+  }
+
+  return isOverlay
+    ? `<span style="background:${bg}; color:${color}; border:1px solid ${border}; font-size:10px; font-weight:700; padding:2px 6px; border-radius:5px;">${escapeHtml(label)}</span>`
+    : `<span style="background:${bg}; color:${color}; border:1px solid ${border}; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(label)}</span>`;
+}
+
+function getEditionBadgeHtml(tag, isOverlay = true) {
+  if (!tag) return "";
+  const up = String(tag).toUpperCase();
+  let label = tag;
+  let bg = isOverlay ? "rgba(120,53,15,0.92)" : "#78350f";
+  let color = "#fde68a";
+  let border = "#f59e0b";
+
+  if (up === "DLC") {
+    label = t("tagDlc");
+    bg = isOverlay ? "rgba(88,28,135,0.92)" : "#581c87";
+    color = "#e9d5ff";
+    border = "#a855f7";
+  } else if (up === "CURRENCY") {
+    label = t("tagCurrency");
+    bg = isOverlay ? "rgba(133,77,14,0.94)" : "#854d0e";
+    color = "#fef08a";
+    border = "#eab308";
+  } else if (up === "BUNDLE") {
+    bg = isOverlay ? "rgba(30,58,138,0.92)" : "#1e3a8a";
+    color = "#bfdbfe";
+    border = "#3b82f6";
+  }
+
+  return isOverlay
+    ? `<span style="background:${bg}; color:${color}; border:1px solid ${border}; font-size:10px; font-weight:700; padding:2px 6px; border-radius:5px;">${escapeHtml(label)}</span>`
+    : `<span style="background:${bg}; color:${color}; border:1px solid ${border}; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(label)}</span>`;
+}
+
 function renderShell() {
   if (!document.querySelector('link[rel="icon"]')) {
     const link = document.createElement("link");
@@ -452,6 +512,18 @@ function renderShell() {
           <div id="controls-bar" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:720px; margin:0 auto;">
             <input id="search-input" type="text" value="${escapeHtml(searchQuery)}" placeholder="${t("searchPlaceholder")}"
               style="flex:1 1 320px; padding:11px 16px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; outline:none;" />
+            <select id="category-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
+              <option value="all" ${categoryFilter === "all" ? "selected" : ""}>${t("filterAll")}</option>
+              <option value="games" ${categoryFilter === "games" ? "selected" : ""}>${t("filterGames")}</option>
+              <option value="dlc" ${categoryFilter === "dlc" ? "selected" : ""}>${t("filterDlc")}</option>
+              <option value="currency" ${categoryFilter === "currency" ? "selected" : ""}>${t("filterCurrency")}</option>
+            </select>
+            <select id="category-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
+              <option value="all" ${categoryFilter === "all" ? "selected" : ""}>${t("filterAll")}</option>
+              <option value="games" ${categoryFilter === "games" ? "selected" : ""}>${t("filterGames")}</option>
+              <option value="dlc" ${categoryFilter === "dlc" ? "selected" : ""}>${t("filterDlc")}</option>
+              <option value="currency" ${categoryFilter === "currency" ? "selected" : ""}>${t("filterCurrency")}</option>
+            </select>
             <select id="sort-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
               <option value="top_pop" ${sortBy === "top_pop" ? "selected" : ""}>${t("sortTopPop")}</option>
               <option value="low_pop" ${sortBy === "low_pop" ? "selected" : ""}>${t("sortLowPop")}</option>
@@ -490,6 +562,16 @@ function renderShell() {
 
   document.getElementById("sort-select").addEventListener("change", (e) => {
     sortBy = e.target.value;
+    renderGrid();
+  });
+
+  document.getElementById("category-select").addEventListener("change", (e) => {
+    categoryFilter = e.target.value;
+    renderGrid();
+  });
+
+  document.getElementById("category-select").addEventListener("change", (e) => {
+    categoryFilter = e.target.value;
     renderGrid();
   });
 }
@@ -553,6 +635,10 @@ function renderGrid() {
 
   const q = searchQuery.trim().toLowerCase();
   let list = allProducts.filter((p) => {
+    const tagUp = String(p.computed_tag || p.edition_tag || "").toUpperCase();
+    if (categoryFilter === "dlc" && tagUp !== "DLC") return false;
+    if (categoryFilter === "currency" && tagUp !== "CURRENCY") return false;
+    if (categoryFilter === "games" && (tagUp === "DLC" || tagUp === "CURRENCY")) return false;
     if (!q) return true;
     return (
       (p.title || "").toLowerCase().includes(q) ||
@@ -631,7 +717,7 @@ function renderGrid() {
                 }
                 <div style="position:absolute; top:8px; left:8px; display:flex; gap:4px; flex-wrap:wrap;">
                   ${getPlatformBadgeHtml(p.platform, true)}
-                  ${p.computed_tag ? `<span style="background:rgba(120,53,15,0.92); color:#fde68a; border:1px solid #f59e0b; font-size:10px; font-weight:700; padding:2px 6px; border-radius:5px;">${escapeHtml(p.computed_tag)}</span>` : ""}
+                  ${getEditionBadgeHtml(p.computed_tag, true)}
                 </div>
               </div>
               <div style="padding:14px; display:flex; flex-direction:column; flex:1; justify-content:space-between; gap:10px;">
@@ -899,7 +985,7 @@ async function openProduct(productId, skipCatMount = false) {
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; font-size:12px; color:#9ca3af;">
             <span>ID: ${escapeHtml(prod.id)}</span>
             ${getPlatformBadgeHtml(prod.platform, false)}
-            ${prod.computed_tag ? `<span style="background:#78350f; color:#fde68a; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(prod.computed_tag)}</span>` : ""}
+            ${getEditionBadgeHtml(prod.computed_tag, false)}
           </div>
           ${storeButtonsHtml}
         </div>
