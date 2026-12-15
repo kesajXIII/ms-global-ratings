@@ -298,8 +298,8 @@ function getPlatformBadgeHtml(platform, isCardOverlay = false) {
 }
 
 const UTILITY_APP_KEYWORDS = [
-  "office", "excel", "word", "powerpoint", "outlook", "onenote", "access", "publisher",
-  "visio", "project", "microsoft 365", "microsoft365", "windows 10", "windows 11",
+  "microsoft office", "excel", "microsoft word", "powerpoint", "microsoft outlook", "onenote", "microsoft access", "publisher",
+  "microsoft visio", "microsoft project", "microsoft 365", "microsoft365", "windows 10", "windows 11",
   "copilot", "hevc", "dolby", "dts", "netflix", "spotify", "whatsapp", "telegram",
   "discord", "itunes", "apple tv", "apple music", "prime video", "disney+", "hbo max",
   "vlc", "7-zip", "winrar", "adobe", "photoshop", "acrobat", "autocad", "blender", "obs studio"
@@ -2263,6 +2263,7 @@ async function init() {
 })();
 
 init();
+
 
 
 
