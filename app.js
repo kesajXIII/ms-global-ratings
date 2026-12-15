@@ -1,4 +1,4 @@
-const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -1035,141 +1035,172 @@ init();
   let catFlowTimer = null;
   let catBoredTimer = null;
   let catAnimTimer = null;
+  let ballAnimFrame = null;
   let isScoutZipperActive = false;
   let isTilePatrolActive = false;
   let currentScoutSide = "right";
   let tileVisitsCount = 0;
   let lastTileIndex = -1;
+  let lastEdgeKey = "";
+  let maxMissesBeforeCatch = 2;
+  let ballThrowCount = 0;
+  let psPrankCount = 0; let bottomPrankBag = []; let bannerPrankBag = [];
+  let targetBallCard = null;
+  let targetBallSide = "right";
   const SCALE = 0.55;
 
   const CAT_STATES = {
+    loungerAlert: {
+      dx: 0, dy: 0,
+      file: "cat-lounger-alert.png",
+      frameW: 190, frameH: 180, frames: 3,
+      cssClass: "",
+      sequence: [0, 1, 1, 2],
+      durations: [360, 480, 480, 380]
+    },
+    ballJuggle: {
+      dx: 0, dy: 0,
+      file: "cat-ball-juggle.png",
+      frameW: 140, frameH: 140, frames: 3,
+      cssClass: "",
+      sequence: new Array(0, 1, 2, 1, 0),
+      durations: new Array(320, 300, 360, 300, 320)
+    },
+    ballCatch: {
+      dx: 0, dy: 0,
+      file: "cat-ball-catch.png",
+      frameW: 140, frameH: 140, frames: 3,
+      cssClass: "",
+      sequence: [0, 1, 2, 2],
+      durations: [420, 480, 650, 750]
+    },
     sidePeekIn: {
       dx: 0, dy: 0,
       file: "cat-side-peek.png",
-      frameW: 140, frameH: 140, frames: 6,
+      frameW: 140, frameH: 140, frames: 8,
       cssClass: "",
-      sequence: new Array(0, 1),
-      durations: new Array(320, 850)
+      sequence: [0, 1, 2, 3],
+      durations: [260, 280, 340, 1150]
     },
     sideShock: {
       dx: 0, dy: 0,
       file: "cat-side-peek.png",
-      frameW: 140, frameH: 140, frames: 6,
+      frameW: 140, frameH: 140, frames: 8,
       cssClass: "",
-      sequence: new Array(2, 1, 2),
-      durations: new Array(1100, 380, 1300)
+      sequence: new Array(4, 3, 4),
+      durations: new Array(1750, 550, 1950)
     },
     sideChuckle: {
       dx: 0, dy: 0,
       file: "cat-side-peek.png",
-      frameW: 140, frameH: 140, frames: 6,
+      frameW: 140, frameH: 140, frames: 8,
       cssClass: "",
-      sequence: new Array(3, 1, 3),
-      durations: new Array(1100, 380, 1300)
+      sequence: new Array(5, 3, 5),
+      durations: new Array(1750, 550, 1950)
     },
     sideYawn: {
       dx: 0, dy: 0,
       file: "cat-side-peek.png",
-      frameW: 140, frameH: 140, frames: 6,
+      frameW: 140, frameH: 140, frames: 8,
       cssClass: "",
-      sequence: new Array(4, 1, 4),
-      durations: new Array(1250, 420, 1400)
+      sequence: [6, 3, 6],
+      durations: [1850, 600, 2050]
     },
     sidePurr: {
       dx: 0, dy: 0,
       file: "cat-side-peek.png",
-      frameW: 140, frameH: 140, frames: 6,
+      frameW: 140, frameH: 140, frames: 8,
       cssClass: "",
-      sequence: new Array(5, 1, 5),
-      durations: new Array(950, 320, 1100)
+      sequence: [7, 3, 7],
+      durations: [950, 320, 1100]
     },
     sidePeekOut: {
       dx: 0, dy: 0,
       file: "cat-side-peek.png",
-      frameW: 140, frameH: 140, frames: 6,
+      frameW: 140, frameH: 140, frames: 8,
       cssClass: "",
-      sequence: new Array(1, 0),
-      durations: new Array(280, 260)
+      sequence: [3, 2, 1, 0],
+      durations: [260, 260, 240, 240]
     },
     sceneOpen: {
       dx: 0, dy: 0,
       file: "cat-hub-scene.png",
       frameW: 190, frameH: 180, frames: 8,
       cssClass: "",
-      sequence: new Array(0, 1, 2, 3, 4),
-      durations: new Array(95, 105, 130, 150, 165)
+      sequence: [0, 1, 2, 3, 4],
+      durations: [95, 105, 130, 150, 165]
     },
     sceneChill: {
       dx: 0, dy: 0,
       file: "cat-hub-scene.png",
       frameW: 190, frameH: 180, frames: 8,
       cssClass: "",
-      sequence: new Array(5, 6, 5, 6),
-      durations: new Array(1600, 1800, 1500, 1900)
+      sequence: [5, 6, 5, 6],
+      durations: [1600, 1800, 1500, 1900]
     },
     sceneClose: {
       dx: 0, dy: 0,
       file: "cat-hub-scene.png",
       frameW: 190, frameH: 180, frames: 8,
       cssClass: "",
-      sequence: new Array(7, 3, 2, 1, 0),
-      durations: new Array(155, 130, 110, 95, 95)
+      sequence: [7, 3, 2, 1, 0],
+      durations: [155, 130, 110, 95, 95]
     },
     peek: {
       dx: 0, dy: 0,
       file: "cat-peek.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3),
-      durations: new Array(120, 110, 110, 220)
+      sequence: [0, 1, 2, 3],
+      durations: [120, 110, 110, 220]
     },
     lookDown: {
       dx: 0, dy: 0,
       file: "cat-look-down.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "",
-      sequence: new Array(0, 1, 2, 3),
-      durations: new Array(130, 150, 520, 520)
+      sequence: [0, 1, 2, 3],
+      durations: [130, 150, 520, 520]
     },
     thumbUp: {
       dx: 1.4, dy: 0,
       file: "cat-thumb-up.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(115, 130, 180, 820, 160, 130)
+      sequence: [0, 1, 2, 3, 2, 1],
+      durations: [115, 130, 180, 820, 160, 130]
     },
     meh: {
       dx: 0, dy: 0.5,
       file: "cat-meh.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3),
-      durations: new Array(140, 520, 520, 200)
+      sequence: [0, 1, 2, 3],
+      durations: [140, 520, 520, 200]
     },
     thumbDown: {
       dx: 0, dy: 0,
       file: "cat-thumb-down.png",
       frameW: 140, frameH: 136, frames: 4,
       cssClass: "",
-      sequence: new Array(0, 1, 2, 3, 2, 1),
-      durations: new Array(125, 140, 180, 820, 160, 130)
+      sequence: [0, 1, 2, 3, 2, 1],
+      durations: [125, 140, 180, 820, 160, 130]
     },
     bored: {
       dx: 0, dy: 0,
       file: "cat-peek-bored.png",
       frameW: 168, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 3),
-      durations: new Array(520, 720, 520, 420)
+      sequence: [0, 1, 2, 3],
+      durations: [520, 720, 520, 420]
     },
     sleep: {
       dx: 0, dy: 0,
       file: "cat-sleep.png",
       frameW: 168, frameH: 136, frames: 4,
       cssClass: "anim-breathe",
-      sequence: new Array(0, 1, 2, 0, 3, 3),
-      durations: new Array(1900, 180, 1500, 2100, 3000, 3000)
+      sequence: [0, 1, 2, 0, 3, 3],
+      durations: [1900, 180, 1500, 2100, 3000, 3000]
     }
   };
 
@@ -1180,10 +1211,13 @@ init();
     style.textContent =
       "@keyframes hubCatBreathe { 0%, 100% { transform: translateX(-50%) rotate(0deg); } 35% { transform: translateX(-50%) rotate(1.1deg); } 75% { transform: translateX(-50%) rotate(-0.9deg); } }" +
       "@keyframes hubCatFramePop { 0% { margin-top: 1px; } 50% { margin-top: -1px; } 100% { margin-top: 0px; } }" +
+      "@keyframes xboxBallPulse { 0%, 100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 10px #4ade80, inset 0 0 6px #15803d; } 50% { transform: scale(1.08) rotate(12deg); box-shadow: 0 0 18px #4ade80, inset 0 0 8px #22c55e; } }" +
       "#hub-cyber-cat { position: absolute; left: 50%; transform: translateX(-50%); transform-origin: center bottom; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; z-index: 25; backface-visibility: hidden; }" +
       "#hub-cyber-cat.frame-pop { animation: hubCatFramePop 0.14s ease-out; }" +
       "#hub-cyber-cat.anim-breathe { animation: hubCatBreathe 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }" +
-      "@media (max-width: 768px) { #hub-cyber-cat { display: none; } }";
+      "#hub-xbox-ball { width: 32px; height: 32px; border-radius: 50%; background: url('xbox-ball.png') center/contain no-repeat; cursor: grab; z-index: 125; user-select: none; touch-action: none; animation: xboxBallPulse 2.2s ease-in-out infinite; }" +
+      "#hub-xbox-ball:active { cursor: grabbing; animation: none; }" +
+      ".hub-ps-portal { position: fixed; width: 64px; height: 64px; background: url('ps-portal.png') 0 0 / 256px 64px no-repeat; z-index: 120; pointer-events: none; }#hub-ps-mouse { position: fixed; width: 76px; height: 76px; background: url('ps-mouse.png') 0 0 / 304px 76px no-repeat; z-index: 130; pointer-events: none; }@media (max-width: 768px) { #hub-cyber-cat, #hub-xbox-ball, .hub-ps-portal, #hub-ps-mouse { display: none !important; } }";
     document.head.appendChild(style);
   }
 
@@ -1202,12 +1236,35 @@ init();
   }
   preloadCatImages();
 
+  function removeXboxBall() {
+    cancelAnimationFrame(ballAnimFrame);
+    const oldBall = document.getElementById("hub-xbox-ball");
+    if (oldBall) oldBall.remove();
+    targetBallCard = null;
+  }
+
+  let currentLoungerZone = "bottom"; // "bottom" lub "banner"
+
+  function getBannerFloorTop() {
+    const header = document.querySelector("header");
+    if (header) {
+      const r = header.getBoundingClientRect();
+      if (r.bottom > 80) return Math.max(8, Math.round(r.bottom - 118));
+    }
+    return 18;
+  }
+
   function applySidePosition(catEl, side) {
     if (!catEl) return;
     const isLeft = side === "left";
-    catEl.style.bottom = "22px";
-    catEl.style.top = "auto";
     catEl.style.transform = isLeft ? "none" : "scaleX(-1)";
+    if (currentLoungerZone === "banner") {
+      catEl.style.top = getBannerFloorTop() + "px";
+      catEl.style.bottom = "auto";
+    } else {
+      catEl.style.bottom = "22px";
+      catEl.style.top = "auto";
+    }
     if (isLeft) {
       catEl.style.left = "max(12px, calc(50% - 680px))";
       catEl.style.right = "auto";
@@ -1217,7 +1274,7 @@ init();
     }
   }
 
-  function pickVisibleEdgeCard() {
+  function pickRandomVisibleCard(excludeCard) {
     const cards = Array.from(document.querySelectorAll("#app-main .game-card"));
     if (!cards.length) return null;
     const vh = window.innerHeight;
@@ -1225,19 +1282,33 @@ init();
       .filter(item => item.rect.top >= 70 && item.rect.bottom <= vh - 10);
     const pool = visible.length ? visible : cards.slice(0, 12).map((el, idx) => ({ el, idx, rect: el.getBoundingClientRect() }));
 
-    const filtered = pool.length > 1 ? pool.filter(item => item.idx !== lastTileIndex) : pool;
-    const chosenItem = filtered[Math.floor(Math.random() * filtered.length)];
-    lastTileIndex = chosenItem.idx;
+    const ballEl = document.getElementById("hub-xbox-ball");
+    const ballRect = ballEl ? ballEl.getBoundingClientRect() : null;
 
-    const canRight = chosenItem.rect.right + 85 <= window.innerWidth;
-    const canLeft = chosenItem.rect.left - 85 >= 0;
-    let side = "right";
-    if (canRight && canLeft) {
-      side = Math.random() < 0.5 ? "right" : "left";
-    } else if (canLeft) {
-      side = "left";
+    const validEdges = [];
+    pool.forEach(item => {
+      if (item.el === excludeCard) return;
+
+      if (item.rect.right + 85 <= window.innerWidth) {
+        const edgeKey = item.idx + "_right";
+        const nearBall = ballRect && Math.abs(item.rect.right - ballRect.left) < 65 && Math.abs((item.rect.top + 116) - ballRect.top) < 65;
+        if (!nearBall && edgeKey !== lastEdgeKey) validEdges.push({ card: item.el, idx: item.idx, side: "right", key: edgeKey });
+      }
+      if (item.rect.left - 85 >= 0) {
+        const edgeKey = item.idx + "_left";
+        const nearBall = ballRect && Math.abs(item.rect.left - ballRect.right) < 65 && Math.abs((item.rect.top + 116) - ballRect.top) < 65;
+        if (!nearBall && edgeKey !== lastEdgeKey) validEdges.push({ card: item.el, idx: item.idx, side: "left", key: edgeKey });
+      }
+    });
+
+    if (!validEdges.length) {
+      const fallback = pool.find(item => item.el !== excludeCard) || pool[0];
+      return { card: fallback.el, idx: fallback.idx, side: "right" };
     }
-    return { card: chosenItem.el, idx: chosenItem.idx, side };
+    const chosen = validEdges[Math.floor(Math.random() * validEdges.length)];
+    lastTileIndex = chosen.idx;
+    lastEdgeKey = chosen.key;
+    return chosen;
   }
 
   function findAnchorAndReaction(mode) {
@@ -1272,7 +1343,7 @@ init();
       const hasQuery = searchQuery.trim().length > 0;
       if (!hasQuery) {
         if (window.innerWidth >= 1340) {
-          return { anchor: document.body, reaction: "sideShock", offsetLeft: "auto", hubMode: "patrol" };
+          return { anchor: document.body, reaction: "sceneChill", offsetLeft: "auto", hubMode: "playground" };
         }
         const sortSelect = document.getElementById("sort-select");
         if (sortSelect) {
@@ -1300,13 +1371,15 @@ init();
     const existingCat = document.getElementById("hub-cyber-cat");
     const target = findAnchorAndReaction(mode);
     if (!target || !target.anchor) {
+      removeXboxBall();
       if (existingCat) existingCat.remove();
       isScoutZipperActive = false;
       isTilePatrolActive = false;
       return;
     }
 
-    if (existingCat && isScoutZipperActive && target.hubMode !== "patrol") {
+    if (existingCat && isScoutZipperActive && target.hubMode !== "playground") {
+      removeXboxBall();
       isScoutZipperActive = false;
       isTilePatrolActive = false;
       const cfg = CAT_STATES.sceneClose;
@@ -1335,13 +1408,14 @@ init();
       return;
     }
 
-    if (existingCat && (isScoutZipperActive || isTilePatrolActive) && target.hubMode === "patrol") {
+    if (existingCat && (isScoutZipperActive || isTilePatrolActive) && target.hubMode === "playground") {
       return;
     }
 
+    removeXboxBall();
     if (existingCat) existingCat.remove();
     isScoutZipperActive = false;
-    isTilePatrolActive = target.hubMode === "patrol";
+    isTilePatrolActive = false;
 
     const anchor = target.anchor;
     if (target.hubMode === "single" && window.getComputedStyle(anchor).position === "static") {
@@ -1351,7 +1425,7 @@ init();
     const catEl = document.createElement("div");
     catEl.id = "hub-cyber-cat";
     catEl.style.zIndex = "25";
-    catEl.title = "Mrau! Kliknij mnie";
+    catEl.title = "Mrau! Rzuć mi neonową piłkę Xboxa!";
 
     function playSprite(stateName, scaleVal, loopOnce, onComplete) {
       clearTimeout(catAnimTimer);
@@ -1394,43 +1468,205 @@ init();
       nextFrame();
     }
 
-    if (target.hubMode === "patrol") {
-      const EMOTIONS = new Array("sideShock", "sideChuckle", "sideYawn");
+    if (target.hubMode === "playground") {
+      const EMOTIONS = ["sideShock", "sideChuckle", "sideYawn"];
 
-      function startLoungerBreak() {
-        clearTimeout(catFlowTimer);
-        clearTimeout(catBoredTimer);
-        isTilePatrolActive = false;
-        isScoutZipperActive = true;
-
-        catEl.style.position = "fixed";
-        catEl.style.zIndex = "90";
-        catEl.style.marginLeft = "0px";
-        document.body.appendChild(catEl);
-        applySidePosition(catEl, currentScoutSide);
-        catEl.style.display = "block";
-
-        playSprite("sceneOpen", 0.65, true, () => {
-          playSprite("sceneChill", 0.65, false);
-          catBoredTimer = setTimeout(() => {
-            if (!document.body.contains(catEl) || !isScoutZipperActive) return;
-            playSprite("sceneClose", 0.65, true, () => {
-              catEl.style.display = "none";
-              isScoutZipperActive = false;
-              isTilePatrolActive = true;
-              currentScoutSide = currentScoutSide === "right" ? "left" : "right";
-              tileVisitsCount = 0;
-              catFlowTimer = setTimeout(patrolNextTile, 2500);
-            });
-          }, 22000);
+      function launchBallAcrossTiles(ball, startX, startY) {
+        const allCards = Array.from(document.querySelectorAll("#app-main .game-card"));
+        const vh = window.innerHeight;
+        const visibleCards = allCards.filter(c => {
+          const r = c.getBoundingClientRect();
+          return r.top >= 60 && r.bottom <= vh - 10;
         });
+        const pool = visibleCards.length ? visibleCards : allCards;
+        if (!pool.length) {
+          ball.remove();
+          return;
+        }
+
+        const hopsCount = Math.min(pool.length, 3 + Math.floor(Math.random() * 2));
+        const hopTargets = [];
+        let lastHopCard = null;
+        for (let i = 0; i < hopsCount; i++) {
+          const candidates = pool.length > 1 ? pool.filter(c => c !== lastHopCard) : pool;
+          const picked = candidates[Math.floor(Math.random() * candidates.length)];
+          lastHopCard = picked;
+          const r = picked.getBoundingClientRect();
+          const isFinal = (i === hopsCount - 1);
+          const side = (r.right + 85 <= window.innerWidth && (r.left - 85 < 0 || Math.random() < 0.5)) ? "right" : "left";
+          const tx = isFinal
+            ? (side === "right" ? r.right - 34 : r.left + 4)
+            : (r.left + r.width * (0.25 + Math.random() * 0.5) - 14);
+          const ty = isFinal ? (r.top + 116) : (r.top - 24);
+          hopTargets.push({ card: picked, side, tx, ty });
+        }
+
+        let curX = startX;
+        let curY = startY;
+        let hopIdx = 0;
+        let startTime = null;
+
+        function animateHop(ts) {
+          if (!document.body.contains(ball)) return;
+          if (!startTime) startTime = ts;
+          const stepData = hopTargets[hopIdx];
+          const duration = hopIdx === 0 ? 340 : 300;
+          const progress = Math.min(1, (ts - startTime) / duration);
+
+          const nextX = curX + (stepData.tx - curX) * progress;
+          const nextY = curY + (stepData.ty - curY) * progress - Math.sin(progress * Math.PI) * 75;
+
+          ball.style.left = nextX + "px";
+          ball.style.top = nextY + "px";
+          ball.style.transform = "rotate(" + Math.round((hopIdx * 360) + progress * 360) + "deg)";
+
+          if (progress < 1) {
+            ballAnimFrame = requestAnimationFrame(animateHop);
+            return;
+          }
+
+          curX = stepData.tx;
+          curY = stepData.ty;
+          hopIdx++;
+          startTime = null;
+
+          if (hopIdx < hopTargets.length) {
+            ballAnimFrame = requestAnimationFrame(animateHop);
+            return;
+          }
+
+          const finalStep = hopTargets[hopTargets.length - 1];
+          if (window.getComputedStyle(finalStep.card).position === "static") {
+            finalStep.card.style.position = "relative";
+          }
+          finalStep.card.style.overflow = "visible";
+
+          ball.style.position = "absolute";
+          ball.style.top = "116px";
+          ball.style.bottom = "auto";
+          ball.style.transform = "none";
+          if (finalStep.side === "right") {
+            ball.style.right = "4px";
+            ball.style.left = "auto";
+          } else {
+            ball.style.left = "4px";
+            ball.style.right = "auto";
+          }
+          ball.style.animation = "xboxBallPulse 1.6s ease-in-out infinite";
+          finalStep.card.appendChild(ball);
+
+          targetBallCard = finalStep.card;
+          targetBallSide = finalStep.side;
+          wakeUpAndHuntBall();
+        }
+
+        ballAnimFrame = requestAnimationFrame(animateHop);
       }
 
-      function patrolNextTile() {
+      function spawnXboxBallNearLounger(side) {
+        removeXboxBall();
+        const ball = document.createElement("div");
+        ball.id = "hub-xbox-ball";
+        ball.title = "Złap i rzuć piłkę w stronę kafelków gier!";
+        ball.innerHTML = "";
+        ball.style.position = "fixed";
+        if (currentLoungerZone === "banner") {
+          ball.style.top = (getBannerFloorTop() + 84) + "px";
+          ball.style.bottom = "auto";
+        } else {
+          ball.style.bottom = "22px";
+          ball.style.top = "auto";
+        }
+        if (side === "left") {
+          ball.style.left = "max(138px, calc(50% - 572px))";
+          ball.style.right = "auto";
+        } else {
+          ball.style.right = "max(138px, calc(50% - 572px))";
+          ball.style.left = "auto";
+        }
+        document.body.appendChild(ball);
+
+        let dragging = false;
+        let curBallX = 0, curBallY = 0;
+
+        ball.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          cancelAnimationFrame(ballAnimFrame);
+          dragging = true;
+          const rect = ball.getBoundingClientRect();
+          curBallX = rect.left;
+          curBallY = rect.top;
+          ball.style.position = "fixed";
+          ball.style.bottom = "auto";
+          ball.style.right = "auto";
+          ball.style.left = curBallX + "px";
+          ball.style.top = curBallY + "px";
+          ball.style.animation = "none";
+        });
+
+        function onWinMove(e) {
+          if (!dragging) return;
+          curBallX = e.clientX - 14;
+          curBallY = e.clientY - 14;
+          ball.style.left = curBallX + "px";
+          ball.style.top = curBallY + "px";
+        }
+
+        function onWinUp() {
+          if (!dragging) return;
+          dragging = false;
+          window.removeEventListener("pointermove", onWinMove);
+          window.removeEventListener("pointerup", onWinUp);
+          launchBallAcrossTiles(ball, curBallX, curBallY);
+        }
+
+        window.addEventListener("pointermove", onWinMove);
+        window.addEventListener("pointerup", onWinUp);
+      }
+
+      function wakeUpAndHuntBall() {
+        clearTimeout(catFlowTimer);
+        clearTimeout(catBoredTimer);
+        clearTimeout(catAnimTimer);
+
+        if (isScoutZipperActive) {
+          isScoutZipperActive = false;
+          playSprite("loungerAlert", 0.65, true, () => {
+            playSprite("sceneClose", 0.65, true, () => {
+              catEl.style.display = "none";
+              isTilePatrolActive = true;
+              tileVisitsCount = 0;
+              lastEdgeKey = "";
+              maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 3);
+              catFlowTimer = setTimeout(huntNextTile, 450);
+            });
+          });
+        } else {
+          isTilePatrolActive = true;
+          tileVisitsCount = 0;
+          lastEdgeKey = "";
+          maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 3);
+          huntNextTile();
+        }
+      }
+
+      function huntNextTile() {
         if (!isTilePatrolActive) return;
-        const pick = pickVisibleEdgeCard();
+
+        const foundBallNow = (tileVisitsCount >= maxMissesBeforeCatch || !document.body.contains(targetBallCard)) && targetBallCard;
+        let pick = null;
+
+        if (foundBallNow) {
+          pick = { card: targetBallCard, side: targetBallSide };
+        } else {
+          pick = pickRandomVisibleCard(targetBallCard);
+        }
+
         if (!pick || !pick.card) {
-          startLoungerBreak();
+          removeXboxBall();
+          currentLoungerZone = "bottom";
+          startLoungerCycle();
           return;
         }
 
@@ -1440,9 +1676,9 @@ init();
         pick.card.style.overflow = "visible";
 
         catEl.style.position = "absolute";
-        catEl.style.zIndex = "25";
-        catEl.style.top = "auto";
-        catEl.style.bottom = "14px";
+        catEl.style.zIndex = "26";
+        catEl.style.top = "98px";
+        catEl.style.bottom = "auto";
         catEl.style.marginLeft = "0px";
         catEl.style.display = "block";
 
@@ -1457,41 +1693,418 @@ init();
         }
 
         pick.card.appendChild(catEl);
-        const emotion = EMOTIONS[tileVisitsCount % EMOTIONS.length];
-        tileVisitsCount++;
 
-        playSprite("sidePeekIn", 0.60, true, () => {
-          playSprite(emotion, 0.60, true, () => {
-            playSprite("sidePeekOut", 0.60, true, () => {
-              catEl.style.display = "none";
-              if (tileVisitsCount >= 3) {
-                catFlowTimer = setTimeout(startLoungerBreak, 1200);
-              } else {
-                catFlowTimer = setTimeout(patrolNextTile, 2800);
-              }
+        if (foundBallNow) {
+          ballThrowCount++;
+          const doJuggleTrick = (Math.random() < 0.5);
+
+          playSprite("sidePeekIn", 0.60, true, () => {
+            removeXboxBall();
+            if (doJuggleTrick) {
+              const dropBallDuringJuggle = (Math.random() < 0.35);
+              playSprite("ballJuggle", 0.60, true, () => {
+                if (dropBallDuringJuggle) {
+                  const cardRect = pick.card.getBoundingClientRect();
+                  const dropX = pick.side === "right" ? (cardRect.right + 16) : (cardRect.left - 44);
+                  const dropY = cardRect.top + 96;
+
+                  const droppedBall = document.createElement("div");
+                  droppedBall.id = "hub-xbox-ball";
+                  droppedBall.style.position = "fixed";
+                  droppedBall.style.left = dropX + "px";
+                  droppedBall.style.top = dropY + "px";
+                  droppedBall.style.zIndex = "95";
+                  document.body.appendChild(droppedBall);
+
+                  launchBallAcrossTiles(droppedBall, dropX, dropY);
+
+                  playSprite("sideShock", 0.60, true, () => {
+                    playSprite("sidePeekOut", 0.60, true, () => {
+                      catEl.style.display = "none";
+                      tileVisitsCount = 0;
+                      lastEdgeKey = "";
+                      maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 2);
+                      catFlowTimer = setTimeout(huntNextTile, 700);
+                    });
+                  });
+                } else {
+                  playSprite("ballCatch", 0.60, true, () => {
+                    playSprite("sidePeekOut", 0.60, true, () => {
+                      catEl.style.display = "none";
+                      isTilePatrolActive = false;
+                      catFlowTimer = setTimeout(startLoungerCycle, 800);
+                    });
+                  });
+                }
+              });
+            } else {
+              playSprite("ballCatch", 0.60, true, () => {
+                playSprite("sidePeekOut", 0.60, true, () => {
+                  catEl.style.display = "none";
+                  isTilePatrolActive = false;
+                  catFlowTimer = setTimeout(startLoungerCycle, 800);
+                });
+              });
+            }
+          });
+        } else {
+          const emotion = EMOTIONS[tileVisitsCount % EMOTIONS.length];
+          tileVisitsCount++;
+          playSprite("sidePeekIn", 0.60, true, () => {
+            playSprite(emotion, 0.60, true, () => {
+              playSprite("sidePeekOut", 0.60, true, () => {
+                catEl.style.display = "none";
+                catFlowTimer = setTimeout(huntNextTile, 1200);
+              });
             });
           });
+        }
+      }
+
+      function cleanupPsActors() {
+        document.querySelectorAll(".hub-ps-portal, #hub-ps-mouse").forEach(el => el.remove());
+      }
+
+      function animatePortal(portalEl, openMode, onDone) {
+        const seq = openMode ? [0, 1, 2, 3] : [3, 2, 1, 0];
+        let step = 0;
+        function next() {
+          if (!document.body.contains(portalEl)) return;
+          portalEl.style.backgroundPosition = "-" + (seq[step] * 64) + "px 0px";
+          step++;
+          if (step >= seq.length) {
+            setTimeout(() => { if (onDone) onDone(); }, 95);
+            return;
+          }
+          setTimeout(next, 95);
+        }
+        next();
+      }
+
+      function triggerPsMousePrank() {
+        if (!isScoutZipperActive || !document.body.contains(catEl)) return;
+        const ballEl = document.getElementById("hub-xbox-ball");
+        if (!ballEl) return;
+
+        cleanupPsActors();
+
+        const isLeftLounger = (currentScoutSide === "left");
+        const isBannerZone = (currentLoungerZone === "banner");
+        const oppositeSide = isLeftLounger ? "right" : "left";
+        const ballRect = ballEl.getBoundingClientRect();
+
+        // Wybór psikusa:
+        // Jeśli jest na dole: 34% turlanie po dole, 33% wybicie na górny baner, 33% wybicie na kafelki
+        // Jeśli jest na banerze: 50% turlanie po banerze na drugą stronę, 50% wybicie z banera na kafelki!
+        if (isBannerZone) { if (!bannerPrankBag.length) { bannerPrankBag = ["rollHorizontal", "kickVertical", "tiles"].sort(() => Math.random() - 0.5); } actionType = bannerPrankBag.pop(); } else { if (!bottomPrankBag.length) { bottomPrankBag = ["rollHorizontal", "kickVertical", "tiles"].sort(() => Math.random() - 0.5); } actionType = bottomPrankBag.pop(); }
+
+        const actorBottomStyle = isBannerZone ? "auto" : "16px";
+        const actorTopStyle = isBannerZone ? (getBannerFloorTop() + 54) + "px" : "auto";
+        const mouseTopStyle = isBannerZone ? (getBannerFloorTop() + 44) + "px" : "auto";
+        const mouseBottomStyle = isBannerZone ? "auto" : "14px";
+
+        const startPortalX = (actionType === "rollHorizontal")
+          ? (isLeftLounger ? Math.max(8, ballRect.left - 165) : Math.min(window.innerWidth - 72, ballRect.right + 105))
+          : (isLeftLounger ? (ballRect.right + 16) : (ballRect.left - 80));
+
+        const portal1 = document.createElement("div");
+        portal1.className = "hub-ps-portal";
+        portal1.style.bottom = actorBottomStyle;
+        portal1.style.top = actorTopStyle;
+        portal1.style.left = Math.round(startPortalX) + "px";
+        document.body.appendChild(portal1);
+
+        const mouse = document.createElement("div");
+        mouse.id = "hub-ps-mouse";
+        mouse.style.bottom = mouseBottomStyle;
+        mouse.style.top = mouseTopStyle;
+        mouse.style.display = "none";
+        document.body.appendChild(mouse);
+
+        let runStep = 0;
+        let runTimer = null;
+
+        function startMouseRun(facingLeft, frameSet) {
+          clearInterval(runTimer);
+          mouse.style.display = "block";
+          mouse.style.transform = facingLeft ? "none" : "scaleX(-1)";
+          runTimer = setInterval(() => {
+            if (!document.body.contains(mouse)) { clearInterval(runTimer); return; }
+            const f = frameSet[runStep % frameSet.length];
+            mouse.style.backgroundPosition = "-" + (f * 76) + "px 0px";
+            runStep++;
+          }, 85);
+        }
+
+        animatePortal(portal1, true, () => {
+          if (!isScoutZipperActive || !document.body.contains(ballEl)) {
+            cleanupPsActors();
+            return;
+          }
+
+          if (actionType === "rollHorizontal") {
+            // TURLANIE POZIOME (na dole LUB po górnym banerze!) na drugą stronę ekranu
+            const mouseInitX = startPortalX;
+            mouse.style.left = Math.round(mouseInitX) + "px";
+            startMouseRun(!isLeftLounger, [0, 1, 2]);
+
+            setTimeout(() => {
+              animatePortal(portal1, false, () => portal1.remove());
+            }, 220);
+
+            const destBallX = isLeftLounger
+              ? Math.min(window.innerWidth - 170, (window.innerWidth / 2) + 540)
+              : Math.max(138, (window.innerWidth / 2) - 572);
+
+            const destPortalX = isLeftLounger
+              ? Math.min(window.innerWidth - 72, destBallX + 105)
+              : Math.max(8, destBallX - 165);
+
+            const portal2 = document.createElement("div");
+            portal2.className = "hub-ps-portal";
+            portal2.style.bottom = actorBottomStyle;
+            portal2.style.top = actorTopStyle;
+            portal2.style.left = Math.round(destPortalX) + "px";
+            portal2.style.display = "none";
+            document.body.appendChild(portal2);
+
+            let portal2Opened = false;
+            const rollStartX = ballRect.left;
+            let tApproach = null;
+            let tRoll = null;
+            const targetTouchMouseX = isLeftLounger ? (rollStartX - 58) : (rollStartX + 18);
+
+            function approachToPush(ts) {
+              if (!document.body.contains(ballEl)) { clearInterval(runTimer); cleanupPsActors(); return; }
+              if (!tApproach) tApproach = ts;
+              const p = Math.min(1, (ts - tApproach) / 420);
+              mouse.style.left = Math.round(mouseInitX + (targetTouchMouseX - mouseInitX) * p) + "px";
+              if (p < 1) { requestAnimationFrame(approachToPush); return; }
+
+              ballEl.style.position = "fixed";
+              if (isBannerZone) {
+                ballEl.style.top = (getBannerFloorTop() + 84) + "px";
+                ballEl.style.bottom = "auto";
+              } else {
+                ballEl.style.bottom = "22px";
+                ballEl.style.top = "auto";
+              }
+              ballEl.style.right = "auto";
+              ballEl.style.left = Math.round(rollStartX) + "px";
+              ballEl.style.animation = "none";
+
+              function stepRoll(ts2) {
+                if (!document.body.contains(ballEl)) { clearInterval(runTimer); cleanupPsActors(); return; }
+                if (!tRoll) tRoll = ts2;
+                const p2 = Math.min(1, (ts2 - tRoll) / 1750);
+                const curBx = rollStartX + (destBallX - rollStartX) * p2;
+                const curMx = isLeftLounger ? (curBx - 58) : (curBx + 18);
+                ballEl.style.left = Math.round(curBx) + "px";
+                ballEl.style.transform = "rotate(" + Math.round(p2 * 720 * (isLeftLounger ? 1 : -1)) + "deg)";
+                mouse.style.left = Math.round(curMx) + "px";
+                if (p2 > 0.72 && !portal2Opened) {
+                  portal2Opened = true;
+                  portal2.style.display = "block";
+                  animatePortal(portal2, true);
+                }
+                if (p2 < 1) { requestAnimationFrame(stepRoll); return; }
+
+                ballEl.style.transform = "none";
+                ballEl.style.animation = "xboxBallPulse 2.2s ease-in-out infinite";
+
+                let tExit = null;
+                function runIntoPortal2(ts3) {
+                  if (!tExit) tExit = ts3;
+                  const p3 = Math.min(1, (ts3 - tExit) / 360);
+                  mouse.style.left = Math.round(curMx + (destPortalX - curMx) * p3) + "px";
+                  if (p3 < 1) { requestAnimationFrame(runIntoPortal2); return; }
+                  clearInterval(runTimer);
+                  mouse.remove();
+                  animatePortal(portal2, false, () => {
+                    portal2.remove();
+                    isScoutZipperActive = false;
+                    playSprite("loungerAlert", 0.65, true, () => {
+                      playSprite("sceneClose", 0.65, true, () => {
+                        catEl.style.display = "none";
+                        currentScoutSide = oppositeSide;
+                        catFlowTimer = setTimeout(() => {
+                          startLoungerCycle(true);
+                        }, 600);
+                      });
+                    });
+                  });
+                }
+                requestAnimationFrame(runIntoPortal2);
+              }
+              requestAnimationFrame(stepRoll);
+            }
+            requestAnimationFrame(approachToPush);
+
+          } else if (actionType === "kickVertical") {
+            // WYBICIE PIŁKI Z DOŁU NA GÓRNY BANER HUB (losowo lewa lub prawa krawędź banera)
+            const mouseOutX = isLeftLounger ? (startPortalX + 6) : (startPortalX - 10);
+            const ballHitX = isLeftLounger ? (ballRect.right - 14) : (ballRect.left - 44);
+            mouse.style.left = Math.round(mouseOutX) + "px";
+            startMouseRun(isLeftLounger, [0, 1]);
+
+            let t0 = null;
+            function approachKickBanner(ts) {
+              if (!document.body.contains(ballEl)) { clearInterval(runTimer); cleanupPsActors(); return; }
+              if (!t0) t0 = ts;
+              const p = Math.min(1, (ts - t0) / 360);
+              mouse.style.left = Math.round(mouseOutX + (ballHitX - mouseOutX) * p) + "px";
+              if (p < 1) { requestAnimationFrame(approachKickBanner); return; }
+              clearInterval(runTimer);
+              mouse.style.backgroundPosition = "-" + (3 * 76) + "px 0px";
+
+              // Wybijamy piłkę wysokim łukiem na baner (losowa strona banera!)
+              const bannerTargetSide = Math.random() < 0.5 ? "left" : "right";
+              const targetBannerX = bannerTargetSide === "left"
+                ? Math.max(138, (window.innerWidth / 2) - 572)
+                : Math.min(window.innerWidth - 170, (window.innerWidth / 2) + 540);
+              const targetZone = isBannerZone ? "bottom" : "banner"; const targetBannerY = targetZone === "banner" ? (getBannerFloorTop() + 84) : (window.innerHeight - 54);
+
+              const startBx = ballRect.left;
+              const startBy = ballRect.top;
+              ballEl.style.position = "fixed";
+              ballEl.style.bottom = "auto";
+              ballEl.style.right = "auto";
+              ballEl.style.left = startBx + "px";
+              ballEl.style.top = startBy + "px";
+              ballEl.style.animation = "none";
+
+              let tFly = null;
+              function flyToBanner(tsFly) {
+                if (!document.body.contains(ballEl)) return;
+                if (!tFly) tFly = tsFly;
+                const pf = Math.min(1, (tsFly - tFly) / 850);
+                const arcX = startBx + (targetBannerX - startBx) * pf + Math.sin(pf * Math.PI) * 60;
+                const arcY = startBy + (targetBannerY - startBy) * pf - Math.sin(pf * Math.PI) * 90;
+                ballEl.style.left = Math.round(arcX) + "px";
+                ballEl.style.top = Math.round(arcY) + "px";
+                ballEl.style.transform = "rotate(" + Math.round(pf * 720) + "deg)";
+                if (pf < 1) { requestAnimationFrame(flyToBanner); return; }
+
+                ballEl.style.left = Math.round(targetBannerX) + "px";
+                ballEl.style.top = Math.round(targetBannerY) + "px";
+                ballEl.style.transform = "none";
+                ballEl.style.animation = "xboxBallPulse 2.2s ease-in-out infinite";
+
+                // Kot zrywa się na dole, składa zamek i otwiera obóz na górnym banerze przy piłce!
+                isScoutZipperActive = false;
+                playSprite("loungerAlert", 0.65, true, () => {
+                  playSprite("sceneClose", 0.65, true, () => {
+                    catEl.style.display = "none";
+                    currentLoungerZone = targetZone;
+                    currentScoutSide = bannerTargetSide;
+                    catFlowTimer = setTimeout(() => {
+                      startLoungerCycle(true);
+                    }, 600);
+                  });
+                });
+              }
+              requestAnimationFrame(flyToBanner);
+
+              // Mysz wraca do swojej dolnej śluzy i zamyka ją za sobą
+              setTimeout(() => {
+                startMouseRun(!isLeftLounger, [0, 1]);
+                let tBack = null;
+                function retreatToPortal(ts2) {
+                  if (!tBack) tBack = ts2;
+                  const p2 = Math.min(1, (ts2 - tBack) / 380);
+                  mouse.style.left = Math.round(ballHitX + (mouseOutX - ballHitX) * p2) + "px";
+                  if (p2 < 1) { requestAnimationFrame(retreatToPortal); return; }
+                  clearInterval(runTimer);
+                  mouse.remove();
+                  animatePortal(portal1, false, () => portal1.remove());
+                }
+                requestAnimationFrame(retreatToPortal);
+              }, 260);
+            }
+            requestAnimationFrame(approachKickBanner);
+
+          } else {
+            // WYBICIE PIŁKI NA KAFELKI GIER (z dołu LUB z górnego banera!)
+            const mouseOutX = isLeftLounger ? (startPortalX + 6) : (startPortalX - 10);
+            const ballHitX = isLeftLounger ? (ballRect.right - 14) : (ballRect.left - 44);
+            mouse.style.left = Math.round(mouseOutX) + "px";
+            startMouseRun(isLeftLounger, [0, 1]);
+
+            let t0 = null;
+            function approachBall(ts) {
+              if (!document.body.contains(ballEl)) { clearInterval(runTimer); cleanupPsActors(); return; }
+              if (!t0) t0 = ts;
+              const p = Math.min(1, (ts - t0) / 360);
+              mouse.style.left = Math.round(mouseOutX + (ballHitX - mouseOutX) * p) + "px";
+              if (p < 1) { requestAnimationFrame(approachBall); return; }
+              clearInterval(runTimer);
+              mouse.style.backgroundPosition = "-" + (3 * 76) + "px 0px";
+
+              const bx = ballRect.left;
+              const by = ballRect.top;
+              ballEl.style.position = "fixed";
+              ballEl.style.bottom = "auto";
+              ballEl.style.right = "auto";
+              ballEl.style.left = bx + "px";
+              ballEl.style.top = by + "px";
+              ballEl.style.animation = "none";
+
+              launchBallAcrossTiles(ballEl, bx, by);
+
+              setTimeout(() => {
+                startMouseRun(!isLeftLounger, [0, 1]);
+                let tBack = null;
+                function retreatToPortal(ts2) {
+                  if (!tBack) tBack = ts2;
+                  const p2 = Math.min(1, (ts2 - tBack) / 380);
+                  mouse.style.left = Math.round(ballHitX + (mouseOutX - ballHitX) * p2) + "px";
+                  if (p2 < 1) { requestAnimationFrame(retreatToPortal); return; }
+                  clearInterval(runTimer);
+                  mouse.remove();
+                  animatePortal(portal1, false, () => portal1.remove());
+                }
+                requestAnimationFrame(retreatToPortal);
+              }, 260);
+            }
+            requestAnimationFrame(approachBall);
+          }
+        });
+      }
+
+      function startLoungerCycle(keepExistingBall) {
+        clearTimeout(catFlowTimer);
+        clearTimeout(catBoredTimer);
+        clearTimeout(catAnimTimer);
+        cleanupPsActors();
+        isTilePatrolActive = false;
+        isScoutZipperActive = true;
+        catEl.style.position = "fixed";
+        catEl.style.zIndex = "122";
+        catEl.style.marginLeft = "0px";
+        document.body.appendChild(catEl);
+        applySidePosition(catEl, currentScoutSide);
+        catEl.style.display = "block";
+        playSprite("sceneOpen", 0.65, true, () => {
+          if (!isScoutZipperActive) return;
+          playSprite("sceneChill", 0.65, false);
+          if (!keepExistingBall || !document.getElementById("hub-xbox-ball")) {
+            spawnXboxBallNearLounger(currentScoutSide);
+          }
+          catBoredTimer = setTimeout(() => {
+            triggerPsMousePrank();
+          }, 16000);
         });
       }
 
       catEl.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        clearTimeout(catFlowTimer);
-        clearTimeout(catBoredTimer);
-        if (isTilePatrolActive) {
-          playSprite("sidePurr", 0.60, true, () => {
-            playSprite("sidePeekOut", 0.60, true, () => {
-              catEl.style.display = "none";
-              startLoungerBreak();
-            });
-          });
-        } else if (isScoutZipperActive) {
+        if (isScoutZipperActive) {
           playSprite("sceneChill", 0.65, false);
         }
       });
 
-      patrolNextTile();
+      startLoungerCycle();
       return;
     }
 
@@ -1531,10 +2144,32 @@ init();
       }, 4500);
     }
 
-    catEl.addEventListener("click", (e) => {
+      catEl.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       triggerLookAndReact();
     });
   };
 })();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
