@@ -1,4 +1,4 @@
-﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -1373,10 +1373,10 @@ async function init() {
       catEl.style.top = "auto";
     }
     if (isLeft) {
-      catEl.style.left = "max(12px, calc(50% - 680px))";
+      catEl.style.left = "max(8px, calc(50% - 750px))";
       catEl.style.right = "auto";
     } else {
-      catEl.style.right = "max(12px, calc(50% - 680px))";
+      catEl.style.right = "max(8px, calc(50% - 750px))";
       catEl.style.left = "auto";
     }
   }
@@ -1449,7 +1449,7 @@ async function init() {
     if (searchInput) {
       const hasQuery = searchQuery.trim().length > 0;
       if (!hasQuery) {
-        if (window.innerWidth >= 1340) {
+        if (window.innerWidth >= 1440) {
           return { anchor: document.body, reaction: "sceneChill", offsetLeft: "auto", hubMode: "playground" };
         }
         const sortSelect = document.getElementById("sort-select");
@@ -1592,7 +1592,7 @@ async function init() {
           return;
         }
 
-        const hopsCount = Math.min(pool.length, 3 + Math.floor(Math.random() * 2));
+        const hopsCount = Math.min(pool.length, 2);
         const hopTargets = [];
         let lastHopCard = null;
         for (let i = 0; i < hopsCount; i++) {
@@ -1600,33 +1600,80 @@ async function init() {
           const picked = candidates[Math.floor(Math.random() * candidates.length)];
           lastHopCard = picked;
           const r = picked.getBoundingClientRect();
-          const isFinal = (i === hopsCount - 1);
           const side = (r.right + 85 <= window.innerWidth && (r.left - 85 < 0 || Math.random() < 0.5)) ? "right" : "left";
-          const tx = isFinal
-            ? (side === "right" ? r.right - 34 : r.left + 4)
-            : (r.left + r.width * (0.25 + Math.random() * 0.5) - 14);
-          const ty = isFinal ? (r.top + 116) : (r.top - 24);
-          hopTargets.push({ card: picked, side, tx, ty });
+          const tx = r.left + r.width * (0.25 + Math.random() * 0.5) - 16;
+          const ty = r.top + r.height * 0.45 - 16;
+          hopTargets.push({ card: picked, side, tx, ty, isBounce: false });
         }
+
+        const finalCard = hopTargets[hopTargets.length - 1].card;
+        const finalSide = hopTargets[hopTargets.length - 1].side;
+        const fr = finalCard.getBoundingClientRect();
+        const pad = 6;
+        const minX = fr.left + pad;
+        const maxX = fr.right - 32 - pad;
+        const minY = fr.top + pad;
+        const maxY = fr.bottom - 32 - pad;
+
+        const wallPoints = [
+          { x: minX + Math.random() * Math.max(10, maxX - minX), y: minY },
+          { x: Math.random() < 0.5 ? maxX : minX, y: minY + Math.random() * Math.max(10, maxY - minY) },
+          { x: minX + Math.random() * Math.max(10, maxX - minX), y: maxY }
+        ];
+        wallPoints.sort(() => Math.random() - 0.5);
+
+        wallPoints.forEach((pt, idx) => {
+          hopTargets.push({
+            card: finalCard,
+            side: finalSide,
+            tx: pt.x,
+            ty: pt.y,
+            isBounce: true,
+            bounceNum: idx + 1
+          });
+        });
+
+        hopTargets.push({
+          card: finalCard,
+          side: finalSide,
+          tx: finalSide === "right" ? fr.right - 34 : fr.left + 4,
+          ty: fr.top + 116,
+          isBounce: true,
+          bounceNum: 4
+        });
 
         let curX = startX;
         let curY = startY;
         let hopIdx = 0;
         let startTime = null;
+        let catAlertedOnBounce = false;
 
         function animateHop(ts) {
           if (!document.body.contains(ball)) return;
           if (!startTime) startTime = ts;
           const stepData = hopTargets[hopIdx];
-          const duration = hopIdx === 0 ? 340 : 300;
+
+          if (stepData.isBounce && !catAlertedOnBounce) {
+            catAlertedOnBounce = true;
+            if (isScoutZipperActive && document.body.contains(catEl)) {
+              const catRect = catEl.getBoundingClientRect();
+              const cardCenterX = fr.left + fr.width / 2;
+              const catCenterX = catRect.left + catRect.width / 2;
+              catEl.style.transform = (cardCenterX >= catCenterX) ? "none" : "scaleX(-1)";
+              playSprite("loungerAlert", 0.65, false);
+            }
+          }
+
+          const duration = stepData.isBounce ? 210 : (hopIdx === 0 ? 320 : 280);
           const progress = Math.min(1, (ts - startTime) / duration);
 
+          const arcHeight = stepData.isBounce ? 14 : 75;
           const nextX = curX + (stepData.tx - curX) * progress;
-          const nextY = curY + (stepData.ty - curY) * progress - Math.sin(progress * Math.PI) * 75;
+          const nextY = curY + (stepData.ty - curY) * progress - Math.sin(progress * Math.PI) * arcHeight;
 
           ball.style.left = nextX + "px";
           ball.style.top = nextY + "px";
-          ball.style.transform = "rotate(" + Math.round((hopIdx * 360) + progress * 360) + "deg)";
+          ball.style.transform = "rotate(" + Math.round((hopIdx * 240) + progress * 240) + "deg)";
 
           if (progress < 1) {
             ballAnimFrame = requestAnimationFrame(animateHop);
@@ -1643,17 +1690,16 @@ async function init() {
             return;
           }
 
-          const finalStep = hopTargets[hopTargets.length - 1];
-          if (window.getComputedStyle(finalStep.card).position === "static") {
-            finalStep.card.style.position = "relative";
+          if (window.getComputedStyle(finalCard).position === "static") {
+            finalCard.style.position = "relative";
           }
-          finalStep.card.style.overflow = "visible";
+          finalCard.style.overflow = "visible";
 
           ball.style.position = "absolute";
           ball.style.top = "116px";
           ball.style.bottom = "auto";
           ball.style.transform = "none";
-          if (finalStep.side === "right") {
+          if (finalSide === "right") {
             ball.style.right = "4px";
             ball.style.left = "auto";
           } else {
@@ -1661,10 +1707,10 @@ async function init() {
             ball.style.right = "auto";
           }
           ball.style.animation = "xboxBallPulse 1.6s ease-in-out infinite";
-          finalStep.card.appendChild(ball);
+          finalCard.appendChild(ball);
 
-          targetBallCard = finalStep.card;
-          targetBallSide = finalStep.side;
+          targetBallCard = finalCard;
+          targetBallSide = finalSide;
           wakeUpAndHuntBall();
         }
 
@@ -1686,10 +1732,10 @@ async function init() {
           ball.style.top = "auto";
         }
         if (side === "left") {
-          ball.style.left = "max(138px, calc(50% - 572px))";
+          ball.style.left = "max(132px, calc(50% - 635px))";
           ball.style.right = "auto";
         } else {
-          ball.style.right = "max(138px, calc(50% - 572px))";
+          ball.style.right = "max(132px, calc(50% - 635px))";
           ball.style.left = "auto";
         }
         document.body.appendChild(ball);
@@ -1963,8 +2009,8 @@ async function init() {
             }, 220);
 
             const destBallX = isLeftLounger
-              ? Math.min(window.innerWidth - 170, (window.innerWidth / 2) + 540)
-              : Math.max(138, (window.innerWidth / 2) - 572);
+              ? Math.min(window.innerWidth - 170, (window.innerWidth / 2) + 603)
+              : Math.max(138, (window.innerWidth / 2) - 635);
 
             const destPortalX = isLeftLounger
               ? Math.min(window.innerWidth - 72, destBallX + 105)
@@ -2070,8 +2116,8 @@ async function init() {
               // Wybijamy piłkę wysokim łukiem na baner (losowa strona banera!)
               const bannerTargetSide = Math.random() < 0.5 ? "left" : "right";
               const targetBannerX = bannerTargetSide === "left"
-                ? Math.max(138, (window.innerWidth / 2) - 572)
-                : Math.min(window.innerWidth - 170, (window.innerWidth / 2) + 540);
+                ? Math.max(138, (window.innerWidth / 2) - 635)
+                : Math.min(window.innerWidth - 170, (window.innerWidth / 2) + 603);
               const targetZone = isBannerZone ? "bottom" : "banner"; const targetBannerY = targetZone === "banner" ? (getBannerFloorTop() + 84) : (window.innerHeight - 54);
 
               const startBx = ballRect.left;
