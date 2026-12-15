@@ -419,7 +419,7 @@ function recomputeComputedTags() {
     });
 
     items.forEach((p, idx) => {
-      let autoTag = p.edition_tag || "";
+      let autoTag = p.edition_tag || ""; if (autoTag.toUpperCase() === "APP" && String(p.platform || "").toLowerCase().includes("xbox") && !["xbox", "xbox accessories", "xbox game bar", "xbox insider hub"].includes(String(p.title || "").trim().toLowerCase())) autoTag = "";
       const allM = Object.entries(p.markets_data || {}).filter(([, v]) => v && v.votes > 0);
       const xEntries = allM.filter(([c]) => !isMsAppCode(c));
       const aEntries = allM.filter(([c]) => isMsAppCode(c));
@@ -876,7 +876,7 @@ async function openProduct(productId, skipCatMount = false) {
         const aEntries = allM.filter(([c]) => isMsAppCode(c));
         const isSpecialTitle = /(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(prod.title || "");
         const isAppDirect = isNonGameUtilityApp(prod, xEntries, aEntries);
-        prod.computed_tag = prod.edition_tag || (isAppDirect ? "APP" : (!isSpecialTitle ? "BASE_GAME" : ""));
+        const cleanEdTag = (String(prod.edition_tag || "").toUpperCase() === "APP" && !isAppDirect) ? "" : (prod.edition_tag || ""); prod.computed_tag = cleanEdTag || (isAppDirect ? "APP" : (!isSpecialTitle ? "BASE_GAME" : ""));
       }
     } else if (!res.ok) {
       main.innerHTML = `<p style="color:#f87171;">${t("errorLoad")}</p><a href="./" style="color:#4ade80; text-decoration:none; font-weight:600;">${t("backBtn")}</a>`;
@@ -2263,6 +2263,7 @@ async function init() {
 })();
 
 init();
+
 
 
 
