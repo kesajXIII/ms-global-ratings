@@ -1,4 +1,4 @@
-const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -23,7 +23,6 @@ if (!["pl", "en", "es", "zh", "ru"].includes(currentLang)) currentLang = "en";
 let allProducts = [];
 let searchQuery = "";
 let sortBy = "top_pop";
-let categoryFilter = "all";
 let categoryFilter = "all";
 let searchDebounceTimer = null;
 
@@ -443,35 +442,6 @@ function getEditionBadgeHtml(tag, isOverlay = true) {
     : `<span style="background:${bg}; color:${color}; border:1px solid ${border}; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(label)}</span>`;
 }
 
-function getEditionBadgeHtml(tag, isOverlay = true) {
-  if (!tag) return "";
-  const up = String(tag).toUpperCase();
-  let label = tag;
-  let bg = isOverlay ? "rgba(120,53,15,0.92)" : "#78350f";
-  let color = "#fde68a";
-  let border = "#f59e0b";
-
-  if (up === "DLC") {
-    label = t("tagDlc");
-    bg = isOverlay ? "rgba(88,28,135,0.92)" : "#581c87";
-    color = "#e9d5ff";
-    border = "#a855f7";
-  } else if (up === "CURRENCY") {
-    label = t("tagCurrency");
-    bg = isOverlay ? "rgba(133,77,14,0.94)" : "#854d0e";
-    color = "#fef08a";
-    border = "#eab308";
-  } else if (up === "BUNDLE") {
-    bg = isOverlay ? "rgba(30,58,138,0.92)" : "#1e3a8a";
-    color = "#bfdbfe";
-    border = "#3b82f6";
-  }
-
-  return isOverlay
-    ? `<span style="background:${bg}; color:${color}; border:1px solid ${border}; font-size:10px; font-weight:700; padding:2px 6px; border-radius:5px;">${escapeHtml(label)}</span>`
-    : `<span style="background:${bg}; color:${color}; border:1px solid ${border}; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(label)}</span>`;
-}
-
 function renderShell() {
   if (!document.querySelector('link[rel="icon"]')) {
     const link = document.createElement("link");
@@ -512,12 +482,6 @@ function renderShell() {
           <div id="controls-bar" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:720px; margin:0 auto;">
             <input id="search-input" type="text" value="${escapeHtml(searchQuery)}" placeholder="${t("searchPlaceholder")}"
               style="flex:1 1 320px; padding:11px 16px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; outline:none;" />
-            <select id="category-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
-              <option value="all" ${categoryFilter === "all" ? "selected" : ""}>${t("filterAll")}</option>
-              <option value="games" ${categoryFilter === "games" ? "selected" : ""}>${t("filterGames")}</option>
-              <option value="dlc" ${categoryFilter === "dlc" ? "selected" : ""}>${t("filterDlc")}</option>
-              <option value="currency" ${categoryFilter === "currency" ? "selected" : ""}>${t("filterCurrency")}</option>
-            </select>
             <select id="category-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
               <option value="all" ${categoryFilter === "all" ? "selected" : ""}>${t("filterAll")}</option>
               <option value="games" ${categoryFilter === "games" ? "selected" : ""}>${t("filterGames")}</option>
@@ -2237,6 +2201,7 @@ init();
     });
   };
 })();
+
 
 
 
