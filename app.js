@@ -306,9 +306,9 @@ const UTILITY_APP_KEYWORDS = [
 ];
 
 function isNonGameUtilityApp(prod, xboxEntries, appEntries) {
-  const hasXboxPlat = String(prod?.platform || "").toLowerCase().includes("xbox"); if (!hasXboxPlat && String(prod?.edition_tag || "").toUpperCase() === "APP") return true;
+  const hasXboxPlat = String(prod?.platform || "").toLowerCase().includes("xbox"); if (String(prod?.edition_tag || "").toUpperCase() === "APP") return true;
   const title = String(prod?.title || "").trim().toLowerCase();
-  if (title === "xbox" || title === "xbox accessories" || title === "xbox game bar") return true;
+  if (title === "xbox" || title === "xbox accessories" || title === "xbox game bar" || title === "xbox insider hub") return true;
   if (UTILITY_APP_KEYWORDS.some((kw) => new RegExp("(^|[^a-z0-9])" + kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)", "i").test(title))) return true;
   if (!hasXboxPlat && xboxEntries.length === 0 && appEntries.length > 0) return true;
   return false;
