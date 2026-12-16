@@ -1965,11 +1965,14 @@ async function init() {
         ball.title = "Złap i rzuć piłkę w stronę kafelków gier!";
         ball.innerHTML = "";
         ball.style.position = "fixed";
-        if (currentLoungerZone === "banner") {
+        const hdrEl = document.querySelector("header");
+        if (currentLoungerZone === "banner" && hdrEl) {
+          ball.style.position = "absolute";
           ball.style.top = (getBannerFloorTop() + 84) + "px";
           ball.style.bottom = "auto";
           ball.style.zIndex = "15";
         } else {
+          ball.style.position = "fixed";
           ball.style.bottom = "22px";
           ball.style.top = "auto";
           ball.style.zIndex = "125";
@@ -1981,7 +1984,11 @@ async function init() {
           ball.style.right = "max(132px, calc(50% - 635px))";
           ball.style.left = "auto";
         }
-        document.body.appendChild(ball);
+        if (currentLoungerZone === "banner" && hdrEl) {
+          hdrEl.appendChild(ball);
+        } else {
+          document.body.appendChild(ball);
+        }
 
         let dragging = false;
         let curBallX = 0, curBallY = 0;
@@ -1995,11 +2002,13 @@ async function init() {
           curBallX = rect.left;
           curBallY = rect.top;
           ball.style.position = "fixed";
+          ball.style.zIndex = "125";
           ball.style.bottom = "auto";
           ball.style.right = "auto";
           ball.style.left = curBallX + "px";
           ball.style.top = curBallY + "px";
           ball.style.animation = "none";
+          document.body.appendChild(ball);
         });
 
         function onWinMove(e) {
@@ -2283,17 +2292,22 @@ async function init() {
               mouse.style.left = Math.round(mouseInitX + (targetTouchMouseX - mouseInitX) * p) + "px";
               if (p < 1) { requestAnimationFrame(approachToPush); return; }
 
-              ballEl.style.position = "fixed";
-              if (isBannerZone) {
+              const hdrRoll = document.querySelector("header");
+              if (isBannerZone && hdrRoll) {
+                ballEl.style.position = "absolute";
                 ballEl.style.top = (getBannerFloorTop() + 84) + "px";
                 ballEl.style.bottom = "auto";
+                ballEl.style.zIndex = "15";
+                hdrRoll.appendChild(ballEl);
               } else {
+                ballEl.style.position = "fixed";
                 ballEl.style.bottom = "22px";
                 ballEl.style.top = "auto";
+                ballEl.style.zIndex = "125";
+                document.body.appendChild(ballEl);
               }
               ballEl.style.right = "auto";
               ballEl.style.left = Math.round(rollStartX) + "px";
-              ballEl.style.zIndex = actorZIndex;
               ballEl.style.animation = "none";
 
               function stepRoll(ts2) {
@@ -2386,8 +2400,17 @@ async function init() {
                 ballEl.style.transform = "rotate(" + Math.round(pf * 720) + "deg)";
                 if (pf < 1) { requestAnimationFrame(flyToBanner); return; }
 
+                const hdrTarget = document.querySelector("header");
+                if (targetZone === "banner" && hdrTarget) {
+                  ballEl.style.position = "absolute";
+                  ballEl.style.zIndex = "15";
+                  hdrTarget.appendChild(ballEl);
+                } else {
+                  ballEl.style.position = "fixed";
+                  ballEl.style.zIndex = "125";
+                  document.body.appendChild(ballEl);
+                }
                 ballEl.style.left = Math.round(targetBannerX) + "px";
-                ballEl.style.zIndex = (targetZone === "banner") ? "15" : "125";
                 ballEl.style.top = Math.round(targetBannerY) + "px";
                 ballEl.style.transform = "none";
                 ballEl.style.animation = "xboxBallPulse 2.2s ease-in-out infinite";
@@ -2450,6 +2473,7 @@ async function init() {
               ballEl.style.animation = "none";
 
               ballEl.style.zIndex = "125";
+              document.body.appendChild(ballEl);
               launchBallAcrossTiles(ballEl, bx, by);
 
               setTimeout(() => {
