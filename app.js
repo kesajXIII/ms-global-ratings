@@ -1246,7 +1246,7 @@ async function openProduct(productId, skipCatMount = false) {
     if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat("thumbUp", "review");
   });
 
-  if (!skipCatMount && typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
+  if (!skipCatMount && typeof window.mountHubCyberCat === "function") window.mountHubCyberCat(null, "detail");
 }
 
 async function route() {
@@ -1712,6 +1712,10 @@ async function init() {
 
     const existingCat = document.getElementById("hub-cyber-cat");
     if (existingCat) {
+      // Jeśli kot już działa na stronie głównej, nie przerywamy jego scenki przy odświeżeniu listy
+      if (mode !== "detail" && existingCat.dataset.activeMode === "list") {
+        return;
+      }
       if (mode === "detail" && existingCat.dataset.leavingToDetail !== "1") {
         existingCat.dataset.leavingToDetail = "1";
         if (window._hubCatAnimTimer) clearTimeout(window._hubCatAnimTimer);
@@ -1745,6 +1749,9 @@ async function init() {
       existingCat.remove();
     }
 
+    const target = findAnchorAndReaction(mode);
+    if (!target) return;
+
     if (mode !== "reset" && existingCat && (isScoutZipperActive || isTilePatrolActive) && target.hubMode === "playground") {
       return;
     }
@@ -1762,6 +1769,7 @@ async function init() {
 
     const catEl = document.createElement("div");
     catEl.id = "hub-cyber-cat";
+    catEl.dataset.activeMode = mode || "list";
     catEl.style.zIndex = "25";
     catEl.title = "Mrau! Rzuć mi neonową piłkę Xboxa!";
 
@@ -2532,22 +2540,7 @@ async function init() {
         el.style.opacity = "1";
       }
 
-      function animateCatZipperPortal(portalEl, openMode, onDone) {
-        const seq = openMode ? [0, 1, 2, 3] : [3, 2, 1, 0];
-        let step = 0;
-        function next() {
-          if (!document.body.contains(portalEl)) return;
-          const w = parseFloat(portalEl.style.width) || 84;
-          portalEl.style.backgroundPosition = "-" + (seq[step] * w) + "px 0px";
-          step++;
-          if (step >= seq.length) {
-            if (onDone) onDone();
-            return;
-          }
-          setTimeout(next, 95);
-        }
-        next();
-      }
+      
 
       function closeLoungerIntoXboxPortal(onFinished) {
         const isLeft = (currentScoutSide === "left");
