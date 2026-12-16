@@ -1946,6 +1946,7 @@ async function init() {
             ball.style.left = "4px";
             ball.style.right = "auto";
           }
+          ball.style.zIndex = "20";
           ball.style.animation = "xboxBallPulse 1.6s ease-in-out infinite";
           finalCard.appendChild(ball);
 
