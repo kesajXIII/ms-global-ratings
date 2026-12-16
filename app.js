@@ -65,7 +65,7 @@ const I18N = {
     noReviews: "Brak jeszcze opinii społeczności. Bądź pierwszy!",
     altEdition: "ALT EDITION", tagBaseGame: "BAZOWA GRA", tagApp: "APLIKACJA", tagDlc: "DLC", tagCurrency: "WALUTA", filterAll: "Wszystkie", filterGames: "Gry", filterDlc: "DLC / Dodatki", filterCurrency: "Waluta / Punkty", filterApps: "Aplikacje",
     errorLoad: "Nie udało się załadować danych. Spróbuj ponownie później.",
-    errorReview: "Nie udało się dodać opinii. Spróbuj ponownie."
+    errorReview: "Nie udało się dodać opinii. Spróbuj ponownie.", tvNewLabel: "OSTATNIO W BAZIE", tvStatsTitle: "STATYSTYKI BAZY", tvItems: "pozycji", tvTotalVotes: "ocen", tvPrevHint: "Poprzednia gra (◀)", tvNextHint: "Następna gra (▶)", tvNewLabel: "OSTATNIO W BAZIE", tvStatsTitle: "STATYSTYKI BAZY", tvItems: "pozycji", tvTotalVotes: "ocen", tvPrevHint: "Poprzednia gra (◀)", tvNextHint: "Następna gra (▶)"
   },
   en: {
     title: "MS & Xbox Global Ratings",
@@ -104,7 +104,7 @@ const I18N = {
     noReviews: "No community reviews yet. Be the first!",
     altEdition: "ALT EDITION", tagBaseGame: "BASE GAME", tagApp: "APP", tagDlc: "DLC", tagCurrency: "CURRENCY", filterAll: "All types", filterGames: "Games", filterDlc: "DLC / Add-ons", filterCurrency: "Currency / Points", filterApps: "Apps",
     errorLoad: "Failed to load data. Please try again later.",
-    errorReview: "Failed to submit review. Please try again."
+    errorReview: "Failed to submit review. Please try again.", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)"
   },
   es: {
     title: "MS & Xbox Global Ratings",
@@ -143,7 +143,7 @@ const I18N = {
     noReviews: "Aún no hay reseñas. ¡Sé el primero!",
     altEdition: "ALT EDITION", tagBaseGame: "JUEGO BASE", tagApp: "APLICACIÓN", tagDlc: "DLC", tagCurrency: "MONEDA", filterAll: "Todos", filterGames: "Juegos", filterDlc: "DLC / Complementos", filterCurrency: "Moneda / Puntos", filterApps: "Aplicaciones",
     errorLoad: "No se pudieron cargar los datos. Inténtalo más tarde.",
-    errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo."
+    errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo.", tvNewLabel: "ÚLTIMO EN BASE", tvStatsTitle: "ESTADÍSTICAS", tvItems: "entradas", tvTotalVotes: "votos", tvPrevHint: "Anterior (◀)", tvNextHint: "Siguiente (▶)", tvNewLabel: "ÚLTIMO EN BASE", tvStatsTitle: "ESTADÍSTICAS", tvItems: "entradas", tvTotalVotes: "votos", tvPrevHint: "Anterior (◀)", tvNextHint: "Siguiente (▶)"
   },
   zh: {
     title: "MS & Xbox Global Ratings",
@@ -182,7 +182,7 @@ const I18N = {
     noReviews: "暂无评论，快来抢沙发！",
     altEdition: "ALT EDITION", tagBaseGame: "本体游戏", tagApp: "应用", tagDlc: "DLC", tagCurrency: "游戏货币", filterAll: "全部类型", filterGames: "完整游戏", filterDlc: "DLC / 扩展包", filterCurrency: "货币 / 点数", filterApps: "应用软件",
     errorLoad: "加载数据失败，请稍后重试。",
-    errorReview: "提交评论失败，请重试。"
+    errorReview: "提交评论失败，请重试。", tvNewLabel: "最新收录", tvStatsTitle: "数据库统计", tvItems: "款内容", tvTotalVotes: "条评分", tvPrevHint: "上一款 (◀)", tvNextHint: "下一款 (▶)", tvNewLabel: "最新收录", tvStatsTitle: "数据库统计", tvItems: "款内容", tvTotalVotes: "条评分", tvPrevHint: "上一款 (◀)", tvNextHint: "下一款 (▶)"
   },
   ru: {
     title: "MS & Xbox Global Ratings",
@@ -221,7 +221,7 @@ const I18N = {
     noReviews: "Отзывов пока нет. Будьте первым!",
     altEdition: "ALT EDITION", tagBaseGame: "ИГРА", tagApp: "ПРИЛОЖЕНИЕ", tagDlc: "DLC", tagCurrency: "ВАЛЮТА", filterAll: "Все типы", filterGames: "Игры", filterDlc: "DLC / Дополнения", filterCurrency: "Валюта / Очки", filterApps: "Приложения",
     errorLoad: "Не удалось загрузить данные. Попробуйте позже.",
-    errorReview: "Не удалось отправить отзыв. Попробуйте снова."
+    errorReview: "Не удалось отправить отзыв. Попробуйте снова.", tvNewLabel: "НОВОЕ В БАЗЕ", tvStatsTitle: "СТАТИСТИКА БАЗЫ", tvItems: "позиций", tvTotalVotes: "оценок", tvPrevHint: "Предыдущая (◀)", tvNextHint: "Следующая (▶)", tvNewLabel: "НОВОЕ В БАЗЕ", tvStatsTitle: "СТАТИСТИКА БАЗЫ", tvItems: "позиций", tvTotalVotes: "оценок", tvPrevHint: "Предыдущая (◀)", tvNextHint: "Следующая (▶)"
   }
 };
 
@@ -478,6 +478,70 @@ function getEditionBadgeHtml(tag, isOverlay = true) {
     : `<span style="background:${bg}; color:${color}; border:1px solid ${border}; padding:2px 8px; border-radius:5px; font-weight:700;">${escapeHtml(label)}</span>`;
 }
 
+let tvCurrentIndex = 0;
+let tvAutoRotateTimer = null;
+let tvIntroPlayed = false;
+
+function getLatestTvProducts() {
+  if (!allProducts || !allProducts.length) return [];
+  return [...allProducts]
+    .sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0))
+    .slice(0, 8);
+}
+
+function getDatabaseTotals() {
+  let totalItems = allProducts.length;
+  let totalVotes = 0;
+  allProducts.forEach((p) => {
+    totalVotes += Number(p.ms_total_votes || 0);
+  });
+  return { totalItems, totalVotes };
+}
+
+function updateXboxTvScreen(stepDelta = 0, flashStatic = true) {
+  const latest = getLatestTvProducts();
+  const screenLink = document.getElementById("hub-tv-screen-link");
+  const statsBox = document.getElementById("hub-tv-stats-box");
+  if (!screenLink) return;
+
+  const totals = getDatabaseTotals();
+  if (statsBox) {
+    statsBox.innerHTML = `
+      <div style="font-size:10px; font-weight:700; letter-spacing:0.5px; color:#4ade80; text-transform:uppercase; margin-bottom:6px; text-align:center;">📡 ${t("tvStatsTitle")}</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="background:rgba(6,78,59,0.45); border:1px solid #15803d; padding:4px 8px; border-radius:7px; font-size:11.5px; color:#ecfdf5; white-space:nowrap; text-align:center;">
+          🎮 <strong style="color:#4ade80; font-size:13px;">${formatVotes(totals.totalItems)}</strong> ${t("tvItems")}
+        </div>
+        <div style="background:rgba(30,58,138,0.45); border:1px solid #2563eb; padding:4px 8px; border-radius:7px; font-size:11.5px; color:#eff6ff; white-space:nowrap; text-align:center;">
+          🌍 <strong style="color:#facc15; font-size:13px;">${formatVotes(totals.totalVotes)}</strong> ${t("tvTotalVotes")}
+        </div>
+      </div>
+    `;
+  }
+
+  if (!latest.length) return;
+  tvCurrentIndex = (tvCurrentIndex + stepDelta + latest.length) % latest.length;
+  const item = latest[tvCurrentIndex];
+  const scoreStr = item.ms_global_score != null && item.ms_global_score > 0 ? Number(item.ms_global_score).toFixed(1) + " ★" : "— ★";
+  const img = item.image_url || item.cover_url || "";
+
+  if (flashStatic) {
+    screenLink.style.opacity = "0.25";
+    setTimeout(() => { if (screenLink) screenLink.style.opacity = "1"; }, 120);
+  }
+
+  screenLink.href = "?id=" + encodeURIComponent(item.id);
+  screenLink.dataset.pid = item.id;
+  screenLink.title = (item.title || item.id) + " (" + scoreStr + ")";
+  screenLink.innerHTML = `
+    ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(item.title || "")}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:1;" />` : ""}
+    <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:flex-start; padding:5px 6px;">
+      <span style="background:rgba(6, 78, 59, 0.92); border:1px solid #22c55e; color:#dcfce7; font-size:10px; font-weight:800; padding:1px 6px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.85);">${tvCurrentIndex + 1}/${latest.length}</span>
+      <span style="background:rgba(10, 14, 18, 0.9); border:1px solid #facc15; color:#facc15; font-weight:900; font-size:13px; line-height:1.15; padding:2px 7px; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.9);">${scoreStr}</span>
+    </div>
+  `;
+}
+
 function renderShell() {
   if (!document.querySelector('link[rel="icon"]')) {
     const link = document.createElement("link");
@@ -495,50 +559,75 @@ function renderShell() {
 
   document.body.style.cssText = "margin:0; font-family:Segoe UI, system-ui, sans-serif; background:#111418; color:#f3f4f6;";
   document.body.innerHTML = `
-    <header style="background:linear-gradient(rgba(7, 25, 12, 0.25), rgba(7, 25, 12, 0.35)), url('banner.jpg') center/100% 100% no-repeat; padding:28px 20px 32px; border-bottom:1px solid #1f2937; position:sticky; top:0; z-index:100; box-shadow:0 8px 24px rgba(0,0,0,0.65);">
+    <header style="background:linear-gradient(rgba(7, 25, 12, 0.30), rgba(7, 25, 12, 0.42)), url('banner.jpg') center/100% 100% no-repeat; padding:14px 20px 18px; border-bottom:1px solid #1f2937; position:sticky; top:0; z-index:100; box-shadow:0 8px 24px rgba(0,0,0,0.65);">
       <div style="max-width:1100px; margin:0 auto; position:relative;">
-        <div style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:12px;">
-          <a href="${EXT_STORE_URL}" target="_blank" style="background:rgba(7, 41, 7, 0.9); color:#facc15; border:1px solid #facc15; padding:6px 12px; border-radius:8px; text-decoration:none; font-size:13px; font-weight:600;">
-            ${t("installBtn")}
-          </a>
-          <select id="lang-select" style="background:rgba(7, 41, 7, 0.9); color:#fff; border:1px solid #4ade80; padding:6px 10px; border-radius:8px; font-size:13px; cursor:pointer;">
-            <option value="pl" ${currentLang === "pl" ? "selected" : ""}>PL Polski</option>
-            <option value="en" ${currentLang === "en" ? "selected" : ""}>EN English</option>
-            <option value="es" ${currentLang === "es" ? "selected" : ""}>ES Español</option>
-            <option value="zh" ${currentLang === "zh" ? "selected" : ""}>ZH 中文</option>
-            <option value="ru" ${currentLang === "ru" ? "selected" : ""}>RU Русский</option>
-          </select>
-        </div>
-        <div style="text-align:center;">
-          <h1 style="margin:0 0 8px; font-size:28px; color:#fff; display:flex; align-items:center; justify-content:center; gap:12px;">
-            <img src="logo.jpg" alt="Logo" style="width:36px; height:36px; border-radius:8px; object-fit:cover; box-shadow:0 2px 8px rgba(0,0,0,0.5);" />
-            <span>${t("title")}</span>
-          </h1>
-          <p style="margin:0 auto 20px; max-width:650px; color:#d1fae5; font-size:14px;">${t("subtitle")}</p>
-          <div id="controls-bar" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:720px; margin:0 auto;">
-            <input id="search-input" type="text" value="${escapeHtml(searchQuery)}" placeholder="${t("searchPlaceholder")}"
-              style="flex:1 1 320px; padding:11px 16px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; outline:none;" />
-            <select id="category-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
-              <option value="all" ${categoryFilter === "all" ? "selected" : ""}>${t("filterAll")}</option>
-              <option value="games" ${categoryFilter === "games" ? "selected" : ""}>${t("filterGames")}</option>
-              <option value="dlc" ${categoryFilter === "dlc" ? "selected" : ""}>${t("filterDlc")}</option>
-              <option value="currency" ${categoryFilter === "currency" ? "selected" : ""}>${t("filterCurrency")}</option>
-              <option value="apps" ${categoryFilter === "apps" ? "selected" : ""}>${t("filterApps")}</option>
-            </select>
-            <select id="sort-select" style="padding:11px 14px; border-radius:10px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:14px; cursor:pointer;">
-              <option value="top_pop" ${sortBy === "top_pop" ? "selected" : ""}>${t("sortTopPop")}</option>
-              <option value="low_pop" ${sortBy === "low_pop" ? "selected" : ""}>${t("sortLowPop")}</option>
-              <option value="rating" ${sortBy === "rating" ? "selected" : ""}>${t("sortRating")}</option>
-              <option value="newest" ${sortBy === "newest" ? "selected" : ""}>${t("sortNewest")}</option>
-              <option value="votes" ${sortBy === "votes" ? "selected" : ""}>${t("sortVotes")}</option>
-              <option value="az" ${sortBy === "az" ? "selected" : ""}>${t("sortAZ")}</option>
-              <option value="za" ${sortBy === "za" ? "selected" : ""}>${t("sortZA")}</option>
-            </select>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+          
+          <div style="flex:1 1 560px; max-width:635px; min-width:300px; text-align:left;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <h1 style="margin:0; font-size:22px; color:#fff; display:flex; align-items:center; gap:10px;">
+                <img src="logo.jpg" alt="Logo" style="width:30px; height:30px; border-radius:7px; object-fit:cover; box-shadow:0 2px 8px rgba(0,0,0,0.5);" />
+                <span>${t("title")}</span>
+              </h1>
+              <div style="display:flex; gap:8px;">
+                <a href="${EXT_STORE_URL}" target="_blank" style="background:rgba(7, 41, 7, 0.9); color:#facc15; border:1px solid #facc15; padding:4px 10px; border-radius:7px; text-decoration:none; font-size:12px; font-weight:600;">
+                  ${t("installBtn")}
+                </a>
+                <select id="lang-select" style="background:rgba(7, 41, 7, 0.9); color:#fff; border:1px solid #4ade80; padding:4px 8px; border-radius:7px; font-size:12px; cursor:pointer;">
+                  <option value="pl" ${currentLang === "pl" ? "selected" : ""}>PL Polski</option>
+                  <option value="en" ${currentLang === "en" ? "selected" : ""}>EN English</option>
+                  <option value="es" ${currentLang === "es" ? "selected" : ""}>ES Español</option>
+                  <option value="zh" ${currentLang === "zh" ? "selected" : ""}>ZH 中文</option>
+                  <option value="ru" ${currentLang === "ru" ? "selected" : ""}>RU Русский</option>
+                </select>
+              </div>
+            </div>
+
+            <p style="margin:0 0 10px; color:#d1fae5; font-size:12.5px; line-height:1.35;">${t("subtitle")}</p>
+
+            <div id="controls-bar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <input id="search-input" type="text" value="${escapeHtml(searchQuery)}" placeholder="${t("searchPlaceholder")}"
+                style="flex:1 1 220px; padding:8px 12px; border-radius:8px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:13px; outline:none;" />
+              <select id="category-select" style="padding:8px 10px; border-radius:8px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:13px; cursor:pointer;">
+                <option value="all" ${categoryFilter === "all" ? "selected" : ""}>${t("filterAll")}</option>
+                <option value="games" ${categoryFilter === "games" ? "selected" : ""}>${t("filterGames")}</option>
+                <option value="dlc" ${categoryFilter === "dlc" ? "selected" : ""}>${t("filterDlc")}</option>
+                <option value="currency" ${categoryFilter === "currency" ? "selected" : ""}>${t("filterCurrency")}</option>
+                <option value="apps" ${categoryFilter === "apps" ? "selected" : ""}>${t("filterApps")}</option>
+              </select>
+              <select id="sort-select" style="padding:8px 10px; border-radius:8px; border:1px solid #374151; background:rgba(17, 24, 39, 0.92); color:#fff; font-size:13px; cursor:pointer;">
+                <option value="top_pop" ${sortBy === "top_pop" ? "selected" : ""}>${t("sortTopPop")}</option>
+                <option value="low_pop" ${sortBy === "low_pop" ? "selected" : ""}>${t("sortLowPop")}</option>
+                <option value="rating" ${sortBy === "rating" ? "selected" : ""}>${t("sortRating")}</option>
+                <option value="newest" ${sortBy === "newest" ? "selected" : ""}>${t("sortNewest")}</option>
+                <option value="votes" ${sortBy === "votes" ? "selected" : ""}>${t("sortVotes")}</option>
+                <option value="az" ${sortBy === "az" ? "selected" : ""}>${t("sortAZ")}</option>
+                <option value="za" ${sortBy === "za" ? "selected" : ""}>${t("sortZA")}</option>
+              </select>
+            </div>
           </div>
+
+          <div id="hub-tv-station-wrap" style="display:flex; align-items:center; gap:14px; position:relative; flex-shrink:0;">
+            <div id="hub-tv-console-box" style="position:relative; width:246px; height:150px; flex-shrink:0; user-select:none;">
+              <div style="position:absolute; left:14px; top:-11px; z-index:25; background:rgba(6, 78, 59, 0.96); border:1px solid #4ade80; color:#dcfce7; font-size:9.5px; font-weight:800; letter-spacing:0.5px; padding:2px 8px; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.85); pointer-events:none; white-space:nowrap;">
+                🕒 ${t("tvNewLabel")}
+              </div>
+              <img src="hub-tv-xbox.png" alt="Xbox TV" style="width:246px; height:150px; display:block; pointer-events:none; filter:drop-shadow(0 6px 14px rgba(0,0,0,0.75));" />
+              <a id="hub-tv-screen-link" href="./" style="position:absolute; left:9px; top:10px; width:152px; height:89px; border-radius:4px; overflow:hidden; text-decoration:none; transition:opacity 0.14s ease; display:block; background:#090d11;"></a>
+              <div id="hub-tv-pad-desk" style="position:absolute; left:32px; bottom:-24px; width:106px; height:68px; z-index:20; pointer-events:none; transition:opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);">
+                <img src="hub-xbox-pad.png" alt="Xbox Controller" style="width:106px; height:68px; display:block; pointer-events:none; filter:drop-shadow(0 5px 10px rgba(0,0,0,0.85));" />
+                <button id="hub-pad-prev" type="button" title="${t("tvPrevHint")}" style="opacity:0; transition:opacity 0.2s; position:absolute; left:4px; top:14px; width:42px; height:40px; background:transparent; border:none; cursor:pointer; border-radius:50%; color:rgba(74,222,128,0.85); font-size:12px; font-weight:900; text-shadow:0 0 6px #000;">◀</button>
+                <button id="hub-pad-next" type="button" title="${t("tvNextHint")}" style="opacity:0; transition:opacity 0.2s; position:absolute; right:4px; top:14px; width:42px; height:40px; background:transparent; border:none; cursor:pointer; border-radius:50%; color:rgba(74,222,128,0.85); font-size:12px; font-weight:900; text-shadow:0 0 6px #000;">▶</button>
+              </div>
+            </div>
+
+            <div id="hub-tv-stats-box" style="background:rgba(13, 18, 24, 0.88); border:1px solid #26323d; border-radius:12px; padding:8px 10px; width:146px; box-sizing:border-box; flex-shrink:0; box-shadow:0 6px 16px rgba(0,0,0,0.5);"></div>
+          </div>
+
         </div>
       </div>
     </header>
-    <main id="app-main" style="max-width:1100px; margin:28px auto; padding:0 20px 60px;">
+    <main id="app-main" style="max-width:1100px; margin:22px auto; padding:0 20px 60px;">
       <p style="color:#9ca3af;">${t("loading")}</p>
     </main>
     <div id="hover-tooltip" style="display:none; position:fixed; z-index:9999; background:#181d23; color:#f9fafb; border:1px solid #374151; border-radius:12px; padding:12px 14px; box-shadow:0 12px 28px rgba(0,0,0,0.75); font-size:12px; pointer-events:none; min-width:210px; max-width:290px;"></div>
@@ -549,6 +638,15 @@ function renderShell() {
     safeStorageSet("msgr_lang", currentLang);
     recomputeComputedTags();
     renderShell();
+    updateXboxTvScreen(0, false);
+    if (tvIntroPlayed) {
+      const pd = document.getElementById("hub-tv-pad-desk");
+      const pp = document.getElementById("hub-pad-prev");
+      const pn = document.getElementById("hub-pad-next");
+      if (pd) { pd.style.opacity = "1"; pd.style.pointerEvents = "auto"; }
+      if (pp) pp.style.opacity = "1";
+      if (pn) pn.style.opacity = "1";
+    }
     await route();
     if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat(null, "reset");
   });
@@ -570,6 +668,44 @@ function renderShell() {
     categoryFilter = e.target.value;
     renderGrid();
   });
+
+  const padPrevBtn = document.getElementById("hub-pad-prev");
+  const padNextBtn = document.getElementById("hub-pad-next");
+  const padDesk = document.getElementById("hub-tv-pad-desk");
+  const tvScreenLink = document.getElementById("hub-tv-screen-link");
+
+  if (padPrevBtn) {
+    padPrevBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (padDesk) {
+        padDesk.style.transform = "scale(0.95) rotate(-3deg)";
+        setTimeout(() => { if (padDesk) padDesk.style.transform = "none"; }, 140);
+      }
+      updateXboxTvScreen(-1, true);
+    });
+  }
+  if (padNextBtn) {
+    padNextBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (padDesk) {
+        padDesk.style.transform = "scale(0.95) rotate(3deg)";
+        setTimeout(() => { if (padDesk) padDesk.style.transform = "none"; }, 140);
+      }
+      updateXboxTvScreen(1, true);
+    });
+  }
+  if (tvScreenLink) {
+    tvScreenLink.addEventListener("click", (e) => {
+      const pid = tvScreenLink.dataset.pid;
+      if (pid) {
+        e.preventDefault();
+        history.pushState(null, "", "?id=" + encodeURIComponent(pid));
+        openProduct(pid);
+      }
+    });
+  }
+
+
 }
 
 function normalizeProductStats(p) {
@@ -623,6 +759,7 @@ async function loadProducts() {
   allProducts = data.map(normalizeProductStats);
 
   recomputeComputedTags();
+  updateXboxTvScreen(0, false);
   return true;
 }
 
@@ -1144,6 +1281,7 @@ async function init() {
   let catAnimTimer = null;
   let ballAnimFrame = null;
   let isScoutZipperActive = false;
+  let isTvIntroActive = false;
   let isTilePatrolActive = false;
   let currentScoutSide = "right";
   let tileVisitsCount = 0;
@@ -1157,13 +1295,61 @@ async function init() {
   const SCALE = 0.55;
 
   const CAT_STATES = {
+    tvPortal: {
+      dx: 0, dy: 0,
+      file: "cat-tv-portal.png",
+      frameW: 140, frameH: 150, frames: 4,
+      cssClass: "",
+      sequence: [0, 1, 2, 3],
+      durations: [260, 280, 310, 360]
+    },
+    tvPortalClose: {
+      dx: 0, dy: 0,
+      file: "cat-tv-portal.png",
+      frameW: 140, frameH: 150, frames: 4,
+      cssClass: "",
+      sequence: [3, 2, 1, 0],
+      durations: [280, 270, 260, 260]
+    },
+    tvShockStand: {
+      dx: 0, dy: 0,
+      file: "cat-tv-shock.png",
+      frameW: 140, frameH: 140, frames: 3,
+      cssClass: "",
+      sequence: [0, 1, 2, 1],
+      durations: [260, 480, 520, 420]
+    },
+    tvWalk: {
+      dx: 0, dy: 0,
+      file: "cat-tv-walk.png",
+      frameW: 140, frameH: 140, frames: 3,
+      cssClass: "",
+      sequence: [0, 1, 2, 1],
+      durations: [160, 160, 160, 160]
+    },
+    tvGamepad: {
+      dx: 0, dy: 0,
+      file: "cat-tv-gamepad.png",
+      frameW: 140, frameH: 140, frames: 4,
+      cssClass: "",
+      sequence: [0, 1, 2, 3, 2],
+      durations: [280, 260, 280, 320, 260]
+    },
+    tvPutdown: {
+      dx: 0, dy: 0,
+      file: "cat-tv-putdown.png",
+      frameW: 160, frameH: 140, frames: 2,
+      cssClass: "",
+      sequence: [0, 1],
+      durations: [350, 450]
+    },
     loungerAlert: {
       dx: 0, dy: 0,
-      file: "cat-lounger-alert.png",
-      frameW: 190, frameH: 180, frames: 3,
+      file: "cat-hub-scene.png",
+      frameW: 190, frameH: 180, frames: 6,
       cssClass: "",
-      sequence: [0, 1, 1, 2],
-      durations: [360, 480, 480, 380]
+      sequence: [3, 5, 3, 5],
+      durations: [260, 320, 260, 340]
     },
     ballJuggle: {
       dx: 0, dy: 0,
@@ -1232,26 +1418,26 @@ async function init() {
     sceneOpen: {
       dx: 0, dy: 0,
       file: "cat-hub-scene.png",
-      frameW: 190, frameH: 180, frames: 8,
+      frameW: 190, frameH: 180, frames: 6,
       cssClass: "",
-      sequence: [0, 1, 2, 3, 4],
-      durations: [95, 105, 130, 150, 165]
+      sequence: [0, 1, 2, 3],
+      durations: [240, 270, 300, 340]
     },
     sceneChill: {
       dx: 0, dy: 0,
       file: "cat-hub-scene.png",
-      frameW: 190, frameH: 180, frames: 8,
+      frameW: 190, frameH: 180, frames: 6,
       cssClass: "",
-      sequence: [5, 6, 5, 6],
-      durations: [1600, 1800, 1500, 1900]
+      sequence: [3, 4, 3, 4],
+      durations: [1500, 1600, 1400, 1800]
     },
     sceneClose: {
       dx: 0, dy: 0,
       file: "cat-hub-scene.png",
-      frameW: 190, frameH: 180, frames: 8,
+      frameW: 190, frameH: 180, frames: 6,
       cssClass: "",
-      sequence: [7, 3, 2, 1, 0],
-      durations: [155, 130, 110, 95, 95]
+      sequence: [5, 1, 0],
+      durations: [320, 260, 250]
     },
     peek: {
       dx: 0, dy: 0,
@@ -1487,31 +1673,86 @@ async function init() {
 
     if (existingCat && isScoutZipperActive && target.hubMode !== "playground") {
       removeXboxBall();
+      const wasTvIntro = isTvIntroActive;
       isScoutZipperActive = false;
+      isTvIntroActive = false;
       isTilePatrolActive = false;
-      const cfg = CAT_STATES.sceneClose;
-      const w = Math.round(cfg.frameW * 0.65);
-      const h = Math.round(cfg.frameH * 0.65);
-      existingCat.className = "";
-      existingCat.style.width = w + "px";
-      existingCat.style.height = h + "px";
-      existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
-      existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
-      let step = 0;
-      function closeNext() {
-        if (!document.body.contains(existingCat)) return;
-        const fIdx = cfg.sequence[step];
-        existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
-        const d = cfg.durations[step];
-        step++;
-        if (step >= cfg.sequence.length) {
-          existingCat.remove();
-          window.mountHubCyberCat(customReaction, mode);
-          return;
+
+      function runHelperSprite(stateName, scaleVal, loopOnce, onDone) {
+        clearTimeout(catAnimTimer);
+        const cfg = CAT_STATES[stateName];
+        if (!cfg || !document.body.contains(existingCat)) return;
+        const w = Math.round(cfg.frameW * scaleVal);
+        const h = Math.round(cfg.frameH * scaleVal);
+        existingCat.className = "";
+        existingCat.style.width = w + "px";
+        existingCat.style.height = h + "px";
+        existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
+        existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
+        let step = 0;
+        function tick() {
+          if (!document.body.contains(existingCat)) return;
+          const fIdx = cfg.sequence[step];
+          existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
+          const d = cfg.durations[step];
+          step++;
+          if (step >= cfg.sequence.length) {
+            if (loopOnce) {
+              if (onDone) onDone();
+              return;
+            }
+            step = 0;
+          }
+          catAnimTimer = setTimeout(tick, d);
         }
-        catAnimTimer = setTimeout(closeNext, d);
+        tick();
       }
-      closeNext();
+
+      if (wasTvIntro) {
+        const tvBox = document.getElementById("hub-tv-console-box");
+        const tvRect = tvBox ? tvBox.getBoundingClientRect() : null;
+        const startX = parseFloat(existingCat.style.left) || (tvRect ? tvRect.left + 46 : 400);
+        const startY = parseFloat(existingCat.style.top) || (tvRect ? tvRect.bottom - 86 : 80);
+        const exitX = tvRect ? Math.max(12, Math.round(tvRect.left - 78)) : Math.max(12, startX - 95);
+        const exitY = tvRect ? Math.round(tvRect.bottom - 94) : startY;
+
+        runHelperSprite("tvPutdown", 0.68, true, () => {
+          const pd = document.getElementById("hub-tv-pad-desk");
+          const pp = document.getElementById("hub-pad-prev");
+          const pn = document.getElementById("hub-pad-next");
+          if (pd) { pd.style.display = "block"; pd.style.zIndex = "30"; pd.style.transform = "translateY(0px) scale(1)"; pd.style.opacity = "1"; pd.style.pointerEvents = "auto"; }
+          if (pp) pp.style.opacity = "1";
+          if (pn) pn.style.opacity = "1";
+
+          existingCat.style.transform = "scaleX(-1)";
+          runHelperSprite("tvWalk", 0.68, false);
+
+          let tWalk = null;
+          function stepExitWalk(ts) {
+            if (!document.body.contains(existingCat)) return;
+            if (!tWalk) tWalk = ts;
+            const p = Math.min(1, (ts - tWalk) / 480);
+            existingCat.style.left = Math.round(startX + (exitX - startX) * p) + "px";
+            existingCat.style.top = Math.round(startY + (exitY - startY) * p) + "px";
+            if (p < 1) {
+              requestAnimationFrame(stepExitWalk);
+              return;
+            }
+            existingCat.style.transform = "none";
+            runHelperSprite("tvPortalClose", 0.68, true, () => {
+              existingCat.remove();
+              window.mountHubCyberCat(customReaction, mode);
+            });
+          }
+          requestAnimationFrame(stepExitWalk);
+        });
+        return;
+      }
+
+      runHelperSprite("sceneClose", 0.65, true, () => {
+        existingCat.remove();
+        window.mountHubCyberCat(customReaction, mode);
+      });
       return;
     }
 
@@ -1660,8 +1901,7 @@ async function init() {
               const cardCenterX = fr.left + fr.width / 2;
               const catCenterX = catRect.left + catRect.width / 2;
               catEl.style.transform = (cardCenterX >= catCenterX) ? "none" : "scaleX(-1)";
-              playSprite("loungerAlert", 0.65, false);
-            }
+                          }
           }
 
           const duration = stepData.isBounce ? 210 : (hopIdx === 0 ? 320 : 280);
@@ -1727,9 +1967,11 @@ async function init() {
         if (currentLoungerZone === "banner") {
           ball.style.top = (getBannerFloorTop() + 84) + "px";
           ball.style.bottom = "auto";
+          ball.style.zIndex = "15";
         } else {
           ball.style.bottom = "22px";
           ball.style.top = "auto";
+          ball.style.zIndex = "125";
         }
         if (side === "left") {
           ball.style.left = "max(132px, calc(50% - 635px))";
@@ -1780,21 +2022,20 @@ async function init() {
       }
 
       function wakeUpAndHuntBall() {
+        if (isTvIntroActive) return;
         clearTimeout(catFlowTimer);
         clearTimeout(catBoredTimer);
         clearTimeout(catAnimTimer);
 
         if (isScoutZipperActive) {
           isScoutZipperActive = false;
-          playSprite("loungerAlert", 0.65, true, () => {
-            playSprite("sceneClose", 0.65, true, () => {
+          playSprite("sceneClose", 0.65, true, () => {
               catEl.style.display = "none";
               isTilePatrolActive = true;
               tileVisitsCount = 0;
               lastEdgeKey = "";
               maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 3);
               catFlowTimer = setTimeout(huntNextTile, 450);
-            });
           });
         } else {
           isTilePatrolActive = true;
@@ -1954,6 +2195,7 @@ async function init() {
         if (isBannerZone) { if (!bannerPrankBag.length) { bannerPrankBag = ["rollHorizontal", "kickVertical", "tiles"].sort(() => Math.random() - 0.5); } actionType = bannerPrankBag.pop(); } else { if (!bottomPrankBag.length) { bottomPrankBag = ["rollHorizontal", "kickVertical", "tiles"].sort(() => Math.random() - 0.5); } actionType = bottomPrankBag.pop(); }
 
         const actorBottomStyle = isBannerZone ? "auto" : "16px";
+        const actorZIndex = isBannerZone ? "15" : "125";
         const actorTopStyle = isBannerZone ? (getBannerFloorTop() + 54) + "px" : "auto";
         const mouseTopStyle = isBannerZone ? (getBannerFloorTop() + 44) + "px" : "auto";
         const mouseBottomStyle = isBannerZone ? "auto" : "14px";
@@ -1968,6 +2210,7 @@ async function init() {
         portal1.style.bottom = actorBottomStyle;
         portal1.style.top = actorTopStyle;
         portal1.style.left = Math.round(startPortalX) + "px";
+        portal1.style.zIndex = isBannerZone ? "14" : "120";
         document.body.appendChild(portal1);
 
         const mouse = document.createElement("div");
@@ -1975,6 +2218,7 @@ async function init() {
         mouse.style.bottom = mouseBottomStyle;
         mouse.style.top = mouseTopStyle;
         mouse.style.display = "none";
+        mouse.style.zIndex = actorZIndex;
         document.body.appendChild(mouse);
 
         let runStep = 0;
@@ -2022,6 +2266,7 @@ async function init() {
             portal2.style.top = actorTopStyle;
             portal2.style.left = Math.round(destPortalX) + "px";
             portal2.style.display = "none";
+            portal2.style.zIndex = isBannerZone ? "14" : "120";
             document.body.appendChild(portal2);
 
             let portal2Opened = false;
@@ -2047,6 +2292,7 @@ async function init() {
               }
               ballEl.style.right = "auto";
               ballEl.style.left = Math.round(rollStartX) + "px";
+              ballEl.style.zIndex = actorZIndex;
               ballEl.style.animation = "none";
 
               function stepRoll(ts2) {
@@ -2079,15 +2325,13 @@ async function init() {
                   animatePortal(portal2, false, () => {
                     portal2.remove();
                     isScoutZipperActive = false;
-                    playSprite("loungerAlert", 0.65, true, () => {
-                      playSprite("sceneClose", 0.65, true, () => {
+                    playSprite("sceneClose", 0.65, true, () => {
                         catEl.style.display = "none";
                         currentScoutSide = oppositeSide;
                         catFlowTimer = setTimeout(() => {
                           startLoungerCycle(true);
                         }, 600);
                       });
-                    });
                   });
                 }
                 requestAnimationFrame(runIntoPortal2);
@@ -2142,14 +2386,14 @@ async function init() {
                 if (pf < 1) { requestAnimationFrame(flyToBanner); return; }
 
                 ballEl.style.left = Math.round(targetBannerX) + "px";
+                ballEl.style.zIndex = (targetZone === "banner") ? "15" : "125";
                 ballEl.style.top = Math.round(targetBannerY) + "px";
                 ballEl.style.transform = "none";
                 ballEl.style.animation = "xboxBallPulse 2.2s ease-in-out infinite";
 
                 // Kot zrywa się na dole, składa zamek i otwiera obóz na górnym banerze przy piłce!
                 isScoutZipperActive = false;
-                playSprite("loungerAlert", 0.65, true, () => {
-                  playSprite("sceneClose", 0.65, true, () => {
+                playSprite("sceneClose", 0.65, true, () => {
                     catEl.style.display = "none";
                     currentLoungerZone = targetZone;
                     currentScoutSide = bannerTargetSide;
@@ -2157,7 +2401,6 @@ async function init() {
                       startLoungerCycle(true);
                     }, 600);
                   });
-                });
               }
               requestAnimationFrame(flyToBanner);
 
@@ -2205,6 +2448,7 @@ async function init() {
               ballEl.style.top = by + "px";
               ballEl.style.animation = "none";
 
+              ballEl.style.zIndex = "125";
               launchBallAcrossTiles(ballEl, bx, by);
 
               setTimeout(() => {
@@ -2260,7 +2504,146 @@ async function init() {
         }
       });
 
-      startLoungerCycle();
+      function startTvIntroSequence() {
+        const tvBox = document.getElementById("hub-tv-console-box");
+        const padDesk = document.getElementById("hub-tv-pad-desk");
+        if (!tvBox || tvIntroPlayed || window.innerWidth < 1100) {
+          if (padDesk) { padDesk.style.opacity = "1"; padDesk.style.pointerEvents = "auto"; padDesk.style.filter = "none"; } const pp = document.getElementById("hub-pad-prev"), pn = document.getElementById("hub-pad-next"); if (pp) pp.style.opacity = "1"; if (pn) pn.style.opacity = "1";
+          startLoungerCycle();
+          return;
+        }
+        tvIntroPlayed = true;
+        isScoutZipperActive = true;
+        isTvIntroActive = true;
+
+        const tvRect = tvBox.getBoundingClientRect();
+        removeXboxBall();
+        const ball = document.createElement("div");
+        ball.id = "hub-xbox-ball";
+        ball.style.position = "fixed";
+        ball.style.left = Math.round(tvRect.right + 6) + "px";
+        ball.style.top = Math.round(tvRect.bottom - 34) + "px";
+        ball.style.zIndex = "125";
+        document.body.appendChild(ball);
+
+        if (padDesk) { padDesk.style.opacity = "1"; padDesk.style.pointerEvents = "none"; padDesk.style.filter = "none"; }
+
+        const portalX = Math.max(12, Math.round(tvRect.left - 78));
+        const floorY = Math.round(tvRect.bottom - 94);
+
+        catEl.style.position = "fixed";
+        catEl.style.zIndex = "124";
+        catEl.style.left = portalX + "px";
+        catEl.style.top = floorY + "px";
+        catEl.style.bottom = "auto";
+        catEl.style.right = "auto";
+        catEl.style.transform = "none";
+        catEl.style.display = "block";
+        document.body.appendChild(catEl);
+
+        playSprite("tvPortal", 0.68, true, () => {
+          const standX = Math.round(tvRect.left + 28);
+          const standY = Math.round(tvRect.bottom - 86);
+          playSprite("tvWalk", 0.68, false);
+
+          let walkStart = null;
+          function walkToTv(ts) {
+            if (!document.body.contains(catEl)) return;
+            if (!walkStart) walkStart = ts;
+            const p = Math.min(1, (ts - walkStart) / 680);
+            catEl.style.left = Math.round(portalX + (standX - portalX) * p) + "px";
+            catEl.style.top = Math.round(floorY + (standY - floorY) * p) + "px";
+            if (p < 1) {
+              requestAnimationFrame(walkToTv);
+              return;
+            }
+
+            const pdHide = document.getElementById("hub-tv-pad-desk"); if (pdHide) { pdHide.style.transform = "translateY(-14px) scale(0.72)"; pdHide.style.opacity = "0"; }
+            playSprite("tvGamepad", 0.68, false);
+            let channelSwitches = 0;
+            const switchTimer = setInterval(() => {
+              if (!document.body.contains(catEl) || !isScoutZipperActive) {
+                clearInterval(switchTimer);
+                return;
+              }
+              channelSwitches++;
+              updateXboxTvScreen(1, true);
+
+              if (channelSwitches >= 4) {
+                clearInterval(switchTimer);
+
+                const curBall = document.getElementById("hub-xbox-ball");
+                if (curBall) {
+                  const bRect = curBall.getBoundingClientRect();
+                  const pMouse = document.createElement("div");
+                  pMouse.className = "hub-ps-portal";
+                  pMouse.style.left = Math.round(bRect.right + 18) + "px";
+                  pMouse.style.top = Math.round(bRect.top - 22) + "px";
+                  document.body.appendChild(pMouse);
+
+                  const mouseEl = document.createElement("div");
+                  mouseEl.id = "hub-ps-mouse";
+                  mouseEl.style.left = Math.round(bRect.right + 10) + "px";
+                  mouseEl.style.top = Math.round(bRect.top - 32) + "px";
+                  mouseEl.style.display = "none";
+                  document.body.appendChild(mouseEl);
+
+                  animatePortal(pMouse, true, () => {
+                    mouseEl.style.display = "block";
+                    mouseEl.style.backgroundPosition = "-" + (3 * 76) + "px 0px";
+                    launchBallAcrossTiles(curBall, bRect.left, bRect.top);
+                    setTimeout(() => {
+                      mouseEl.remove();
+                      animatePortal(pMouse, false, () => pMouse.remove());
+                    }, 420);
+                  });
+                }
+
+                playSprite("tvShockStand", 0.68, true, () => {
+                  playSprite("tvPutdown", 0.68, true, () => {
+                    const pd = document.getElementById("hub-tv-pad-desk");
+                    const pPrev = document.getElementById("hub-pad-prev");
+                    const pNext = document.getElementById("hub-pad-next");
+                    if (pd) { pd.style.display = "block"; pd.style.zIndex = "30"; pd.style.filter = "none"; pd.style.pointerEvents = "auto"; requestAnimationFrame(() => { pd.style.transform = "translateY(0px) scale(1)"; pd.style.opacity = "1"; }); }
+                    if (pPrev) pPrev.style.opacity = "1";
+                    if (pNext) pNext.style.opacity = "1";
+                    catEl.style.transform = "scaleX(-1)";
+                    playSprite("tvWalk", 0.68, false);
+
+                    let backStart = null;
+                    function walkBackToPortal(tsB) {
+                      if (!document.body.contains(catEl)) return;
+                      if (!backStart) backStart = tsB;
+                      const pb = Math.min(1, (tsB - backStart) / 620);
+                      catEl.style.left = Math.round(standX + (portalX - standX) * pb) + "px";
+                      catEl.style.top = Math.round(standY + (floorY - standY) * pb) + "px";
+                      if (pb < 1) {
+                        requestAnimationFrame(walkBackToPortal);
+                        return;
+                      }
+                      catEl.style.transform = "none";
+                      playSprite("tvPortalClose", 0.68, true, () => {
+                        catEl.style.display = "none";
+                        isScoutZipperActive = false;
+                        isTvIntroActive = false;
+                        isTilePatrolActive = true;
+                        tileVisitsCount = 0;
+                        lastEdgeKey = "";
+                        maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 2);
+                        catFlowTimer = setTimeout(huntNextTile, 450);
+                      });
+                    }
+                    requestAnimationFrame(walkBackToPortal);
+                  });
+                });
+              }
+            }, 1150);
+          }
+          requestAnimationFrame(walkToTv);
+        });
+      }
+
+      startTvIntroSequence();
       return;
     }
 
