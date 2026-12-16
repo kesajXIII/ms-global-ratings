@@ -1686,6 +1686,23 @@ async function init() {
     return null;
   }
 
+  window.playHubXboxPortal = function(portalEl, openMode, onDone) {
+    const seq = openMode ? new Array(0, 1, 2, 3) : new Array(3, 2, 1, 0);
+    let step = 0;
+    function next() {
+      if (!document.body.contains(portalEl)) { if (onDone) onDone(); return; }
+      const w = parseFloat(portalEl.style.width) || 96;
+      portalEl.style.backgroundPosition = "-" + (seq[step] * w) + "px 0px";
+      step++;
+      if (step >= seq.length) {
+        if (onDone) onDone();
+        return;
+      }
+      setTimeout(next, 85);
+    }
+    next();
+  };
+
   window.mountHubCyberCat = function mountHubCyberCat(customReaction, mode) {
     injectStyles();
     preloadCatImages();
@@ -2575,7 +2592,7 @@ async function init() {
         el.style.opacity = "1";
       }
 
-      function animateCatZipperPortal(portalEl, openMode, onDone) {
+      function window.playHubXboxPortal(portalEl, openMode, onDone) {
         const seq = openMode ? [0, 1, 2, 3] : [3, 2, 1, 0];
         let step = 0;
         function next() {
@@ -2603,7 +2620,7 @@ async function init() {
         pExit.style.cssText = `position:fixed; left:${portalX}px; top:${portalY}px; width:96px; height:120px; background:url("cat-only-portal.png") 0 0 / 384px 120px no-repeat; z-index:125; pointer-events:none;`;
         document.body.appendChild(pExit);
 
-        animateCatZipperPortal(pExit, true, () => {
+        window.playHubXboxPortal(pExit, true, () => {
           clearSoftPortalMask(catEl);
           catEl.style.zIndex = "127";
           catEl.style.opacity = "1";
@@ -2650,7 +2667,7 @@ async function init() {
               catEl.style.zIndex = "122";
               catEl.dataset.flip = "0";
               catEl.style.transform = "none";
-              animateCatZipperPortal(pExit, false, () => {
+              window.playHubXboxPortal(pExit, false, () => {
                 pExit.remove();
                 if (onFinished) onFinished();
               });
@@ -2694,7 +2711,7 @@ async function init() {
         pCamp.style.cssText = `position:fixed; left:${portalX}px; top:${portalY}px; width:96px; height:120px; background:url("cat-only-portal.png") 0 0 / 384px 120px no-repeat; z-index:126; pointer-events:none;`;
         document.body.appendChild(pCamp);
 
-        animateCatZipperPortal(pCamp, true, () => {
+        window.playHubXboxPortal(pCamp, true, () => {
           if (!isScoutZipperActive) { pCamp.remove(); return; }
           const startWalkX = isLeft ? (portalX + 12) : (portalX - 12);
           catEl.style.left = startWalkX + "px";
@@ -2720,7 +2737,7 @@ async function init() {
             }
             clearSoftPortalMask(catEl);
             applySidePosition(catEl, currentScoutSide);
-            animateCatZipperPortal(pCamp, false, () => pCamp.remove());
+            window.playHubXboxPortal(pCamp, false, () => pCamp.remove());
 
             playSprite("loungerSit", 0.68, true, () => {
               if (!isScoutZipperActive) return;
@@ -2813,7 +2830,7 @@ async function init() {
         catEl.style.display = "block";
         document.body.appendChild(catEl);
 
-        animateCatZipperPortal(pDiv, true, function () {
+        window.playHubXboxPortal(pDiv, true, function () {
           const standX = Math.round(tvRect.left + 28);
           const standY = Math.round(tvRect.bottom - 86);
           // Kot wychodzi z portalu z padem w łapkach (tvWalk, skala 0.68)
@@ -2835,7 +2852,7 @@ async function init() {
 
             if (p > 0.45 && pDiv.dataset.closing !== "1") {
               pDiv.dataset.closing = "1";
-              animateCatZipperPortal(pDiv, false, function () { pDiv.remove(); });
+              window.playHubXboxPortal(pDiv, false, function () { pDiv.remove(); });
             }
 
             if (p < 1) {
@@ -2916,7 +2933,7 @@ async function init() {
                     'background:url("cat-only-portal.png") 0 0 / 336px 105px no-repeat;' +
                     "z-index:125; pointer-events:none;";
                   document.body.appendChild(pClose);
-                  animateCatZipperPortal(pClose, true);
+                  window.playHubXboxPortal(pClose, true);
 
                   catEl.dataset.flip = "1";
                   catEl.style.transform = "scaleX(-1)";
@@ -2956,7 +2973,7 @@ async function init() {
                         catEl.style.zIndex = "124";
                         catEl.dataset.flip = "0";
                         catEl.style.transform = "none";
-                        animateCatZipperPortal(pClose, false, () => {
+                        window.playHubXboxPortal(pClose, false, () => {
                           pClose.remove();
                           isScoutZipperActive = false;
                           isTvIntroActive = false;
