@@ -2262,7 +2262,8 @@ async function init() {
         portal1.style.top = actorTopStyle;
         portal1.style.left = Math.round(startPortalX) + "px";
         portal1.style.zIndex = isBannerZone ? "14" : "120";
-        document.body.appendChild(portal1);
+        const hdrPrank = document.querySelector("header");
+        if (isBannerZone && hdrPrank) { portal1.style.position = "absolute"; portal1.style.zIndex = "14"; hdrPrank.appendChild(portal1); } else { document.body.appendChild(portal1); }
 
         const mouse = document.createElement("div");
         mouse.id = "hub-ps-mouse";
@@ -2270,7 +2271,7 @@ async function init() {
         mouse.style.top = mouseTopStyle;
         mouse.style.display = "none";
         mouse.style.zIndex = actorZIndex;
-        document.body.appendChild(mouse);
+        if (isBannerZone && hdrPrank) { mouse.style.position = "absolute"; mouse.style.zIndex = "15"; hdrPrank.appendChild(mouse); } else { document.body.appendChild(mouse); }
 
         let runStep = 0;
         let runTimer = null;
@@ -2318,7 +2319,8 @@ async function init() {
             portal2.style.left = Math.round(destPortalX) + "px";
             portal2.style.display = "none";
             portal2.style.zIndex = isBannerZone ? "14" : "120";
-            document.body.appendChild(portal2);
+            const hdrPrank2 = document.querySelector("header");
+            if (isBannerZone && hdrPrank2) { portal2.style.position = "absolute"; portal2.style.zIndex = "14"; hdrPrank2.appendChild(portal2); } else { document.body.appendChild(portal2); }
 
             let portal2Opened = false;
             const rollStartX = ballRect.left;
