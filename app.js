@@ -1723,6 +1723,12 @@ async function init() {
         if (window._hubCatBoredTimer) clearTimeout(window._hubCatBoredTimer);
 
         document.querySelectorAll("#hub-xbox-ball, .hub-ps-portal, #hub-ps-mouse, .hub-cat-portal-obj").forEach(el => el.remove());
+        const pdShow = document.getElementById("hub-tv-pad-desk");
+        const ppShow = document.getElementById("hub-pad-prev");
+        const pnShow = document.getElementById("hub-pad-next");
+        if (pdShow) { pdShow.style.display = "block"; pdShow.style.zIndex = "30"; pdShow.style.opacity = "1"; pdShow.style.pointerEvents = "auto"; pdShow.style.transform = "translateY(0px) scale(1)"; }
+        if (ppShow) ppShow.style.opacity = "1";
+        if (pnShow) pnShow.style.opacity = "1";
 
         const r = existingCat.getBoundingClientRect();
         const px = Math.max(8, Math.min(window.innerWidth - 104, Math.round(r.left + (r.width - 96) / 2)));
@@ -1777,7 +1783,7 @@ async function init() {
       if (typeof catEl !== "undefined" && catEl) {
         catEl.style.transition = "none";
         catEl.style.opacity = "1";
-        clearSoftPortalMask(catEl);
+        if (typeof clearSoftPortalMask === "function") clearSoftPortalMask(catEl); else { catEl.style.maskImage = "none"; catEl.style.webkitMaskImage = "none"; catEl.style.clipPath = "none"; catEl.style.opacity = "1"; }
       }
       clearTimeout(catAnimTimer);
       const cfg = CAT_STATES[stateName];
@@ -2554,7 +2560,7 @@ async function init() {
         document.body.appendChild(pExit);
 
         window.playHubXboxPortal(pExit, true, () => {
-          clearSoftPortalMask(catEl);
+          if (typeof clearSoftPortalMask === "function") clearSoftPortalMask(catEl); else { catEl.style.maskImage = "none"; catEl.style.webkitMaskImage = "none"; catEl.style.clipPath = "none"; catEl.style.opacity = "1"; }
           catEl.style.zIndex = "127";
           catEl.style.opacity = "1";
           catEl.dataset.flip = isLeft ? "1" : "0";
@@ -2595,7 +2601,7 @@ async function init() {
                 requestAnimationFrame(fadeInsidePortal);
                 return;
               }
-              clearSoftPortalMask(catEl);
+              if (typeof clearSoftPortalMask === "function") clearSoftPortalMask(catEl); else { catEl.style.maskImage = "none"; catEl.style.webkitMaskImage = "none"; catEl.style.clipPath = "none"; catEl.style.opacity = "1"; }
               catEl.style.display = "none";
               catEl.style.zIndex = "122";
               catEl.dataset.flip = "0";
@@ -2668,7 +2674,7 @@ async function init() {
               requestAnimationFrame(stepIntoChair);
               return;
             }
-            clearSoftPortalMask(catEl);
+            if (typeof clearSoftPortalMask === "function") clearSoftPortalMask(catEl); else { catEl.style.maskImage = "none"; catEl.style.webkitMaskImage = "none"; catEl.style.clipPath = "none"; catEl.style.opacity = "1"; }
             applySidePosition(catEl, currentScoutSide);
             window.playHubXboxPortal(pCamp, false, () => pCamp.remove());
 
@@ -2792,7 +2798,7 @@ async function init() {
               requestAnimationFrame(walkToTv);
               return;
             }
-            clearSoftPortalMask(catEl);
+            if (typeof clearSoftPortalMask === "function") clearSoftPortalMask(catEl); else { catEl.style.maskImage = "none"; catEl.style.webkitMaskImage = "none"; catEl.style.clipPath = "none"; catEl.style.opacity = "1"; }
             catEl.style.opacity = "1";
 
             // Kot stoi przed monitorem i przełącza 4 gry na ekranie TV
@@ -2873,7 +2879,7 @@ async function init() {
                   catEl.style.opacity = "1";
                   playSprite("onlyWalk", 0.68, false);
 
-                  clearSoftPortalMask(catEl);
+                  if (typeof clearSoftPortalMask === "function") clearSoftPortalMask(catEl); else { catEl.style.maskImage = "none"; catEl.style.webkitMaskImage = "none"; catEl.style.clipPath = "none"; catEl.style.opacity = "1"; }
                     catEl.style.zIndex = "127";
                     catEl.style.opacity = "1";
                     let backStart = null;
@@ -2901,7 +2907,7 @@ async function init() {
                           requestAnimationFrame(fadeTvPortal);
                           return;
                         }
-                        clearSoftPortalMask(catEl);
+                        if (typeof clearSoftPortalMask === "function") clearSoftPortalMask(catEl); else { catEl.style.maskImage = "none"; catEl.style.webkitMaskImage = "none"; catEl.style.clipPath = "none"; catEl.style.opacity = "1"; }
                         catEl.style.display = "none";
                         catEl.style.zIndex = "124";
                         catEl.dataset.flip = "0";
