@@ -1,4 +1,4 @@
-const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -2592,7 +2592,7 @@ async function init() {
         el.style.opacity = "1";
       }
 
-      function window.playHubXboxPortal(portalEl, openMode, onDone) {
+      function animateCatZipperPortal(portalEl, openMode, onDone) {
         const seq = openMode ? [0, 1, 2, 3] : [3, 2, 1, 0];
         let step = 0;
         function next() {
@@ -3044,6 +3044,7 @@ async function init() {
 })();
 
 init();
+
 
 
 
