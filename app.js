@@ -1,4 +1,4 @@
-﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -1840,17 +1840,18 @@ async function init() {
             walkIntoSidePortal(pX, pY, 0.68, true);
           });
         } else {
-          // Na leżaku lub przy kafelku: kot wstaje z leżaka i idzie w bok do portalu Xboxa
-          const pX = isLeft ? Math.max(4, Math.round(r.left - 74)) : Math.min(window.innerWidth - 100, Math.round(r.right - 22));
+          // Na leżaku lub przy kafelku: sprawdzamy po której połowie ekranu stoi kot
+          const screenLeftSide = (r.left + r.width / 2) < (window.innerWidth / 2);
+          const pX = screenLeftSide ? Math.max(4, Math.round(r.left - 74)) : Math.min(window.innerWidth - 100, Math.round(r.right - 22));
           const pY = Math.round(r.bottom - 122);
-          const isLoungerShape = r.width > 110;
+          const isLoungerShape = existingCat.dataset.zone === "lounger" || r.width > 110;
 
           if (isLoungerShape) {
             window.runDetailExitSprite(existingCat, "cat-lounger-sit.png", 190, 180, 2, 0.68, new Array(1, 0), new Array(160, 160), true, () => {
-              walkIntoSidePortal(pX, pY, 0.85, isLeft);
+              walkIntoSidePortal(pX, pY, 0.85, screenLeftSide);
             });
           } else {
-            walkIntoSidePortal(pX, pY, 0.72, !isLeft);
+            walkIntoSidePortal(pX, pY, 0.72, screenLeftSide);
           }
         }
         return;
@@ -2174,6 +2175,7 @@ async function init() {
 
       function huntNextTile() {
         if (!isTilePatrolActive) return;
+        catEl.dataset.zone = "tile";
 
         const foundBallNow = (tileVisitsCount >= maxMissesBeforeCatch || !document.body.contains(targetBallCard)) && targetBallCard;
         let pick = null;
@@ -2728,6 +2730,7 @@ async function init() {
         cleanupPsActors();
         isTilePatrolActive = false;
         isScoutZipperActive = true;
+        catEl.dataset.zone = "lounger";
 
         const isLeft = (currentScoutSide === "left");
         catEl.style.position = "fixed";
