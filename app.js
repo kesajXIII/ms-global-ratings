@@ -1759,8 +1759,11 @@ async function init() {
 
         document.querySelectorAll("#hub-xbox-ball, .hub-ps-portal, #hub-ps-mouse, .hub-cat-portal-obj").forEach(el => el.remove());
 
-        const r = existingCat.getBoundingClientRect();
-        const wasTv = existingCat.dataset.zone === "tv";
+        let r = existingCat.getBoundingClientRect();
+        if ((r.width === 0 || r.height === 0) && window._lastKnownCatRect) {
+          r = window._lastKnownCatRect;
+        }
+        const wasTv = (existingCat.dataset.zone === "tv") && (r.top < 220) && (r.left > window.innerWidth * 0.45);
         const isLeft = existingCat.dataset.flip === "0" && !wasTv;
 
         // Odpinamy kota z kafelka/kontenera na warstwę fixed w jego aktualnym miejscu
@@ -1911,6 +1914,10 @@ async function init() {
       let step = 0;
       function nextFrame() {
         if (!document.body.contains(catEl)) return;
+        const liveR = catEl.getBoundingClientRect();
+        if (liveR.width > 0 && liveR.height > 0) {
+          window._lastKnownCatRect = { left: liveR.left, top: liveR.top, right: liveR.right, bottom: liveR.bottom, width: liveR.width, height: liveR.height };
+        }
         const frameIndex = cfg.sequence[step];
         catEl.style.backgroundPosition = "-" + (frameIndex * w) + "px 0px";
         if (target.hubMode === "single") {
