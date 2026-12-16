@@ -614,7 +614,7 @@ function renderShell() {
               </div>
               <img src="hub-tv-xbox.png" alt="Xbox TV" style="width:246px; height:150px; display:block; pointer-events:none; filter:drop-shadow(0 6px 14px rgba(0,0,0,0.75));" />
               <a id="hub-tv-screen-link" href="./" style="position:absolute; left:9px; top:10px; width:152px; height:89px; border-radius:4px; overflow:hidden; text-decoration:none; transition:opacity 0.14s ease; display:block; background:#090d11;"></a>
-              <div id="hub-tv-pad-desk" style="position:absolute; left:32px; bottom:-24px; width:106px; height:68px; z-index:20; pointer-events:none; transition:opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);">
+              <div id="hub-tv-pad-desk" style="position:absolute; left:32px; bottom:-24px; width:106px; height:68px; z-index:20; opacity:0; pointer-events:none; transform:translateY(-12px) scale(0.78); transition:opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);">
                 <img src="hub-xbox-pad.png" alt="Xbox Controller" style="width:106px; height:68px; display:block; pointer-events:none; filter:drop-shadow(0 5px 10px rgba(0,0,0,0.85));" />
                 <button id="hub-pad-prev" type="button" title="${t("tvPrevHint")}" style="opacity:0; transition:opacity 0.2s; position:absolute; left:4px; top:14px; width:42px; height:40px; background:transparent; border:none; cursor:pointer; border-radius:50%; color:rgba(74,222,128,0.85); font-size:12px; font-weight:900; text-shadow:0 0 6px #000;">◀</button>
                 <button id="hub-pad-next" type="button" title="${t("tvNextHint")}" style="opacity:0; transition:opacity 0.2s; position:absolute; right:4px; top:14px; width:42px; height:40px; background:transparent; border:none; cursor:pointer; border-radius:50%; color:rgba(74,222,128,0.85); font-size:12px; font-weight:900; text-shadow:0 0 6px #000;">▶</button>
@@ -1295,13 +1295,45 @@ async function init() {
   const SCALE = 0.55;
 
   const CAT_STATES = {
+    onlyWalk: {
+      dx: 0, dy: 0,
+      file: "cat-only-walk.png",
+      frameW: 140, frameH: 140, frames: 3,
+      cssClass: "",
+      sequence: [0, 1, 2, 1],
+      durations: [110, 110, 110, 110]
+    },
+    loungerSit: {
+      dx: 0, dy: 0,
+      file: "cat-lounger-sit.png",
+      frameW: 190, frameH: 180, frames: 2,
+      cssClass: "",
+      sequence: [0, 1],
+      durations: [150, 170]
+    },
+    loungerStandUp: {
+      dx: 0, dy: 0,
+      file: "cat-lounger-sit.png",
+      frameW: 190, frameH: 180, frames: 2,
+      cssClass: "",
+      sequence: [1, 0],
+      durations: [150, 140]
+    },
+    loungerGrumpy: {
+      dx: 0, dy: 0,
+      file: "cat-lounger-grumpy.png",
+      frameW: 190, frameH: 180, frames: 2,
+      cssClass: "",
+      sequence: [0, 1, 1],
+      durations: [220, 320, 280]
+    },
     tvPortal: {
       dx: 0, dy: 0,
       file: "cat-tv-portal.png",
       frameW: 140, frameH: 150, frames: 4,
       cssClass: "",
       sequence: [0, 1, 2, 3],
-      durations: [260, 280, 310, 360]
+      durations: [115, 125, 135, 165]
     },
     tvPortalClose: {
       dx: 0, dy: 0,
@@ -1309,7 +1341,7 @@ async function init() {
       frameW: 140, frameH: 150, frames: 4,
       cssClass: "",
       sequence: [3, 2, 1, 0],
-      durations: [280, 270, 260, 260]
+      durations: [130, 125, 120, 115]
     },
     tvShockStand: {
       dx: 0, dy: 0,
@@ -1325,7 +1357,7 @@ async function init() {
       frameW: 140, frameH: 140, frames: 3,
       cssClass: "",
       sequence: [0, 1, 2, 1],
-      durations: [160, 160, 160, 160]
+      durations: [110, 110, 110, 110]
     },
     tvGamepad: {
       dx: 0, dy: 0,
@@ -1333,7 +1365,7 @@ async function init() {
       frameW: 140, frameH: 140, frames: 4,
       cssClass: "",
       sequence: [0, 1, 2, 3, 2],
-      durations: [280, 260, 280, 320, 260]
+      durations: [190, 170, 190, 220, 180]
     },
     tvPutdown: {
       dx: 0, dy: 0,
@@ -1421,15 +1453,15 @@ async function init() {
       frameW: 190, frameH: 180, frames: 6,
       cssClass: "",
       sequence: [0, 1, 2, 3],
-      durations: [240, 270, 300, 340]
+      durations: [115, 125, 140, 160]
     },
     sceneChill: {
       dx: 0, dy: 0,
-      file: "cat-hub-scene.png",
-      frameW: 190, frameH: 180, frames: 6,
+      file: "cat-lounger-chill.png",
+      frameW: 190, frameH: 180, frames: 2,
       cssClass: "",
-      sequence: [3, 4, 3, 4],
-      durations: [1500, 1600, 1400, 1800]
+      sequence: new Array(0, 1, 0, 1),
+      durations: new Array(1400, 1900, 1200, 2200)
     },
     sceneClose: {
       dx: 0, dy: 0,
@@ -1437,7 +1469,7 @@ async function init() {
       frameW: 190, frameH: 180, frames: 6,
       cssClass: "",
       sequence: [5, 1, 0],
-      durations: [320, 260, 250]
+      durations: [140, 125, 115]
     },
     peek: {
       dx: 0, dy: 0,
@@ -1725,7 +1757,7 @@ async function init() {
           if (pn) pn.style.opacity = "1";
 
           existingCat.style.transform = "scaleX(-1)";
-          runHelperSprite("tvWalk", 0.68, false);
+          runHelperSprite("onlyWalk", 0.68, false);
 
           let tWalk = null;
           function stepExitWalk(ts) {
@@ -1749,7 +1781,7 @@ async function init() {
         return;
       }
 
-      runHelperSprite("sceneClose", 0.65, true, () => {
+      closeLoungerIntoXboxPortal(() => {
         existingCat.remove();
         window.mountHubCyberCat(customReaction, mode);
       });
@@ -1777,6 +1809,11 @@ async function init() {
     catEl.title = "Mrau! Rzuć mi neonową piłkę Xboxa!";
 
     function playSprite(stateName, scaleVal, loopOnce, onComplete) {
+      if (typeof catEl !== "undefined" && catEl) {
+        catEl.style.transition = "none";
+        catEl.style.opacity = "1";
+        clearSoftPortalMask(catEl);
+      }
       clearTimeout(catAnimTimer);
       const cfg = CAT_STATES[stateName];
       if (!cfg || !document.body.contains(catEl)) return;
@@ -2039,13 +2076,17 @@ async function init() {
 
         if (isScoutZipperActive) {
           isScoutZipperActive = false;
-          playSprite("sceneClose", 0.65, true, () => {
+          playSprite("loungerGrumpy", 0.68, true, () => {
+            playSprite("loungerStandUp", 0.68, true, () => {
+              closeLoungerIntoXboxPortal(() => {
               catEl.style.display = "none";
               isTilePatrolActive = true;
               tileVisitsCount = 0;
               lastEdgeKey = "";
               maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 3);
               catFlowTimer = setTimeout(huntNextTile, 450);
+              });
+            });
           });
         } else {
           isTilePatrolActive = true;
@@ -2090,11 +2131,11 @@ async function init() {
         if (pick.side === "right") {
           catEl.style.left = "calc(100% - 2px)";
           catEl.style.right = "auto";
-          catEl.style.transform = "none";
+          catEl.dataset.flip = "0"; catEl.style.transform = "none";
         } else {
           catEl.style.right = "calc(100% - 2px)";
           catEl.style.left = "auto";
-          catEl.style.transform = "scaleX(-1)";
+          catEl.dataset.flip = "1"; catEl.style.transform = "scaleX(-1)";
         }
 
         pick.card.appendChild(catEl);
@@ -2340,7 +2381,7 @@ async function init() {
                   animatePortal(portal2, false, () => {
                     portal2.remove();
                     isScoutZipperActive = false;
-                    playSprite("sceneClose", 0.65, true, () => {
+                    closeLoungerIntoXboxPortal(() => {
                         catEl.style.display = "none";
                         currentScoutSide = oppositeSide;
                         catFlowTimer = setTimeout(() => {
@@ -2417,7 +2458,7 @@ async function init() {
 
                 // Kot zrywa się na dole, składa zamek i otwiera obóz na górnym banerze przy piłce!
                 isScoutZipperActive = false;
-                playSprite("sceneClose", 0.65, true, () => {
+                closeLoungerIntoXboxPortal(() => {
                     catEl.style.display = "none";
                     currentLoungerZone = targetZone;
                     currentScoutSide = bannerTargetSide;
@@ -2496,6 +2537,128 @@ async function init() {
         });
       }
 
+      function applySoftPortalMask(el, curX, spriteW, portalCenter, isLeftSide, isEntering, progressAlpha) {
+        if (isEntering) {
+          const outsidePx = isLeftSide ? ((curX + spriteW) - portalCenter) : (portalCenter - curX);
+          if (outsidePx >= spriteW + 12) {
+            el.style.maskImage = "none";
+            el.style.webkitMaskImage = "none";
+          } else {
+            const gStart = Math.round(outsidePx - 12);
+            const gEnd = Math.round(outsidePx + 12);
+            const grad = `linear-gradient(to right, black ${gStart}px, transparent ${gEnd}px)`;
+            el.style.maskImage = grad;
+            el.style.webkitMaskImage = grad;
+          }
+        } else {
+          const insidePx = isLeftSide ? (portalCenter - curX) : ((curX + spriteW) - portalCenter);
+          if (insidePx <= -12) {
+            el.style.maskImage = "none";
+            el.style.webkitMaskImage = "none";
+          } else {
+            const gStart = Math.round(insidePx - 12);
+            const gEnd = Math.round(insidePx + 12);
+            const grad = `linear-gradient(to right, transparent ${gStart}px, black ${gEnd}px)`;
+            el.style.maskImage = grad;
+            el.style.webkitMaskImage = grad;
+          }
+        }
+        el.style.opacity = String(Math.max(0, Math.min(1, progressAlpha)).toFixed(2));
+      }
+
+      function clearSoftPortalMask(el) {
+        el.style.maskImage = "none";
+        el.style.webkitMaskImage = "none";
+        el.style.clipPath = "none";
+        el.style.opacity = "1";
+      }
+
+      function animateCatZipperPortal(portalEl, openMode, onDone) {
+        const seq = openMode ? [0, 1, 2, 3] : [3, 2, 1, 0];
+        let step = 0;
+        function next() {
+          if (!document.body.contains(portalEl)) return;
+          const w = parseFloat(portalEl.style.width) || 84;
+          portalEl.style.backgroundPosition = "-" + (seq[step] * w) + "px 0px";
+          step++;
+          if (step >= seq.length) {
+            if (onDone) onDone();
+            return;
+          }
+          setTimeout(next, 95);
+        }
+        next();
+      }
+
+      function closeLoungerIntoXboxPortal(onFinished) {
+        const isLeft = (currentScoutSide === "left");
+        const baseRect = catEl.getBoundingClientRect();
+        const portalX = isLeft ? Math.max(4, Math.round(baseRect.left - 74)) : Math.min(window.innerWidth - 100, Math.round(baseRect.right - 22));
+        const portalY = Math.round(baseRect.bottom - 122);
+
+        const pExit = document.createElement("div");
+        pExit.className = "hub-cat-portal-obj";
+        pExit.style.cssText = `position:fixed; left:${portalX}px; top:${portalY}px; width:96px; height:120px; background:url("cat-only-portal.png") 0 0 / 384px 120px no-repeat; z-index:125; pointer-events:none;`;
+        document.body.appendChild(pExit);
+
+        animateCatZipperPortal(pExit, true, () => {
+          clearSoftPortalMask(catEl);
+          catEl.style.zIndex = "127";
+          catEl.style.opacity = "1";
+          catEl.dataset.flip = isLeft ? "1" : "0";
+          const baseFlip = isLeft ? "scaleX(-1)" : "none";
+          catEl.style.transform = baseFlip;
+          catEl.style.top = Math.round(baseRect.bottom - 119) + "px";
+          playSprite("onlyWalk", 0.85, false);
+
+          const startX = Math.round(baseRect.left);
+          // Środek kota (119 px) trafia dokładnie w środek portalu (portalX + 48)
+          const endX = portalX - 12;
+          let tWalk = null;
+
+          function stepOntoPortal(ts) {
+            if (!document.body.contains(catEl)) { pExit.remove(); return; }
+            if (!tWalk) tWalk = ts;
+            const p = Math.min(1, (ts - tWalk) / 560);
+            const curX = Math.round(startX + (endX - startX) * p);
+            catEl.style.left = curX + "px";
+            catEl.style.opacity = "1";
+
+            if (p < 1) {
+              requestAnimationFrame(stepOntoPortal);
+              return;
+            }
+
+            // Kot stoi już widoczny na portalu -> teraz powoli zanika w jego wnętrzu
+            let tFade = null;
+            function fadeInsidePortal(tsF) {
+              if (!document.body.contains(catEl)) { pExit.remove(); return; }
+              if (!tFade) tFade = tsF;
+              const pf = Math.min(1, (tsF - tFade) / 420);
+              catEl.style.opacity = String((1 - pf).toFixed(2));
+              const sc = (1 - pf * 0.22).toFixed(3);
+              catEl.style.transform = isLeft ? `scaleX(-1) scale(${sc})` : `scale(${sc})`;
+
+              if (pf < 1) {
+                requestAnimationFrame(fadeInsidePortal);
+                return;
+              }
+              clearSoftPortalMask(catEl);
+              catEl.style.display = "none";
+              catEl.style.zIndex = "122";
+              catEl.dataset.flip = "0";
+              catEl.style.transform = "none";
+              animateCatZipperPortal(pExit, false, () => {
+                pExit.remove();
+                if (onFinished) onFinished();
+              });
+            }
+            requestAnimationFrame(fadeInsidePortal);
+          }
+          requestAnimationFrame(stepOntoPortal);
+        });
+      }
+
       function startLoungerCycle(keepExistingBall) {
         clearTimeout(catFlowTimer);
         clearTimeout(catBoredTimer);
@@ -2503,43 +2666,113 @@ async function init() {
         cleanupPsActors();
         isTilePatrolActive = false;
         isScoutZipperActive = true;
+
+        const isLeft = (currentScoutSide === "left");
         catEl.style.position = "fixed";
         catEl.style.zIndex = "122";
         catEl.style.marginLeft = "0px";
+        catEl.style.width = "129px";
+        catEl.style.height = "122px";
+        catEl.style.visibility = "hidden";
+        catEl.style.display = "block";
         document.body.appendChild(catEl);
         applySidePosition(catEl, currentScoutSide);
-        catEl.style.display = "block";
-        playSprite("sceneOpen", 0.65, true, () => {
-          if (!isScoutZipperActive) return;
-          playSprite("sceneChill", 0.65, false);
-          if (!keepExistingBall || !document.getElementById("hub-xbox-ball")) {
-            spawnXboxBallNearLounger(currentScoutSide);
+        catEl.dataset.flip = isLeft ? "0" : "1";
+
+        const baseRect = catEl.getBoundingClientRect();
+        const targetLeft = Math.round(baseRect.left);
+        const targetTop = Math.round(baseRect.top);
+        const portalX = isLeft ? Math.max(4, Math.round(baseRect.left - 74)) : Math.min(window.innerWidth - 100, Math.round(baseRect.right - 22));
+        const portalY = Math.round(baseRect.bottom - 122);
+        catEl.style.display = "none";
+        catEl.style.visibility = "visible";
+
+        const pCamp = document.createElement("div");
+        pCamp.className = "hub-cat-portal-obj";
+        pCamp.style.cssText = `position:fixed; left:${portalX}px; top:${portalY}px; width:96px; height:120px; background:url("cat-only-portal.png") 0 0 / 384px 120px no-repeat; z-index:126; pointer-events:none;`;
+        document.body.appendChild(pCamp);
+
+        animateCatZipperPortal(pCamp, true, () => {
+          if (!isScoutZipperActive) { pCamp.remove(); return; }
+          const startWalkX = isLeft ? (portalX + 12) : (portalX - 12);
+          catEl.style.left = startWalkX + "px";
+          catEl.style.top = Math.round(baseRect.bottom - 119) + "px";
+          catEl.style.display = "block";
+          playSprite("onlyWalk", 0.85, false);
+          applySoftPortalMask(catEl, startWalkX, 119, portalX + 48, isLeft, false, 0);
+
+          let tWalkCamp = null;
+          function stepIntoChair(ts) {
+            if (!document.body.contains(catEl) || !isScoutZipperActive) {
+              pCamp.remove();
+              return;
+            }
+            if (!tWalkCamp) tWalkCamp = ts;
+            const p = Math.min(1, (ts - tWalkCamp) / 420);
+            catEl.style.left = Math.round(startWalkX + (targetLeft - startWalkX) * p) + "px";
+            applySoftPortalMask(catEl, Math.round(startWalkX + (targetLeft - startWalkX) * p), 119, portalX + 48, isLeft, false, p * 2.4);
+
+            if (p < 1) {
+              requestAnimationFrame(stepIntoChair);
+              return;
+            }
+            clearSoftPortalMask(catEl);
+            applySidePosition(catEl, currentScoutSide);
+            animateCatZipperPortal(pCamp, false, () => pCamp.remove());
+
+            playSprite("loungerSit", 0.68, true, () => {
+              if (!isScoutZipperActive) return;
+              playSprite("sceneChill", 0.68, false);
+              if (!keepExistingBall || !document.getElementById("hub-xbox-ball")) {
+                spawnXboxBallNearLounger(currentScoutSide);
+              }
+              catBoredTimer = setTimeout(() => {
+                triggerPsMousePrank();
+              }, 16000);
+            });
           }
-          catBoredTimer = setTimeout(() => {
-            triggerPsMousePrank();
-          }, 16000);
+          requestAnimationFrame(stepIntoChair);
         });
       }
 
-      catEl.addEventListener("click", (e) => {
+      catEl.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
         if (isScoutZipperActive) {
-          playSprite("sceneChill", 0.65, false);
+          playSprite("sceneChill", 0.68, false);
         }
       });
 
       function startTvIntroSequence() {
         const tvBox = document.getElementById("hub-tv-console-box");
         const padDesk = document.getElementById("hub-tv-pad-desk");
+        const pPrevInit = document.getElementById("hub-pad-prev");
+        const pNextInit = document.getElementById("hub-pad-next");
+
         if (!tvBox || tvIntroPlayed || window.innerWidth < 1100) {
-          if (padDesk) { padDesk.style.opacity = "1"; padDesk.style.pointerEvents = "auto"; padDesk.style.filter = "none"; } const pp = document.getElementById("hub-pad-prev"), pn = document.getElementById("hub-pad-next"); if (pp) pp.style.opacity = "1"; if (pn) pn.style.opacity = "1";
+          if (padDesk) {
+            padDesk.style.display = "block";
+            padDesk.style.zIndex = "30";
+            padDesk.style.opacity = "1";
+            padDesk.style.pointerEvents = "auto";
+            padDesk.style.transform = "translateY(0px) scale(1)";
+          }
+          if (pPrevInit) pPrevInit.style.opacity = "1";
+          if (pNextInit) pNextInit.style.opacity = "1";
           startLoungerCycle();
           return;
         }
         tvIntroPlayed = true;
         isScoutZipperActive = true;
         isTvIntroActive = true;
+
+        if (padDesk) {
+          padDesk.style.opacity = "0";
+          padDesk.style.pointerEvents = "none";
+          padDesk.style.transform = "translateY(-12px) scale(0.78)";
+        }
+        if (pPrevInit) pPrevInit.style.opacity = "0";
+        if (pNextInit) pNextInit.style.opacity = "0";
 
         const tvRect = tvBox.getBoundingClientRect();
         removeXboxBall();
@@ -2551,42 +2784,70 @@ async function init() {
         ball.style.zIndex = "125";
         document.body.appendChild(ball);
 
-        if (padDesk) { padDesk.style.opacity = "1"; padDesk.style.pointerEvents = "none"; padDesk.style.filter = "none"; }
-
         const portalX = Math.max(12, Math.round(tvRect.left - 78));
         const floorY = Math.round(tvRect.bottom - 94);
 
+        const pDiv = document.createElement("div");
+        pDiv.className = "hub-cat-portal-obj";
+        pDiv.style.cssText =
+          "position:fixed; left:" + portalX + "px; top:" + (floorY - 6) + "px;" +
+          "width:84px; height:105px;" +
+          'background:url("cat-only-portal.png") 0 0 / 336px 105px no-repeat;' +
+          "z-index:125; pointer-events:none;";
+        document.body.appendChild(pDiv);
+
+        catEl.className = "";
         catEl.style.position = "fixed";
         catEl.style.zIndex = "124";
-        catEl.style.left = portalX + "px";
+        catEl.style.opacity = "1";
+        catEl.style.filter = "none";
+        catEl.style.left = (portalX + 14) + "px";
         catEl.style.top = floorY + "px";
         catEl.style.bottom = "auto";
         catEl.style.right = "auto";
+        catEl.dataset.flip = "0";
         catEl.style.transform = "none";
+        applySoftPortalMask(catEl, portalX + 14, 95, portalX + 42, true, false, 0);
         catEl.style.display = "block";
         document.body.appendChild(catEl);
 
-        playSprite("tvPortal", 0.68, true, () => {
+        animateCatZipperPortal(pDiv, true, function () {
           const standX = Math.round(tvRect.left + 28);
           const standY = Math.round(tvRect.bottom - 86);
+          // Kot wychodzi z portalu z padem w łapkach (tvWalk, skala 0.68)
           playSprite("tvWalk", 0.68, false);
 
           let walkStart = null;
           function walkToTv(ts) {
-            if (!document.body.contains(catEl)) return;
+            if (!document.body.contains(catEl)) { pDiv.remove(); return; }
             if (!walkStart) walkStart = ts;
             const p = Math.min(1, (ts - walkStart) / 680);
-            catEl.style.left = Math.round(portalX + (standX - portalX) * p) + "px";
+            const curX = Math.round((portalX + 14) + (standX - (portalX + 14)) * p);
+            catEl.style.left = curX + "px";
             catEl.style.top = Math.round(floorY + (standY - floorY) * p) + "px";
+            const portalCenter = portalX + 42;
+            const clipLeft = Math.max(0, portalCenter - curX);
+            catEl.style.clipPath = clipLeft > 0
+              ? "inset(0 0 0 " + clipLeft + "px)"
+              : "none";
+
+            if (p > 0.45 && pDiv.dataset.closing !== "1") {
+              pDiv.dataset.closing = "1";
+              animateCatZipperPortal(pDiv, false, function () { pDiv.remove(); });
+            }
+
             if (p < 1) {
               requestAnimationFrame(walkToTv);
               return;
             }
+            clearSoftPortalMask(catEl);
+            catEl.style.opacity = "1";
 
-            const pdHide = document.getElementById("hub-tv-pad-desk"); if (pdHide) { pdHide.style.transform = "translateY(-14px) scale(0.72)"; pdHide.style.opacity = "0"; }
+            // Kot stoi przed monitorem i przełącza 4 gry na ekranie TV
             playSprite("tvGamepad", 0.68, false);
+
             let channelSwitches = 0;
-            const switchTimer = setInterval(() => {
+            const switchTimer = setInterval(function () {
               if (!document.body.contains(catEl) || !isScoutZipperActive) {
                 clearInterval(switchTimer);
                 return;
@@ -2594,74 +2855,121 @@ async function init() {
               channelSwitches++;
               updateXboxTvScreen(1, true);
 
-              if (channelSwitches >= 4) {
-                clearInterval(switchTimer);
+              if (channelSwitches < 4) return;
 
-                const curBall = document.getElementById("hub-xbox-ball");
-                if (curBall) {
-                  const bRect = curBall.getBoundingClientRect();
-                  const pMouse = document.createElement("div");
-                  pMouse.className = "hub-ps-portal";
-                  pMouse.style.left = Math.round(bRect.right + 18) + "px";
-                  pMouse.style.top = Math.round(bRect.top - 22) + "px";
-                  document.body.appendChild(pMouse);
+              clearInterval(switchTimer);
 
-                  const mouseEl = document.createElement("div");
-                  mouseEl.id = "hub-ps-mouse";
-                  mouseEl.style.left = Math.round(bRect.right + 10) + "px";
-                  mouseEl.style.top = Math.round(bRect.top - 32) + "px";
-                  mouseEl.style.display = "none";
-                  document.body.appendChild(mouseEl);
+              const curBall = document.getElementById("hub-xbox-ball");
+              if (curBall) {
+                const bRect = curBall.getBoundingClientRect();
+                const pMouse = document.createElement("div");
+                pMouse.className = "hub-ps-portal";
+                pMouse.style.left = Math.round(bRect.right + 18) + "px";
+                pMouse.style.top = Math.round(bRect.top - 22) + "px";
+                document.body.appendChild(pMouse);
 
-                  animatePortal(pMouse, true, () => {
-                    mouseEl.style.display = "block";
-                    mouseEl.style.backgroundPosition = "-" + (3 * 76) + "px 0px";
-                    launchBallAcrossTiles(curBall, bRect.left, bRect.top);
-                    setTimeout(() => {
-                      mouseEl.remove();
-                      animatePortal(pMouse, false, () => pMouse.remove());
-                    }, 420);
-                  });
-                }
+                const mouseEl = document.createElement("div");
+                mouseEl.id = "hub-ps-mouse";
+                mouseEl.style.left = Math.round(bRect.right + 10) + "px";
+                mouseEl.style.top = Math.round(bRect.top - 32) + "px";
+                mouseEl.style.display = "none";
+                document.body.appendChild(mouseEl);
 
-                playSprite("tvShockStand", 0.68, true, () => {
-                  playSprite("tvPutdown", 0.68, true, () => {
-                    const pd = document.getElementById("hub-tv-pad-desk");
-                    const pPrev = document.getElementById("hub-pad-prev");
-                    const pNext = document.getElementById("hub-pad-next");
-                    if (pd) { pd.style.display = "block"; pd.style.zIndex = "30"; pd.style.filter = "none"; pd.style.pointerEvents = "auto"; requestAnimationFrame(() => { pd.style.transform = "translateY(0px) scale(1)"; pd.style.opacity = "1"; }); }
-                    if (pPrev) pPrev.style.opacity = "1";
-                    if (pNext) pNext.style.opacity = "1";
-                    catEl.style.transform = "scaleX(-1)";
-                    playSprite("tvWalk", 0.68, false);
+                animatePortal(pMouse, true, function () {
+                  mouseEl.style.display = "block";
+                  mouseEl.style.backgroundPosition = "-" + (3 * 76) + "px 0px";
+                  launchBallAcrossTiles(curBall, bRect.left, bRect.top);
+                  setTimeout(function () {
+                    mouseEl.remove();
+                    animatePortal(pMouse, false, function () { pMouse.remove(); });
+                  }, 420);
+                });
+              }
 
+              playSprite("tvShockStand", 0.68, true, function () {
+                playSprite("tvPutdown", 0.68, true, function () {
+                  // Kot odkłada pada -> dopiero teraz pojawia się interaktywny pad pod monitorem
+                  const pd = document.getElementById("hub-tv-pad-desk");
+                  const pPrev = document.getElementById("hub-pad-prev");
+                  const pNext = document.getElementById("hub-pad-next");
+                  if (pd) {
+                    pd.style.display = "block";
+                    pd.style.zIndex = "30";
+                    pd.style.filter = "none";
+                    pd.style.pointerEvents = "auto";
+                    requestAnimationFrame(function () {
+                      pd.style.transform = "translateY(0px) scale(1)";
+                      pd.style.opacity = "1";
+                    });
+                  }
+                  if (pPrev) pPrev.style.opacity = "1";
+                  if (pNext) pNext.style.opacity = "1";
+
+                  // Kot wraca do portalu BEZ PADA (onlyWalk, skala 0.68)
+                  const pClose = document.createElement("div");
+                  pClose.className = "hub-cat-portal-obj";
+                  pClose.style.cssText =
+                    "position:fixed; left:" + portalX + "px; top:" + (floorY - 6) + "px;" +
+                    "width:84px; height:105px;" +
+                    'background:url("cat-only-portal.png") 0 0 / 336px 105px no-repeat;' +
+                    "z-index:125; pointer-events:none;";
+                  document.body.appendChild(pClose);
+                  animateCatZipperPortal(pClose, true);
+
+                  catEl.dataset.flip = "1";
+                  catEl.style.transform = "scaleX(-1)";
+                  catEl.style.opacity = "1";
+                  playSprite("onlyWalk", 0.68, false);
+
+                  clearSoftPortalMask(catEl);
+                    catEl.style.zIndex = "127";
+                    catEl.style.opacity = "1";
                     let backStart = null;
                     function walkBackToPortal(tsB) {
-                      if (!document.body.contains(catEl)) return;
+                      if (!document.body.contains(catEl)) { pClose.remove(); return; }
                       if (!backStart) backStart = tsB;
-                      const pb = Math.min(1, (tsB - backStart) / 620);
-                      catEl.style.left = Math.round(standX + (portalX - standX) * pb) + "px";
+                      const pb = Math.min(1, (tsB - backStart) / 540);
+                      const targetCenterX = portalX - 5;
+                      const curBX = Math.round(standX + (targetCenterX - standX) * pb);
+                      catEl.style.left = curBX + "px";
                       catEl.style.top = Math.round(standY + (floorY - standY) * pb) + "px";
+
                       if (pb < 1) {
                         requestAnimationFrame(walkBackToPortal);
                         return;
                       }
-                      catEl.style.transform = "none";
-                      playSprite("tvPortalClose", 0.68, true, () => {
+                      let fadeTvStart = null;
+                      function fadeTvPortal(tsF) {
+                        if (!document.body.contains(catEl)) { pClose.remove(); return; }
+                        if (!fadeTvStart) fadeTvStart = tsF;
+                        const pf = Math.min(1, (tsF - fadeTvStart) / 380);
+                        catEl.style.opacity = String((1 - pf).toFixed(2));
+                        catEl.style.transform = `scaleX(-1) scale(${(1 - pf * 0.22).toFixed(3)})`;
+                        if (pf < 1) {
+                          requestAnimationFrame(fadeTvPortal);
+                          return;
+                        }
+                        clearSoftPortalMask(catEl);
                         catEl.style.display = "none";
-                        isScoutZipperActive = false;
-                        isTvIntroActive = false;
-                        isTilePatrolActive = true;
-                        tileVisitsCount = 0;
-                        lastEdgeKey = "";
-                        maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 2);
-                        catFlowTimer = setTimeout(huntNextTile, 450);
-                      });
+                        catEl.style.zIndex = "124";
+                        catEl.dataset.flip = "0";
+                        catEl.style.transform = "none";
+                        animateCatZipperPortal(pClose, false, () => {
+                          pClose.remove();
+                          isScoutZipperActive = false;
+                          isTvIntroActive = false;
+                          isTilePatrolActive = true;
+                          tileVisitsCount = 0;
+                          lastEdgeKey = "";
+                          maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 2);
+                          catFlowTimer = setTimeout(huntNextTile, 450);
+                        });
+                      }
+                      requestAnimationFrame(fadeTvPortal);
                     }
                     requestAnimationFrame(walkBackToPortal);
-                  });
                 });
-              }
+              });
             }, 1150);
           }
           requestAnimationFrame(walkToTv);
@@ -2717,6 +3025,7 @@ async function init() {
 })();
 
 init();
+
 
 
 
