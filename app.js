@@ -1,4 +1,4 @@
-﻿const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
+const SUPABASE_URL = "https://edrldvihfvldlcfewfmh.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkcmxkdmloZnZsZGxjZmV3Zm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzEzNjQsImV4cCI6MjExMTQ0NzM2NH0.JlvqeQKxTzp1tWQibNQcD94jYDmNwlcHPPibxk6WA5Q";
 
 function getStoreUrl() {
@@ -1711,98 +1711,38 @@ async function init() {
     clearTimeout(catAnimTimer);
 
     const existingCat = document.getElementById("hub-cyber-cat");
-    const target = findAnchorAndReaction(mode);
-    if (!target || !target.anchor) {
-      removeXboxBall();
-      if (existingCat) existingCat.remove();
-      isScoutZipperActive = false;
-      isTilePatrolActive = false;
-      return;
-    }
+    if (existingCat) {
+      if (mode === "detail" && existingCat.dataset.leavingToDetail !== "1") {
+        existingCat.dataset.leavingToDetail = "1";
+        if (window._hubCatAnimTimer) clearTimeout(window._hubCatAnimTimer);
+        if (window._hubCatFlowTimer) clearTimeout(window._hubCatFlowTimer);
+        if (window._hubCatBoredTimer) clearTimeout(window._hubCatBoredTimer);
 
-    if (existingCat && isScoutZipperActive && target.hubMode !== "playground") {
-      removeXboxBall();
-      const wasTvIntro = isTvIntroActive;
-      isScoutZipperActive = false;
-      isTvIntroActive = false;
-      isTilePatrolActive = false;
+        document.querySelectorAll("#hub-xbox-ball, .hub-ps-portal, #hub-ps-mouse, .hub-cat-portal-obj").forEach(el => el.remove());
 
-      function runHelperSprite(stateName, scaleVal, loopOnce, onDone) {
-        clearTimeout(catAnimTimer);
-        const cfg = CAT_STATES[stateName];
-        if (!cfg || !document.body.contains(existingCat)) return;
-        const w = Math.round(cfg.frameW * scaleVal);
-        const h = Math.round(cfg.frameH * scaleVal);
-        existingCat.className = "";
-        existingCat.style.width = w + "px";
-        existingCat.style.height = h + "px";
-        existingCat.style.backgroundSize = (w * cfg.frames) + "px " + h + "px";
-        existingCat.style.backgroundImage = 'url("' + cfg.file + '")';
-        let step = 0;
-        function tick() {
-          if (!document.body.contains(existingCat)) return;
-          const fIdx = cfg.sequence[step];
-          existingCat.style.backgroundPosition = "-" + (fIdx * w) + "px 0px";
-          const d = cfg.durations[step];
-          step++;
-          if (step >= cfg.sequence.length) {
-            if (loopOnce) {
-              if (onDone) onDone();
-              return;
-            }
-            step = 0;
-          }
-          catAnimTimer = setTimeout(tick, d);
-        }
-        tick();
-      }
+        const r = existingCat.getBoundingClientRect();
+        const px = Math.max(8, Math.min(window.innerWidth - 104, Math.round(r.left + (r.width - 96) / 2)));
+        const py = Math.max(8, Math.min(window.innerHeight - 128, Math.round(r.bottom - 120)));
 
-      if (wasTvIntro) {
-        const tvBox = document.getElementById("hub-tv-console-box");
-        const tvRect = tvBox ? tvBox.getBoundingClientRect() : null;
-        const startX = parseFloat(existingCat.style.left) || (tvRect ? tvRect.left + 46 : 400);
-        const startY = parseFloat(existingCat.style.top) || (tvRect ? tvRect.bottom - 86 : 80);
-        const exitX = tvRect ? Math.max(12, Math.round(tvRect.left - 78)) : Math.max(12, startX - 95);
-        const exitY = tvRect ? Math.round(tvRect.bottom - 94) : startY;
+        const pExit = document.createElement("div");
+        pExit.style.cssText = `position:fixed; left:${px}px; top:${py}px; width:96px; height:120px; background:url("cat-only-portal.png") 0 0 / 384px 120px no-repeat; z-index:128; pointer-events:none;`;
+        document.body.appendChild(pExit);
 
-        runHelperSprite("tvPutdown", 0.68, true, () => {
-          const pd = document.getElementById("hub-tv-pad-desk");
-          const pp = document.getElementById("hub-pad-prev");
-          const pn = document.getElementById("hub-pad-next");
-          if (pd) { pd.style.display = "block"; pd.style.zIndex = "30"; pd.style.transform = "translateY(0px) scale(1)"; pd.style.opacity = "1"; pd.style.pointerEvents = "auto"; }
-          if (pp) pp.style.opacity = "1";
-          if (pn) pn.style.opacity = "1";
-
-          existingCat.style.transform = "scaleX(-1)";
-          runHelperSprite("onlyWalk", 0.68, false);
-
-          let tWalk = null;
-          function stepExitWalk(ts) {
-            if (!document.body.contains(existingCat)) return;
-            if (!tWalk) tWalk = ts;
-            const p = Math.min(1, (ts - tWalk) / 480);
-            existingCat.style.left = Math.round(startX + (exitX - startX) * p) + "px";
-            existingCat.style.top = Math.round(startY + (exitY - startY) * p) + "px";
-            if (p < 1) {
-              requestAnimationFrame(stepExitWalk);
-              return;
-            }
-            existingCat.style.transform = "none";
-            runHelperSprite("tvPortalClose", 0.68, true, () => {
-              existingCat.remove();
+        window.playHubXboxPortal(pExit, true, () => {
+          existingCat.style.transition = "opacity 0.22s ease, transform 0.22s ease";
+          existingCat.style.opacity = "0";
+          existingCat.style.transform = "scale(0.78)";
+          setTimeout(() => {
+            existingCat.remove();
+            window.playHubXboxPortal(pExit, false, () => {
+              pExit.remove();
               window.mountHubCyberCat(customReaction, mode);
             });
-          }
-          requestAnimationFrame(stepExitWalk);
+          }, 220);
         });
         return;
       }
-
-      closeLoungerIntoXboxPortal(() => {
-        existingCat.remove();
-        window.mountHubCyberCat(customReaction, mode);
-      });
-      return;
+      existingCat.remove();
     }
 
     if (mode !== "reset" && existingCat && (isScoutZipperActive || isTilePatrolActive) && target.hubMode === "playground") {
@@ -1866,7 +1806,7 @@ async function init() {
           }
           step = 0;
         }
-        catAnimTimer = setTimeout(nextFrame, delay);
+        window._hubCatAnimTimer = catAnimTimer = setTimeout(nextFrame, delay);
       }
       nextFrame();
     }
@@ -2101,7 +2041,7 @@ async function init() {
               tileVisitsCount = 0;
               lastEdgeKey = "";
               maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 3);
-              catFlowTimer = setTimeout(huntNextTile, 450);
+              window._hubCatFlowTimer = catFlowTimer = setTimeout(huntNextTile, 450);
               });
             });
           });
@@ -2187,7 +2127,7 @@ async function init() {
                       tileVisitsCount = 0;
                       lastEdgeKey = "";
                       maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 2);
-                      catFlowTimer = setTimeout(huntNextTile, 700);
+                      window._hubCatFlowTimer = catFlowTimer = setTimeout(huntNextTile, 700);
                     });
                   });
                 } else {
@@ -2195,7 +2135,7 @@ async function init() {
                     playSprite("sidePeekOut", 0.60, true, () => {
                       catEl.style.display = "none";
                       isTilePatrolActive = false;
-                      catFlowTimer = setTimeout(startLoungerCycle, 800);
+                      window._hubCatFlowTimer = catFlowTimer = setTimeout(startLoungerCycle, 800);
                     });
                   });
                 }
@@ -2205,7 +2145,7 @@ async function init() {
                 playSprite("sidePeekOut", 0.60, true, () => {
                   catEl.style.display = "none";
                   isTilePatrolActive = false;
-                  catFlowTimer = setTimeout(startLoungerCycle, 800);
+                  window._hubCatFlowTimer = catFlowTimer = setTimeout(startLoungerCycle, 800);
                 });
               });
             }
@@ -2217,7 +2157,7 @@ async function init() {
             playSprite(emotion, 0.60, true, () => {
               playSprite("sidePeekOut", 0.60, true, () => {
                 catEl.style.display = "none";
-                catFlowTimer = setTimeout(huntNextTile, 1200);
+                window._hubCatFlowTimer = catFlowTimer = setTimeout(huntNextTile, 1200);
               });
             });
           });
@@ -2403,7 +2343,7 @@ async function init() {
                     closeLoungerIntoXboxPortal(() => {
                         catEl.style.display = "none";
                         currentScoutSide = oppositeSide;
-                        catFlowTimer = setTimeout(() => {
+                        window._hubCatFlowTimer = catFlowTimer = setTimeout(() => {
                           startLoungerCycle(true);
                         }, 600);
                       });
@@ -2481,7 +2421,7 @@ async function init() {
                     catEl.style.display = "none";
                     currentLoungerZone = targetZone;
                     currentScoutSide = bannerTargetSide;
-                    catFlowTimer = setTimeout(() => {
+                    window._hubCatFlowTimer = catFlowTimer = setTimeout(() => {
                       startLoungerCycle(true);
                     }, 600);
                   });
@@ -2745,7 +2685,7 @@ async function init() {
               if (!keepExistingBall || !document.getElementById("hub-xbox-ball")) {
                 spawnXboxBallNearLounger(currentScoutSide);
               }
-              catBoredTimer = setTimeout(() => {
+              window._hubCatBoredTimer = catBoredTimer = setTimeout(() => {
                 triggerPsMousePrank();
               }, 16000);
             });
@@ -2981,7 +2921,7 @@ async function init() {
                           tileVisitsCount = 0;
                           lastEdgeKey = "";
                           maxMissesBeforeCatch = 1 + Math.floor(Math.random() * 2);
-                          catFlowTimer = setTimeout(huntNextTile, 450);
+                          window._hubCatFlowTimer = catFlowTimer = setTimeout(huntNextTile, 450);
                         });
                       }
                       requestAnimationFrame(fadeTvPortal);
@@ -3019,7 +2959,7 @@ async function init() {
           goSleep();
         } else {
           playSprite(reaction, SCALE, true);
-          catBoredTimer = setTimeout(goSleep, 1650);
+          window._hubCatBoredTimer = catBoredTimer = setTimeout(goSleep, 1650);
         }
       });
     }
@@ -3028,7 +2968,7 @@ async function init() {
 
     if (mode === "review") {
       clearTimeout(catBoredTimer);
-      catBoredTimer = setTimeout(() => {
+      window._hubCatBoredTimer = catBoredTimer = setTimeout(() => {
         if (document.body.contains(catEl)) {
           window.mountHubCyberCat();
         }
