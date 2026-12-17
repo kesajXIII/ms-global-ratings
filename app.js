@@ -5,6 +5,8 @@ function getStoreUrl() {
   const ua = navigator.userAgent.toLowerCase();
   const chromeUrl = "https://chromewebstore.google.com/detail/ms-xbox-store-global-rati/dfkilmiegljkopogceegcolkgbjjncco";
   const edgeUrl = "https://microsoftedge.microsoft.com/addons/detail/ms-xbox-store-global-ra/npegkakkagljphdlgilmnlfchinfmche";
+  const firefoxUrl = "https://addons.mozilla.org/firefox/addon/ms-xbox-store-global-ratings/";
+  if (ua.includes("firefox")) return firefoxUrl;
   if (ua.includes("edg/")) return edgeUrl;
   return chromeUrl;
 }
