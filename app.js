@@ -1740,16 +1740,20 @@ async function init() {
   window.mountHubCyberCat = function mountHubCyberCat(customReaction, mode) {
     injectStyles();
     preloadCatImages();
+
+    const existingCat = document.getElementById("hub-cyber-cat");
+    if (existingCat) {
+      // Jeśli kot już działa na stronie głównej, nie przerywamy jego scenki ani timerów przy zmianie sortowania/filtrów
+      if (mode !== "detail" && mode !== "reset" && existingCat.dataset.activeMode === "list") {
+        return;
+      }
+    }
+
     clearTimeout(catFlowTimer);
     clearTimeout(catBoredTimer);
     clearTimeout(catAnimTimer);
 
-    const existingCat = document.getElementById("hub-cyber-cat");
     if (existingCat) {
-      // Jeśli kot już działa na stronie głównej, nie przerywamy jego scenki przy odświeżeniu listy
-      if (mode !== "detail" && existingCat.dataset.activeMode === "list") {
-        return;
-      }
       if (mode === "detail" && existingCat.dataset.leavingToDetail !== "1") {
         existingCat.dataset.leavingToDetail = "1";
         if (window._hubCatAnimTimer) clearTimeout(window._hubCatAnimTimer);
@@ -2810,7 +2814,7 @@ async function init() {
       catEl.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        if (isScoutZipperActive) {
+        if (isScoutZipperActive && !isTvIntroActive) {
           playSprite("sceneChill", 0.68, false);
         }
       });
