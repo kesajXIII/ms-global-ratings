@@ -100,8 +100,14 @@ function showCompareModal(p1, p2) {
   ).join("");
   modal.innerHTML =
     "<div style='background:#161b22; border:1px solid #30363d; border-radius:16px; padding:20px; max-width:640px; width:100%; color:#f3f4f6; font-size:13px;'>" +
-      "<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;'>" +
-        "<h3 style='margin:0; font-size:16px;'>" + t("compareTitle") + "</h3>" +
+      "<div style='display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #262d37;'>" +
+        "<div style='display:flex; align-items:center; gap:10px; flex-wrap:wrap;'>" +
+          "<h3 style='margin:0; font-size:16px; color:#fff;'>" + t("compareTitle") + "</h3>" +
+          "<span style='display:inline-flex; align-items:center; gap:5px; background:rgba(6,78,59,0.55); border:1px solid #15803d; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; color:#86efac;'>" +
+            "<img src='logo.jpg' alt='' style='width:14px; height:14px; border-radius:3px; object-fit:cover;' />" +
+            "<span>MS &amp; Xbox Global Ratings</span>" +
+          "</span>" +
+        "</div>" +
         "<button type='button' id='close-cmp-m' style='background:#0f1318; border:1px solid #374151; color:#9ca3af; border-radius:8px; padding:4px 10px; cursor:pointer;'>✕</button>" +
       "</div>" +
       "<table style='width:100%; border-collapse:collapse;'>" +
