@@ -1031,6 +1031,7 @@ function renderShell() {
     safeStorageSet("msgr_lang", currentLang);
     recomputeComputedTags();
     renderShell();
+    renderCompareBar();
     updateXboxTvScreen(0, false);
     if (tvIntroPlayed) {
       const pd = document.getElementById("hub-tv-pad-desk");
