@@ -169,6 +169,7 @@ const I18N = {
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = ocena ukryta na stronie Xbox Store (odczytana z recenzji / API)",
+    unavailableLegend: "🚫 = karta produktu niedostępna w tym regionie (oceny pobrane z API)",
     noRegions: "Brak szczegółowego podziału na kraje dla tego wpisu.",
     reviewsTitle: "Opinie społeczności",
     addReviewTitle: "Dodaj swoją opinię",
@@ -222,6 +223,7 @@ const I18N = {
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = rating hidden on Xbox Store page (read from reviews / API)",
+    unavailableLegend: "🚫 = product page unavailable / delisted in this region (ratings read from API)",
     noRegions: "No detailed country breakdown available for this entry.",
     reviewsTitle: "Community Reviews",
     addReviewTitle: "Add Your Review",
@@ -275,6 +277,7 @@ const I18N = {
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = Bewertung auf der Xbox-Seite ausgeblendet (aus Rezensionen / API gelesen)",
+    unavailableLegend: "🚫 = Produktseite in dieser Region nicht verfügbar (Bewertungen aus API)",
     noRegions: "Keine Länderaufschlüsselung verfügbar.",
     reviewsTitle: "Community-Bewertungen",
     addReviewTitle: "Bewertung hinzufügen",
@@ -330,6 +333,7 @@ const I18N = {
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = note masquée sur Xbox Store (lue depuis les avis / API)",
+    unavailableLegend: "🚫 = fiche produit indisponible dans cette région (notes lues via API)",
     noRegions: "Aucune répartition par pays disponible.",
     reviewsTitle: "Avis de la communauté",
     addReviewTitle: "Ajouter votre avis",
@@ -385,6 +389,7 @@ const I18N = {
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = calificación oculta en Xbox Store (leída de reseñas / API)",
+    unavailableLegend: "🚫 = ficha no disponible en esta región (notas leídas desde API)",
     noRegions: "No hay desglose por países para este producto.",
     reviewsTitle: "Reseñas de la comunidad",
     addReviewTitle: "Añade tu reseña",
@@ -438,6 +443,7 @@ const I18N = {
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = Xbox 商店页面隐藏的评分（从评论/API读取）",
+    unavailableLegend: "🚫 = 该地区商店页面已下架或不可用（评分读取自 API）",
     noRegions: "暂无详细地区分布数据。",
     reviewsTitle: "社区评论",
     addReviewTitle: "添加您的评论",
@@ -491,6 +497,7 @@ const I18N = {
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
     hiddenLegend: "💬 = оценка скрыта в Xbox Store (получена из отзывов / API)",
+    unavailableLegend: "🚫 = страница товара недоступна в этом регионе (оценки из API)",
     noRegions: "Нет подробной разбивки по странам.",
     reviewsTitle: "Отзывы сообщества",
     addReviewTitle: "Оставить отзыв",
@@ -1348,10 +1355,10 @@ function renderTooltipGroupRows(entries, isApp) {
   return entries
     .map(([code, info]) => {
       const label = isApp ? formatAppRegionLabel(code) : formatRegionLabel(code);
-      const isHidden = !isApp && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
+      const tipIcon = info.unavailable ? " 🚫" : ((!isApp && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25))) ? " 💬" : "");
       return `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; margin:3px 0; padding:2px 4px; border-radius:4px; background:${isApp ? "rgba(30, 58, 138, 0.22)" : "rgba(6, 78, 59, 0.22)"};">
-          <span style="color:${codeColor}; font-weight:700;">${escapeHtml(label)}${isHidden ? " 💬" : ""}</span>
+          <span style="color:${codeColor}; font-weight:700;">${escapeHtml(label)}${tipIcon}</span>
           <span style="color:${codeColor}; font-weight:700;">${getMarketRating(info).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:11px;">(${formatVotes(info.votes)})</span></span>
         </div>
       `;
@@ -1455,10 +1462,10 @@ function renderMarketCards(entries, isAppSection = false) {
     .map(([code, info]) => {
       const label = isAppSection ? formatAppRegionLabel(code) : formatRegionLabel(code);
       const badgeColor = isAppSection ? "#60a5fa" : "#4ade80";
-      const showHiddenBubble = !isAppSection && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
+      const regionIcon = info.unavailable ? " 🚫" : ((!isAppSection && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25))) ? " 💬" : "");
       return `
         <div style="background:#181d23; border:1px solid ${isAppSection ? "#1e3a8a" : "#14532d"}; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${showHiddenBubble ? " 💬" : ""}</span>
+          <span style="font-weight:700; color:${badgeColor};">${escapeHtml(label)}${regionIcon}</span>
           <span style="color:#facc15; font-weight:700;">${getMarketRating(info).toFixed(1)}★ <span style="color:#9ca3af; font-weight:400; font-size:12px;">(${formatVotes(info.votes)})</span></span>
         </div>
       `;
@@ -1525,7 +1532,8 @@ async function openProduct(productId, skipCatMount = false) {
   const allMarkets = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
   const xboxEntries = isPcOnly ? [] : allMarkets.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars);
   const appEntries = isPcOnly ? allMarkets.sort(compareMarketsByStars) : allMarkets.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars);
-  const hasHiddenXbox = xboxEntries.some(([, info]) => info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
+  const hasHiddenXbox = xboxEntries.some(([, info]) => !info.unavailable && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)));
+  const hasUnavailableXbox = xboxEntries.some(([, info]) => Boolean(info.unavailable));
 
   let appWeightedSum = 0;
   let appTotalVotes = 0;
@@ -1642,7 +1650,10 @@ async function openProduct(productId, skipCatMount = false) {
     </div>
 
     <section style="margin-bottom:30px;">
-      ${hasHiddenXbox ? `<p style="margin:0 0 16px; font-size:12px; color:#9ca3af;">${t("hiddenLegend")}</p>` : ""}
+      ${(hasHiddenXbox || hasUnavailableXbox) ? `<div style="margin:0 0 16px; font-size:12px; color:#9ca3af; display:flex; flex-direction:column; gap:4px;">
+        ${hasHiddenXbox ? `<span>${t("hiddenLegend")}</span>` : ""}
+        ${hasUnavailableXbox ? `<span>${t("unavailableLegend")}</span>` : ""}
+      </div>` : ""}
       ${sectionsHtml}
     </section>
 
