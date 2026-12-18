@@ -20,9 +20,103 @@ function safeStorageSet(key, val) {
 }
 
 let currentLang = safeStorageGet("msgr_lang") || (navigator.language || "en").slice(0, 2).toLowerCase();
-if (!["pl", "en", "es", "zh", "ru"].includes(currentLang)) currentLang = "en";
+if (!["pl", "en", "es", "de", "fr", "zh", "ru"].includes(currentLang)) currentLang = "en";
 
 let allProducts = [];
+let hubWatchlist = new Set();
+try { hubWatchlist = new Set(JSON.parse(safeStorageGet("hub_watchlist_ids") || "[]")); } catch {}
+let hubCompareIds = [];
+let hubQuickFilter = "all";
+
+function toggleHubWatchlist(id, e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  if (hubWatchlist.has(id)) hubWatchlist.delete(id);
+  else hubWatchlist.add(id);
+  safeStorageSet("hub_watchlist_ids", JSON.stringify(Array.from(hubWatchlist)));
+  if (document.querySelector(".qf-btn")) renderGrid();
+}
+
+function toggleHubCompare(id, e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const idx = hubCompareIds.indexOf(id);
+  if (idx !== -1) hubCompareIds.splice(idx, 1);
+  else {
+    if (hubCompareIds.length >= 2) hubCompareIds.shift();
+    hubCompareIds.push(id);
+  }
+  renderCompareBar();
+  if (document.querySelector(".qf-btn")) renderGrid();
+}
+
+function isHiddenGemProduct(p) {
+  const m = p.markets_data || {};
+  const plVotes = Number((m.PL && m.PL.votes) || (m.APP_PL && m.APP_PL.votes) || 0);
+  const totalVotes = Number(p.ms_total_votes || 0);
+  const score = Number(p.ms_global_score || 0);
+  return plVotes <= 2 && totalVotes >= 50 && score >= 4.2;
+}
+
+function renderCompareBar() {
+  let bar = document.getElementById("hub-compare-bar");
+  if (!hubCompareIds.length) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "hub-compare-bar";
+    bar.style.cssText = "position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#161b22; border:1px solid #22c55e; border-radius:14px; padding:10px 16px; display:flex; align-items:center; gap:10px; z-index:115; box-shadow:0 10px 30px rgba(0,0,0,0.85); color:#f3f4f6; font-size:13px; flex-wrap:wrap; max-width:92vw;";
+    document.body.appendChild(bar);
+  }
+  const sel = hubCompareIds.map(id => allProducts.find(x => x.id === id)).filter(Boolean);
+  const badges = sel.map(p => "<b>" + escapeHtml(p.title) + "</b>").join(" VS ");
+  const action = sel.length === 2
+    ? "<button type='button' id='btn-open-cmp' style='padding:5px 12px; border-radius:8px; border:1px solid #22c55e; background:#16a34a; color:#fff; font-weight:700; cursor:pointer;'>" + t("compareTitle") + " (2/2)</button>"
+    : "<span>(" + sel.length + "/2)</span>";
+  bar.innerHTML = badges + " " + action +
+    " <button type='button' id='btn-clr-cmp' style='padding:5px 10px; border-radius:8px; border:1px solid #374151; background:#0f1318; color:#9ca3af; cursor:pointer;'>✕</button>";
+  document.getElementById("btn-clr-cmp").onclick = () => { hubCompareIds = []; renderCompareBar(); if (document.querySelector(".qf-btn")) renderGrid(); };
+  const openBtn = document.getElementById("btn-open-cmp");
+  if (openBtn) openBtn.onclick = () => showCompareModal(sel[0], sel[1]);
+}
+
+function showCompareModal(p1, p2) {
+  let modal = document.getElementById("hub-compare-modal");
+  if (modal) modal.remove();
+  modal = document.createElement("div");
+  modal.id = "hub-compare-modal";
+  modal.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.82); display:flex; align-items:center; justify-content:center; z-index:220; padding:16px;";
+  const codes = ["PL", "US", "GB", "MX", "DE"];
+  function cell(p, code) {
+    const m = p.markets_data || {};
+    const e = m[code] || m["APP_" + code];
+    if (!e || !e.votes) return "—";
+    return getMarketRating(e).toFixed(1) + " ★ (" + formatVotes(e.votes) + ")";
+  }
+  const g1 = p1.ms_global_score > 0 ? Number(p1.ms_global_score).toFixed(2) + " ★" : "—";
+  const g2 = p2.ms_global_score > 0 ? Number(p2.ms_global_score).toFixed(2) + " ★" : "—";
+  const rowsHtml = codes.map(cCode =>
+    "<tr><td style='padding:6px 10px; color:#9ca3af;'>" + cCode + "</td><td style='padding:6px 10px;'>" + cell(p1, cCode) + "</td><td style='padding:6px 10px;'>" + cell(p2, cCode) + "</td></tr>"
+  ).join("");
+  modal.innerHTML =
+    "<div style='background:#161b22; border:1px solid #30363d; border-radius:16px; padding:20px; max-width:640px; width:100%; color:#f3f4f6; font-size:13px;'>" +
+      "<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;'>" +
+        "<h3 style='margin:0; font-size:16px;'>" + t("compareTitle") + "</h3>" +
+        "<button type='button' id='close-cmp-m' style='background:#0f1318; border:1px solid #374151; color:#9ca3af; border-radius:8px; padding:4px 10px; cursor:pointer;'>✕</button>" +
+      "</div>" +
+      "<table style='width:100%; border-collapse:collapse;'>" +
+        "<thead><tr><th style='text-align:left; padding:6px 10px; color:#9ca3af;'>#</th>" +
+        "<th style='text-align:left; padding:6px 10px;'>" + escapeHtml(p1.title) + "</th>" +
+        "<th style='text-align:left; padding:6px 10px;'>" + escapeHtml(p2.title) + "</th></tr></thead>" +
+        "<tbody>" +
+          "<tr><td style='padding:6px 10px; color:#9ca3af;'>Global</td><td style='padding:6px 10px;'>" + g1 + "</td><td style='padding:6px 10px;'>" + g2 + "</td></tr>" +
+          "<tr><td style='padding:6px 10px; color:#9ca3af;'>" + t("votes") + "</td><td style='padding:6px 10px;'>" + formatVotes(p1.ms_total_votes) + "</td><td style='padding:6px 10px;'>" + formatVotes(p2.ms_total_votes) + "</td></tr>" +
+          "<tr><td style='padding:6px 10px; color:#9ca3af;'>Platform</td><td style='padding:6px 10px;'>" + escapeHtml(String(p1.platform || "xbox").toUpperCase()) + "</td><td style='padding:6px 10px;'>" + escapeHtml(String(p2.platform || "xbox").toUpperCase()) + "</td></tr>" +
+          rowsHtml +
+        "</tbody>" +
+      "</table>" +
+    "</div>";
+  document.body.appendChild(modal);
+  document.getElementById("close-cmp-m").onclick = () => modal.remove();
+  modal.onclick = (ev) => { if (ev.target === modal) modal.remove(); };
+}
 let searchQuery = "";
 let sortBy = "top_pop";
 let categoryFilter = "all";
@@ -49,6 +143,14 @@ const I18N = {
     msAppGlobalLabel: "Średnia MS Store (PC App)",
     regionalSumLabel: "Suma zebranych regionów",
     backBtn: "← Wróć do listy",
+    favFilter: "⭐ Obserwowane",
+    gemsFilter: "💎 Perełki spoza PL",
+    popularFilter: "🔥 100+ głosów",
+    randomPick: "🎲 Losuj grę",
+    compareBtn: "⚖️ Porównaj",
+    compareTitle: "⚖️ Porównanie gier",
+    shareGameBtn: "🔗 Kopiuj link",
+    shareCopied: "✅ Skopiowano!",
     notFound: "Nie znaleziono produktu w bazie.",
     openXboxBtn: "Otwórz w Xbox Store ↗",
     openMsAppBtn: "Otwórz w MS Store (PC) ↗",
@@ -88,6 +190,14 @@ const I18N = {
     msAppGlobalLabel: "MS Store (PC App) Average",
     regionalSumLabel: "Collected Regions Sum",
     backBtn: "← Back to list",
+    favFilter: "⭐ Watchlist",
+    gemsFilter: "💎 Hidden Gems",
+    popularFilter: "🔥 100+ votes",
+    randomPick: "🎲 Random game",
+    compareBtn: "⚖️ Compare",
+    compareTitle: "⚖️ Game Comparison",
+    shareGameBtn: "🔗 Copy link",
+    shareCopied: "✅ Copied!",
     notFound: "Product not found in database.",
     openXboxBtn: "Open in Xbox Store ↗",
     openMsAppBtn: "Open in MS Store (PC) ↗",
@@ -108,6 +218,104 @@ const I18N = {
     errorLoad: "Failed to load data. Please try again later.",
     errorReview: "Failed to submit review. Please try again.", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)"
   },
+  de: {
+    title: "MS & Xbox Global Ratings",
+    subtitle: "Entdecke echte globale Bewertungen und Länderübersichten aus Microsoft Store & Xbox",
+    installBtn: "Erweiterung holen",
+    searchPlaceholder: "Spiele oder Apps suchen (z. B. Cyberpunk, Excel)...",
+    sortRating: "Beste Bewertung",
+    sortTopPop: "Top bewertet (meiste Stimmen)",
+    sortLowPop: "Schlechteste Bewertung (meiste Stimmen)",
+    sortNewest: "Zuletzt aktualisiert",
+    sortVotes: "Meiste Stimmen",
+    sortAZ: "Name A–Z",
+    sortZA: "Name Z–A",
+    loading: "Katalog wird geladen...",
+    empty: "Keine passenden Ergebnisse gefunden.",
+    votes: "Stimmen",
+    globalLabel: "Globaler Xbox Store Schnitt",
+    msAppGlobalLabel: "MS Store (PC App) Schnitt",
+    regionalSumLabel: "Summe der erfassten Regionen",
+    backBtn: "← Zurück zur Liste",
+    favFilter: "⭐ Merkliste",
+    gemsFilter: "💎 Geheimtipps",
+    popularFilter: "🔥 100+ Stimmen",
+    randomPick: "🎲 Zufallsspiel",
+    compareBtn: "⚖️ Vergleichen",
+    compareTitle: "⚖️ Spielvergleich",
+    shareGameBtn: "🔗 Link kopieren",
+    shareCopied: "✅ Kopiert!",
+    notFound: "Produkt nicht in der Datenbank gefunden.",
+    openXboxBtn: "Im Xbox Store öffnen ↗",
+    openMsAppBtn: "Im MS Store (PC) öffnen ↗",
+    xbDealsBtn: "🏷️ XB Deals (Preisverlauf) ↗",
+    xboxRegionsTitle: "🎮 Xbox Store — Bewertungen nach Land",
+    msAppRegionsTitle: "💻 Microsoft Store (PC App) — Bewertungen nach Land",
+    tooltipXboxGroup: "🎮 Xbox Store",
+    tooltipMsAppGroup: "💻 MS Store (PC App)",
+    hiddenLegend: "💬 = Bewertung auf der Xbox-Seite ausgeblendet (aus Rezensionen / API gelesen)",
+    noRegions: "Keine Länderaufschlüsselung verfügbar.",
+    reviewsTitle: "Community-Bewertungen",
+    addReviewTitle: "Bewertung hinzufügen",
+    nickPlaceholder: "Dein Nickname (optional)",
+    reviewPlaceholder: "Schreibe deine Meinung...",
+    submitReview: "Veröffentlichen",
+    noReviews: "Noch keine Bewertungen. Sei der Erste!",
+    altEdition: "ALT EDITION", tagBaseGame: "BASISSPIEL", tagApp: "APP", tagDlc: "DLC", tagCurrency: "WÄHRUNG",
+    filterAll: "Alle Typen", filterGames: "Spiele", filterDlc: "DLC / Add-ons", filterCurrency: "Währung / Punkte", filterApps: "Apps",
+    errorLoad: "Daten konnten nicht geladen werden.",
+    errorReview: "Bewertung konnte nicht gesendet werden.",
+    tvNewLabel: "NEU IN DER DB", tvStatsTitle: "DATENBANK-STATS", tvItems: "Einträge", tvTotalVotes: "Bewertungen", tvPrevHint: "Vorheriges (◀)", tvNextHint: "Nächstes (▶)"
+  },
+  fr: {
+    title: "MS & Xbox Global Ratings",
+    subtitle: "Découvrez les vraies notes mondiales et par pays du Microsoft Store et Xbox",
+    installBtn: "Installer l'extension",
+    searchPlaceholder: "Rechercher un jeu ou une appli (ex. Cyberpunk, Excel)...",
+    sortRating: "Mieux notés",
+    sortTopPop: "Mieux notés (plus de votes)",
+    sortLowPop: "Moins bien notés (plus de votes)",
+    sortNewest: "Récemment mis à jour",
+    sortVotes: "Plus de votes",
+    sortAZ: "Nom A–Z",
+    sortZA: "Nom Z–A",
+    loading: "Chargement du catalogue...",
+    empty: "Aucun résultat trouvé.",
+    votes: "votes",
+    globalLabel: "Moyenne mondiale Xbox Store",
+    msAppGlobalLabel: "Moyenne MS Store (PC App)",
+    regionalSumLabel: "Total des régions collectées",
+    backBtn: "← Retour à la liste",
+    favFilter: "⭐ Favoris",
+    gemsFilter: "💎 Pépites cachées",
+    popularFilter: "🔥 100+ votes",
+    randomPick: "🎲 Jeu aléatoire",
+    compareBtn: "⚖️ Comparer",
+    compareTitle: "⚖️ Comparaison de jeux",
+    shareGameBtn: "🔗 Copier le lien",
+    shareCopied: "✅ Copié !",
+    notFound: "Produit introuvable dans la base.",
+    openXboxBtn: "Ouvrir dans Xbox Store ↗",
+    openMsAppBtn: "Ouvrir dans MS Store (PC) ↗",
+    xbDealsBtn: "🏷️ XB Deals (Historique prix) ↗",
+    xboxRegionsTitle: "🎮 Xbox Store — Notes par pays",
+    msAppRegionsTitle: "💻 Microsoft Store (PC App) — Notes par pays",
+    tooltipXboxGroup: "🎮 Xbox Store",
+    tooltipMsAppGroup: "💻 MS Store (PC App)",
+    hiddenLegend: "💬 = note masquée sur Xbox Store (lue depuis les avis / API)",
+    noRegions: "Aucune répartition par pays disponible.",
+    reviewsTitle: "Avis de la communauté",
+    addReviewTitle: "Ajouter votre avis",
+    nickPlaceholder: "Votre pseudo (optionnel)",
+    reviewPlaceholder: "Écrivez votre avis...",
+    submitReview: "Publier l'avis",
+    noReviews: "Aucun avis pour le moment. Soyez le premier !",
+    altEdition: "ALT EDITION", tagBaseGame: "JEU DE BASE", tagApp: "APPLICATION", tagDlc: "DLC", tagCurrency: "MONNAIE",
+    filterAll: "Tous les types", filterGames: "Jeux", filterDlc: "DLC / Extensions", filterCurrency: "Monnaie / Points", filterApps: "Applications",
+    errorLoad: "Échec du chargement des données.",
+    errorReview: "Échec de l'envoi de l'avis.",
+    tvNewLabel: "DERNIERS AJOUTS", tvStatsTitle: "STATS BASE", tvItems: "entrées", tvTotalVotes: "notes", tvPrevHint: "Précédent (◀)", tvNextHint: "Suivant (▶)"
+  },
   es: {
     title: "MS & Xbox Global Ratings",
     subtitle: "Descubre las calificaciones globales reales por país de Microsoft Store y Xbox",
@@ -127,6 +335,14 @@ const I18N = {
     msAppGlobalLabel: "Promedio MS Store (PC App)",
     regionalSumLabel: "Suma de regiones recopiladas",
     backBtn: "← Volver a la lista",
+    favFilter: "⭐ Favoritos",
+    gemsFilter: "💎 Joyas ocultas",
+    popularFilter: "🔥 100+ votos",
+    randomPick: "🎲 Juego aleatorio",
+    compareBtn: "⚖️ Comparar",
+    compareTitle: "⚖️ Comparación de juegos",
+    shareGameBtn: "🔗 Copiar enlace",
+    shareCopied: "✅ ¡Copiado!",
     notFound: "Producto no encontrado.",
     openXboxBtn: "Abrir en Xbox Store ↗",
     openMsAppBtn: "Abrir en MS Store (PC) ↗",
@@ -166,6 +382,14 @@ const I18N = {
     msAppGlobalLabel: "MS Store (PC App) 平均分",
     regionalSumLabel: "已收集地区总计",
     backBtn: "← 返回列表",
+    favFilter: "⭐ 收藏夹",
+    gemsFilter: "💎 冷门佳作",
+    popularFilter: "🔥 100+ 票",
+    randomPick: "🎲 随机推荐",
+    compareBtn: "⚖️ 对比",
+    compareTitle: "⚖️ 游戏对比",
+    shareGameBtn: "🔗 复制链接",
+    shareCopied: "✅ 已复制！",
     notFound: "未找到该产品。",
     openXboxBtn: "在 Xbox 商店中打开 ↗",
     openMsAppBtn: "在 MS 商店 (PC) 中打开 ↗",
@@ -205,6 +429,14 @@ const I18N = {
     msAppGlobalLabel: "Рейтинг MS Store (PC App)",
     regionalSumLabel: "Сумма собранных регионов",
     backBtn: "← Назад к списку",
+    favFilter: "⭐ Избранное",
+    gemsFilter: "💎 Скрытые хиты",
+    popularFilter: "🔥 100+ голосов",
+    randomPick: "🎲 Случайная игра",
+    compareBtn: "⚖️ Сравнить",
+    compareTitle: "⚖️ Сравнение игр",
+    shareGameBtn: "🔗 Копировать ссылку",
+    shareCopied: "✅ Скопировано!",
     notFound: "Продукт не найден в базе.",
     openXboxBtn: "Открыть в Xbox Store ↗",
     openMsAppBtn: "Открыть в MS Store (PC) ↗",
@@ -236,6 +468,8 @@ function getLocaleParams() {
     pl: { hl: "pl-PL", gl: "PL", path: "pl-pl" },
     en: { hl: "en-US", gl: "US", path: "en-us" },
     es: { hl: "es-ES", gl: "ES", path: "es-es" },
+    de: { hl: "de-DE", gl: "DE", path: "de-de" },
+    fr: { hl: "fr-FR", gl: "FR", path: "fr-fr" },
     zh: { hl: "zh-CN", gl: "CN", path: "zh-cn" },
     ru: { hl: "ru-RU", gl: "RU", path: "ru-ru" }
   };
@@ -273,6 +507,8 @@ function buildXbDealsUrl(title, productId) {
     pl: "pl-store",
     en: "us-store",
     es: "es-store",
+    de: "de-store",
+    fr: "fr-store",
     zh: "hk-store",
     ru: "us-store"
   };
@@ -579,6 +815,8 @@ function renderShell() {
                   <option value="pl" ${currentLang === "pl" ? "selected" : ""}>PL Polski</option>
                   <option value="en" ${currentLang === "en" ? "selected" : ""}>EN English</option>
                   <option value="es" ${currentLang === "es" ? "selected" : ""}>ES Español</option>
+                  <option value="de" ${currentLang === "de" ? "selected" : ""}>DE Deutsch</option>
+                  <option value="fr" ${currentLang === "fr" ? "selected" : ""}>FR Français</option>
                   <option value="zh" ${currentLang === "zh" ? "selected" : ""}>ZH 中文</option>
                   <option value="ru" ${currentLang === "ru" ? "selected" : ""}>RU Русский</option>
                 </select>
@@ -772,6 +1010,9 @@ function renderGrid() {
 
   const q = searchQuery.trim().toLowerCase();
   let list = allProducts.filter((p) => {
+    if (hubQuickFilter === "fav" && !hubWatchlist.has(p.id)) return false;
+    if (hubQuickFilter === "gems" && !isHiddenGemProduct(p)) return false;
+    if (hubQuickFilter === "popular" && Number(p.ms_total_votes || 0) < 100) return false;
     const tagUp = String(p.computed_tag || p.edition_tag || "").toUpperCase();
     if (categoryFilter === "dlc" && tagUp !== "DLC") return false;
     if (categoryFilter === "currency" && tagUp !== "CURRENCY") return false;
@@ -830,13 +1071,24 @@ function renderGrid() {
     return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
   });
 
+  const quickBar = `
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:16px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="qf-btn" data-qf="all" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "all" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "all" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">🌐 ${t("filterAll")}</button>
+        <button type="button" class="qf-btn" data-qf="fav" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "fav" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "fav" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${t("favFilter")} (${hubWatchlist.size})</button>
+        <button type="button" class="qf-btn" data-qf="gems" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "gems" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "gems" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${t("gemsFilter")}</button>
+        <button type="button" class="qf-btn" data-qf="popular" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "popular" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "popular" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${t("popularFilter")}</button>
+      </div>
+      <button type="button" id="btn-rnd-game" style="padding:6px 13px; border-radius:999px; border:1px solid #facc15; background:rgba(250,204,21,0.12); color:#facc15; font-size:12px; font-weight:700; cursor:pointer;">${t("randomPick")}</button>
+    </div>`;
   if (list.length === 0) {
-    main.innerHTML = `<p style="text-align:center; color:#9ca3af; padding:40px 0;">${t("empty")}</p>`;
+    main.innerHTML = quickBar + `<p style="text-align:center; color:#9ca3af; padding:40px 0;">${t("empty")}</p>`;
+    document.querySelectorAll(".qf-btn").forEach(b => b.onclick = () => { hubQuickFilter = b.dataset.qf; renderGrid(); });
     if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
     return;
   }
 
-  main.innerHTML = `
+  main.innerHTML = quickBar + `
     <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(235px, 1fr)); gap:18px;">
       ${list
         .map((p) => {
@@ -868,6 +1120,8 @@ function renderGrid() {
                     <span style="color:#9ca3af; font-size:12px;">(${votesStr})</span>
                   </div>
                   ${regionsCount > 0 ? `<span style="font-size:11px; color:#6ee7b7; background:#064e3b; padding:2px 7px; border-radius:999px;">🌍 ${regionsCount}</span>` : ""}
+                <button type="button" class="card-fav-btn" data-id="${escapeHtml(p.id)}" title="${t("favFilter")}" style="background:${hubWatchlist.has(p.id) ? "rgba(250,204,21,0.18)" : "#0f1318"}; color:${hubWatchlist.has(p.id) ? "#facc15" : "#9ca3af"}; border:1px solid ${hubWatchlist.has(p.id) ? "#eab308" : "#374151"}; border-radius:6px; padding:2px 6px; font-size:11px; font-weight:700; cursor:pointer;">${hubWatchlist.has(p.id) ? "★" : "☆"}</button>
+                <button type="button" class="card-cmp-btn" data-id="${escapeHtml(p.id)}" title="${t("compareBtn")}" style="background:${hubCompareIds.includes(p.id) ? "rgba(34,197,94,0.2)" : "#0f1318"}; color:${hubCompareIds.includes(p.id) ? "#4ade80" : "#9ca3af"}; border:1px solid ${hubCompareIds.includes(p.id) ? "#22c55e" : "#374151"}; border-radius:6px; padding:2px 6px; font-size:11px; font-weight:700; cursor:pointer;">⚖️</button>
                 </div>
               </div>
             </a>
@@ -877,6 +1131,18 @@ function renderGrid() {
     </div>
   `;
 
+  document.querySelectorAll(".qf-btn").forEach(b => { b.onclick = () => { hubQuickFilter = b.dataset.qf; renderGrid(); }; });
+  const rndG = document.getElementById("btn-rnd-game");
+  if (rndG) rndG.onclick = () => {
+    const pool = allProducts.filter(x => Number(x.ms_global_score || 0) >= 4.0);
+    const src = pool.length ? pool : allProducts;
+    if (!src.length) return;
+    const pick = src[Math.floor(Math.random() * src.length)];
+    history.pushState(null, "", "?id=" + encodeURIComponent(pick.id));
+    openProduct(pick.id);
+  };
+  document.querySelectorAll(".card-fav-btn").forEach(b => { b.onclick = (ev) => toggleHubWatchlist(b.dataset.id, ev); });
+  document.querySelectorAll(".card-cmp-btn").forEach(b => { b.onclick = (ev) => toggleHubCompare(b.dataset.id, ev); });
   attachHoverTooltips();
   if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
 }
@@ -1120,6 +1386,8 @@ async function openProduct(productId, skipCatMount = false) {
   main.innerHTML = `
     <div style="margin-bottom:18px;">
       <a href="./" style="color:#4ade80; text-decoration:none; font-weight:600; font-size:14px;">${t("backBtn")}</a>
+      <button type="button" id="btn-det-fav" style="background:#181d23; color:${hubWatchlist.has(prod.id) ? "#facc15" : "#e5e7eb"}; border:1px solid #374151; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer;">${hubWatchlist.has(prod.id) ? "★ " + t("favFilter") : "☆ " + t("favFilter")}</button>
+      <button type="button" id="btn-det-share" style="background:#181d23; color:#e5e7eb; border:1px solid #374151; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer;">${t("shareGameBtn")}</button>
     </div>
 
     <div style="background:#181d23; border:1px solid #262d37; border-radius:16px; padding:22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; margin-bottom:26px;">
@@ -1211,6 +1479,10 @@ async function openProduct(productId, skipCatMount = false) {
     </section>
   `;
 
+  const dFavBtn = document.getElementById("btn-det-fav");
+  if (dFavBtn) dFavBtn.onclick = () => { toggleHubWatchlist(prod.id); dFavBtn.textContent = hubWatchlist.has(prod.id) ? "★ " + t("favFilter") : "☆ " + t("favFilter"); dFavBtn.style.color = hubWatchlist.has(prod.id) ? "#facc15" : "#e5e7eb"; };
+  const dShrBtn = document.getElementById("btn-det-share");
+  if (dShrBtn) dShrBtn.onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(window.location.href); dShrBtn.textContent = t("shareCopied"); setTimeout(() => { dShrBtn.textContent = t("shareGameBtn"); }, 1800); };
   document.getElementById("review-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const formEl = e.currentTarget;
