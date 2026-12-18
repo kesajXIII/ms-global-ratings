@@ -50,10 +50,11 @@ function toggleHubCompare(id, e) {
 
 function isHiddenGemProduct(p) {
   const m = p.markets_data || {};
-  const plVotes = Number((m.PL && m.PL.votes) || (m.APP_PL && m.APP_PL.votes) || 0);
+  const localRegion = getLocaleParams().gl || "PL";
+  const localVotes = Number((m[localRegion] && m[localRegion].votes) || (m["APP_" + localRegion] && m["APP_" + localRegion].votes) || 0);
   const totalVotes = Number(p.ms_total_votes || 0);
   const score = Number(p.ms_global_score || 0);
-  return plVotes <= 2 && totalVotes >= 50 && score >= 4.2;
+  return localVotes <= 2 && totalVotes >= 50 && score >= 4.2;
 }
 
 function renderCompareBar() {
