@@ -914,6 +914,26 @@ function showHubChangelogModal() {
   modal.onclick = (ev) => { if (ev.target === modal) modal.remove(); };
 }
 
+function updatePageSeoMeta(prod) {
+  let metaDesc = document.querySelector('meta[name="description"]');
+  if (!metaDesc) {
+    metaDesc = document.createElement("meta");
+    metaDesc.name = "description";
+    document.head.appendChild(metaDesc);
+  }
+  if (!prod) {
+    document.title = t("title") + " — Global Reviews & Country Breakdown";
+    metaDesc.content = t("subtitle");
+    return;
+  }
+  const score = prod.ms_global_score != null && prod.ms_global_score > 0 ? Number(prod.ms_global_score).toFixed(1) + "★" : "";
+  const votes = Number(prod.ms_total_votes || 0) > 0 ? " (" + formatVotes(prod.ms_total_votes) + " " + t("votes") + ")" : "";
+  const badge = score ? " [" + score + votes + "]" : "";
+  document.title = (prod.title || prod.id) + badge + " — " + t("title");
+  const regions = Object.keys(prod.markets_data || {}).filter(k => (prod.markets_data[k]?.votes || 0) > 0).slice(0, 8).join(", ");
+  metaDesc.content = (prod.title || prod.id) + badge + ". " + t("subtitle") + (regions ? " (" + regions + ")" : "");
+}
+
 function renderShell() {
   if (!document.querySelector('link[rel="icon"]')) {
     const link = document.createElement("link");
@@ -1167,6 +1187,7 @@ async function loadProducts() {
 }
 
 function renderGrid() {
+  updatePageSeoMeta(null);
   const main = document.getElementById("app-main");
   const tooltip = document.getElementById("hover-tooltip");
   if (tooltip) tooltip.style.display = "none";
@@ -1494,6 +1515,7 @@ async function openProduct(productId, skipCatMount = false) {
   const reviews = reviewsRes.ok && Array.isArray(reviewsRes.data) ? reviewsRes.data : [];
   const reviewsLoadFailed = !reviewsRes.ok;
 
+  updatePageSeoMeta(prod);
   const score = prod.ms_global_score != null && prod.ms_global_score > 0 ? Number(prod.ms_global_score).toFixed(1) : "—";
   const votes = formatVotes(prod.ms_total_votes || 0);
   const scoreHeaderLabel = prod.is_regional_sum ? t("regionalSumLabel") : t("globalLabel");
