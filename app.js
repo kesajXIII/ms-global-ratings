@@ -1315,6 +1315,7 @@ function attachHoverTooltips() {
   let activeCard = null;
 
   main.addEventListener("mouseover", (e) => {
+    if (!document.querySelector(".game-card")) { tooltip.style.display = "none"; return; }
     const card = e.target.closest(".game-card");
     if (!card || card === activeCard) return;
     activeCard = card;
@@ -1663,6 +1664,8 @@ async function openProduct(productId, skipCatMount = false) {
     if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat("thumbUp", "review");
   });
 
+  const tipAfter = document.getElementById("hover-tooltip");
+  if (tipAfter) { tipAfter.style.display = "none"; tipAfter.innerHTML = ""; }
   if (!skipCatMount && typeof window.mountHubCyberCat === "function") window.mountHubCyberCat(null, "detail");
 }
 
