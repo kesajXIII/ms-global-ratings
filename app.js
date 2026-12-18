@@ -27,7 +27,7 @@ let hubWatchlist = new Set();
 try { hubWatchlist = new Set(JSON.parse(safeStorageGet("hub_watchlist_ids") || "[]")); } catch {}
 let hubCompareIds = [];
 let hubQuickFilter = "all";
-let hubMinVotes = 100;
+let hubMinVotes = Number(safeStorageGet("hub_min_votes")) || 100;
 
 function toggleHubWatchlist(id, e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -89,8 +89,9 @@ function showCompareModal(p1, p2) {
   function cell(p, code) {
     const m = p.markets_data || {};
     const e = m[code] || m["APP_" + code];
-    if (!e || !e.votes) return "—";
-    return getMarketRating(e).toFixed(1) + " ★ (" + formatVotes(e.votes) + ")";
+    const r = getMarketRating(e);
+    if (!e || !e.votes || r <= 0) return "—";
+    return r.toFixed(1) + " ★ (" + formatVotes(e.votes) + ")";
   }
   const g1 = p1.ms_global_score > 0 ? Number(p1.ms_global_score).toFixed(2) + " ★" : "—";
   const g2 = p2.ms_global_score > 0 ? Number(p2.ms_global_score).toFixed(2) + " ★" : "—";
@@ -177,7 +178,7 @@ const I18N = {
     noReviews: "Brak jeszcze opinii społeczności. Bądź pierwszy!",
     altEdition: "ALT EDITION", tagBaseGame: "BAZOWA GRA", tagApp: "APLIKACJA", tagDlc: "DLC", tagCurrency: "WALUTA", filterAll: "Wszystkie", filterGames: "Gry", filterDlc: "DLC / Dodatki", filterCurrency: "Waluta / Punkty", filterApps: "Aplikacje",
     errorLoad: "Nie udało się załadować danych. Spróbuj ponownie później.",
-    errorReview: "Nie udało się dodać opinii. Spróbuj ponownie.", tvNewLabel: "OSTATNIO W BAZIE", tvStatsTitle: "STATYSTYKI BAZY", tvItems: "pozycji", tvTotalVotes: "ocen", tvPrevHint: "Poprzednia gra (◀)", tvNextHint: "Następna gra (▶)", tvNewLabel: "OSTATNIO W BAZIE", tvStatsTitle: "STATYSTYKI BAZY", tvItems: "pozycji", tvTotalVotes: "ocen", tvPrevHint: "Poprzednia gra (◀)", tvNextHint: "Następna gra (▶)"
+    errorReview: "Nie udało się dodać opinii. Spróbuj ponownie.", tvNewLabel: "OSTATNIO W BAZIE", tvStatsTitle: "STATYSTYKI BAZY", tvItems: "pozycji", tvTotalVotes: "ocen", tvPrevHint: "Poprzednia gra (◀)", tvNextHint: "Następna gra (▶)"
   },
   en: {
     title: "MS & Xbox Global Ratings",
@@ -230,7 +231,7 @@ const I18N = {
     noReviews: "No community reviews yet. Be the first!",
     altEdition: "ALT EDITION", tagBaseGame: "BASE GAME", tagApp: "APP", tagDlc: "DLC", tagCurrency: "CURRENCY", filterAll: "All types", filterGames: "Games", filterDlc: "DLC / Add-ons", filterCurrency: "Currency / Points", filterApps: "Apps",
     errorLoad: "Failed to load data. Please try again later.",
-    errorReview: "Failed to submit review. Please try again.", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)"
+    errorReview: "Failed to submit review. Please try again.", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)"
   },
   de: {
     title: "MS & Xbox Global Ratings",
@@ -393,7 +394,7 @@ const I18N = {
     noReviews: "Aún no hay reseñas. ¡Sé el primero!",
     altEdition: "ALT EDITION", tagBaseGame: "JUEGO BASE", tagApp: "APLICACIÓN", tagDlc: "DLC", tagCurrency: "MONEDA", filterAll: "Todos", filterGames: "Juegos", filterDlc: "DLC / Complementos", filterCurrency: "Moneda / Puntos", filterApps: "Aplicaciones",
     errorLoad: "No se pudieron cargar los datos. Inténtalo más tarde.",
-    errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo.", tvNewLabel: "ÚLTIMO EN BASE", tvStatsTitle: "ESTADÍSTICAS", tvItems: "entradas", tvTotalVotes: "votos", tvPrevHint: "Anterior (◀)", tvNextHint: "Siguiente (▶)", tvNewLabel: "ÚLTIMO EN BASE", tvStatsTitle: "ESTADÍSTICAS", tvItems: "entradas", tvTotalVotes: "votos", tvPrevHint: "Anterior (◀)", tvNextHint: "Siguiente (▶)"
+    errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo.", tvNewLabel: "ÚLTIMO EN BASE", tvStatsTitle: "ESTADÍSTICAS", tvItems: "entradas", tvTotalVotes: "votos", tvPrevHint: "Anterior (◀)", tvNextHint: "Siguiente (▶)"
   },
   zh: {
     title: "MS & Xbox Global Ratings",
@@ -446,7 +447,7 @@ const I18N = {
     noReviews: "暂无评论，快来抢沙发！",
     altEdition: "ALT EDITION", tagBaseGame: "本体游戏", tagApp: "应用", tagDlc: "DLC", tagCurrency: "游戏货币", filterAll: "全部类型", filterGames: "完整游戏", filterDlc: "DLC / 扩展包", filterCurrency: "货币 / 点数", filterApps: "应用软件",
     errorLoad: "加载数据失败，请稍后重试。",
-    errorReview: "提交评论失败，请重试。", tvNewLabel: "最新收录", tvStatsTitle: "数据库统计", tvItems: "款内容", tvTotalVotes: "条评分", tvPrevHint: "上一款 (◀)", tvNextHint: "下一款 (▶)", tvNewLabel: "最新收录", tvStatsTitle: "数据库统计", tvItems: "款内容", tvTotalVotes: "条评分", tvPrevHint: "上一款 (◀)", tvNextHint: "下一款 (▶)"
+    errorReview: "提交评论失败，请重试。", tvNewLabel: "最新收录", tvStatsTitle: "数据库统计", tvItems: "款内容", tvTotalVotes: "条评分", tvPrevHint: "上一款 (◀)", tvNextHint: "下一款 (▶)"
   },
   ru: {
     title: "MS & Xbox Global Ratings",
@@ -499,7 +500,7 @@ const I18N = {
     noReviews: "Отзывов пока нет. Будьте первым!",
     altEdition: "ALT EDITION", tagBaseGame: "ИГРА", tagApp: "ПРИЛОЖЕНИЕ", tagDlc: "DLC", tagCurrency: "ВАЛЮТА", filterAll: "Все типы", filterGames: "Игры", filterDlc: "DLC / Дополнения", filterCurrency: "Валюта / Очки", filterApps: "Приложения",
     errorLoad: "Не удалось загрузить данные. Попробуйте позже.",
-    errorReview: "Не удалось отправить отзыв. Попробуйте снова.", tvNewLabel: "НОВОЕ В БАЗЕ", tvStatsTitle: "СТАТИСТИКА БАЗЫ", tvItems: "позиций", tvTotalVotes: "оценок", tvPrevHint: "Предыдущая (◀)", tvNextHint: "Следующая (▶)", tvNewLabel: "НОВОЕ В БАЗЕ", tvStatsTitle: "СТАТИСТИКА БАЗЫ", tvItems: "позиций", tvTotalVotes: "оценок", tvPrevHint: "Предыдущая (◀)", tvNextHint: "Следующая (▶)"
+    errorReview: "Не удалось отправить отзыв. Попробуйте снова.", tvNewLabel: "НОВОЕ В БАЗЕ", tvStatsTitle: "СТАТИСТИКА БАЗЫ", tvItems: "позиций", tvTotalVotes: "оценок", tvPrevHint: "Предыдущая (◀)", tvNextHint: "Следующая (▶)"
   }
 };
 
@@ -713,7 +714,7 @@ function recomputeComputedTags() {
         } else if (idx === 0) {
           autoTag = "BASE_GAME";
         } else if (!/(deluxe|ultimate|gold|complete|edition|bundle|pack|goty)/i.test(p.title || "")) {
-          autoTag = t("altEdition");
+          autoTag = "ALT EDITION";
         }
       }
       p.computed_tag = autoTag;
@@ -921,8 +922,34 @@ function renderShell() {
   document.documentElement.lang = currentLang;
 
   document.body.style.cssText = "margin:0; font-family:Segoe UI, system-ui, sans-serif; background:#111418; color:#f3f4f6;";
-  document.body.innerHTML = `
-    <header style="background:linear-gradient(rgba(7, 25, 12, 0.30), rgba(7, 25, 12, 0.42)), url('banner.jpg') center/100% 100% no-repeat; padding:14px 20px 18px; border-bottom:1px solid #1f2937; position:sticky; top:0; z-index:100; box-shadow:0 8px 24px rgba(0,0,0,0.65);">
+  let hdrEl = document.getElementById("app-header");
+  if (!hdrEl) {
+    hdrEl = document.createElement("header");
+    hdrEl.id = "app-header";
+    document.body.prepend(hdrEl);
+  }
+  hdrEl.style.cssText = "background:linear-gradient(rgba(7, 25, 12, 0.30), rgba(7, 25, 12, 0.42)), url('banner.jpg') center/100% 100% no-repeat; padding:14px 20px 18px; border-bottom:1px solid #1f2937; position:sticky; top:0; z-index:100; box-shadow:0 8px 24px rgba(0,0,0,0.65);";
+
+  let mainEl = document.getElementById("app-main");
+  if (!mainEl) {
+    mainEl = document.createElement("main");
+    mainEl.id = "app-main";
+    mainEl.style.cssText = "max-width:1100px; margin:22px auto; padding:0 20px 60px;";
+    hdrEl.insertAdjacentElement("afterend", mainEl);
+  }
+  if (!mainEl.innerHTML.trim()) {
+    mainEl.innerHTML = `<p style="color:#9ca3af;">${t("loading")}</p>`;
+  }
+
+  let tipEl = document.getElementById("hover-tooltip");
+  if (!tipEl) {
+    tipEl = document.createElement("div");
+    tipEl.id = "hover-tooltip";
+    tipEl.style.cssText = "display:none; position:fixed; z-index:9999; background:#181d23; color:#f9fafb; border:1px solid #374151; border-radius:12px; padding:12px 14px; box-shadow:0 12px 28px rgba(0,0,0,0.75); font-size:12px; pointer-events:none; min-width:210px; max-width:290px;";
+    document.body.appendChild(tipEl);
+  }
+
+  hdrEl.innerHTML = `
       <div style="max-width:1100px; margin:0 auto; position:relative;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
           
@@ -995,11 +1022,6 @@ function renderShell() {
 
         </div>
       </div>
-    </header>
-    <main id="app-main" style="max-width:1100px; margin:22px auto; padding:0 20px 60px;">
-      <p style="color:#9ca3af;">${t("loading")}</p>
-    </main>
-    <div id="hover-tooltip" style="display:none; position:fixed; z-index:9999; background:#181d23; color:#f9fafb; border:1px solid #374151; border-radius:12px; padding:12px 14px; box-shadow:0 12px 28px rgba(0,0,0,0.75); font-size:12px; pointer-events:none; min-width:210px; max-width:290px;"></div>
   `;
 
   const wnBtn = document.getElementById("btn-whats-new");
@@ -1224,7 +1246,7 @@ function renderGrid() {
     main.innerHTML = quickBar + `<p style="text-align:center; color:#9ca3af; padding:40px 0;">${t("empty")}</p>`;
     document.querySelectorAll(".qf-btn").forEach(b => b.onclick = () => { hubQuickFilter = b.dataset.qf; renderGrid(); });
     const vSelE = document.getElementById("qf-votes-select");
-    if (vSelE) vSelE.onchange = (ev) => { hubMinVotes = Number(ev.target.value) || 100; hubQuickFilter = "popular"; renderGrid(); };
+    if (vSelE) vSelE.onchange = (ev) => { hubMinVotes = Number(ev.target.value) || 100; safeStorageSet("hub_min_votes", String(hubMinVotes)); hubQuickFilter = "popular"; renderGrid(); };
     if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
     return;
   }
@@ -1274,7 +1296,7 @@ function renderGrid() {
 
   document.querySelectorAll(".qf-btn").forEach(b => { b.onclick = () => { hubQuickFilter = b.dataset.qf; renderGrid(); }; });
   const vSel = document.getElementById("qf-votes-select");
-  if (vSel) vSel.onchange = (ev) => { hubMinVotes = Number(ev.target.value) || 100; hubQuickFilter = "popular"; renderGrid(); };
+  if (vSel) vSel.onchange = (ev) => { hubMinVotes = Number(ev.target.value) || 100; safeStorageSet("hub_min_votes", String(hubMinVotes)); hubQuickFilter = "popular"; renderGrid(); };
   const rndG = document.getElementById("btn-rnd-game");
   if (rndG) rndG.onclick = () => {
     const pool = allProducts.filter(x => Number(x.ms_global_score || 0) >= 4.0);
@@ -1682,7 +1704,7 @@ async function route() {
   }
 }
 
-window.addEventListener("popstate", route);
+window.addEventListener("popstate", () => route().catch(console.error));
 
 async function init() {
   renderShell();
