@@ -609,8 +609,8 @@ function formatVotes(n) {
 function sanitizeImageUrl(url) {
   const s = String(url || "").trim();
   if (!s) return "";
-  if (s.startsWith("https://") || s.startsWith("http://")) return s;
-  if (!s.includes("://") && !s.startsWith("//") && !s.toLowerCase().startsWith("javascript:")) return s;
+  if (/^https?:\/\//i.test(s)) return s;
+  if (!s.startsWith("//") && !s.includes(":")) return s;
   return "";
 }
 
@@ -1149,24 +1149,15 @@ async function loadProducts() {
   let offset = 0;
   let data = [];
   while (true) {
-    const res = await sbFetch(`products?select=*&order=updated_at.desc&limit=${pageSize}&offset=${offset}`);
+    const res = await sbFetch(`products?select=*&order=updated_at.desc,id.asc&limit=${pageSize}&offset=${offset}`);
     if (!res.ok || !Array.isArray(res.data)) {
-      if (offset === 0) {
-        allProducts = [];
-        return false;
-      }
-      break;
+      allProducts = [];
+      return false;
     }
     data = data.concat(res.data);
     if (res.data.length < pageSize) break;
     offset += pageSize;
   }
-
-  const titleCounts = {};
-  data.forEach((p) => {
-    const norm = (p.title || "").trim().toLowerCase();
-    titleCounts[norm] = (titleCounts[norm] || 0) + 1;
-  });
 
   allProducts = data.map(normalizeProductStats);
 
@@ -1422,6 +1413,20 @@ function attachHoverTooltips() {
       openProduct(id);
     }
   });
+
+  main.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest("button")) return;
+    const card = e.target.closest(".game-card");
+    if (!card) return;
+    const id = card.getAttribute("data-id");
+    if (id) {
+      e.preventDefault();
+      tooltip.style.display = "none";
+      history.pushState(null, "", "?id=" + encodeURIComponent(id));
+      openProduct(id);
+    }
+  });
 }
 
 function renderMarketCards(entries, isAppSection = false) {
@@ -1458,6 +1463,7 @@ async function openProduct(productId, skipCatMount = false) {
   let prod = allProducts.find((p) => String(p.id || "").toUpperCase() === safeId);
   if (!prod) {
     const res = await sbFetch("products?id=eq." + encodeURIComponent(safeId));
+    if (reqId !== activeProductReqId) return;
     if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
       prod = normalizeProductStats(res.data[0]);
       if (!prod.computed_tag) {
@@ -1667,7 +1673,7 @@ async function openProduct(productId, skipCatMount = false) {
   const dFavBtn = document.getElementById("btn-det-fav");
   if (dFavBtn) dFavBtn.onclick = () => { toggleHubWatchlist(prod.id); dFavBtn.textContent = hubWatchlist.has(prod.id) ? "★ " + t("favFilter") : "☆ " + t("favFilter"); dFavBtn.style.color = hubWatchlist.has(prod.id) ? "#facc15" : "#e5e7eb"; };
   const dShrBtn = document.getElementById("btn-det-share");
-  if (dShrBtn) dShrBtn.onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(window.location.href); dShrBtn.textContent = t("shareCopied"); setTimeout(() => { dShrBtn.textContent = t("shareGameBtn"); }, 1800); };
+  if (dShrBtn) dShrBtn.onclick = () => { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(window.location.href).then(() => { dShrBtn.textContent = t("shareCopied"); setTimeout(() => { dShrBtn.textContent = t("shareGameBtn"); }, 1800); }).catch(() => {}); } };
   document.getElementById("review-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const formEl = e.currentTarget;
