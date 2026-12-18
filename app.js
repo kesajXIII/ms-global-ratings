@@ -27,6 +27,7 @@ let hubWatchlist = new Set();
 try { hubWatchlist = new Set(JSON.parse(safeStorageGet("hub_watchlist_ids") || "[]")); } catch {}
 let hubCompareIds = [];
 let hubQuickFilter = "all";
+let hubMinVotes = 100;
 
 function toggleHubWatchlist(id, e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -153,6 +154,11 @@ const I18N = {
     compareTitle: "⚖️ Porównanie gier",
     shareGameBtn: "🔗 Kopiuj link",
     shareCopied: "✅ Skopiowano!",
+    hintAll: "Pokaż wszystkie gry i aplikacje z katalogu",
+    hintFav: "Gry i aplikacje zapisane na Twojej liście obserwowanych",
+    hintGems: "Gry z maks. 2 głosami lokalnie, ale min. 50 głosami i oceną ≥ 4.2★ na świecie",
+    hintPop: "Pokaż tylko pozycje z wybraną minimalną liczbą głosów",
+    hintRnd: "Wylosuj i otwórz wysoko ocenianą grę (≥ 4.0★)",
     notFound: "Nie znaleziono produktu w bazie.",
     openXboxBtn: "Otwórz w Xbox Store ↗",
     openMsAppBtn: "Otwórz w MS Store (PC) ↗",
@@ -201,6 +207,11 @@ const I18N = {
     compareTitle: "⚖️ Game Comparison",
     shareGameBtn: "🔗 Copy link",
     shareCopied: "✅ Copied!",
+    hintAll: "Show all games and apps in the catalog",
+    hintFav: "Games and apps saved to your local watchlist",
+    hintGems: "Games with ≤ 2 local votes, but ≥ 50 global votes and rating ≥ 4.2★",
+    hintPop: "Show only entries meeting the selected minimum vote threshold",
+    hintRnd: "Pick and open a random highly rated game (≥ 4.0★)",
     notFound: "Product not found in database.",
     openXboxBtn: "Open in Xbox Store ↗",
     openMsAppBtn: "Open in MS Store (PC) ↗",
@@ -249,6 +260,11 @@ const I18N = {
     compareTitle: "⚖️ Spielvergleich",
     shareGameBtn: "🔗 Link kopieren",
     shareCopied: "✅ Kopiert!",
+    hintAll: "Alle Spiele und Apps im Katalog anzeigen",
+    hintFav: "In deiner Merkliste gespeicherte Spiele und Apps",
+    hintGems: "Spiele mit ≤ 2 lokalen Stimmen, aber ≥ 50 weltweiten Stimmen und ≥ 4.2★",
+    hintPop: "Nur Einträge mit der gewählten Mindestanzahl an Stimmen anzeigen",
+    hintRnd: "Ein zufälliges gut bewertetes Spiel (≥ 4.0★) öffnen",
     notFound: "Produkt nicht in der Datenbank gefunden.",
     openXboxBtn: "Im Xbox Store öffnen ↗",
     openMsAppBtn: "Im MS Store (PC) öffnen ↗",
@@ -299,6 +315,11 @@ const I18N = {
     compareTitle: "⚖️ Comparaison de jeux",
     shareGameBtn: "🔗 Copier le lien",
     shareCopied: "✅ Copié !",
+    hintAll: "Afficher tous les jeux et applications du catalogue",
+    hintFav: "Jeux et applications enregistrés dans vos favoris",
+    hintGems: "Jeux avec ≤ 2 votes locaux, mais ≥ 50 votes mondiaux et note ≥ 4.2★",
+    hintPop: "Afficher uniquement les titres atteignant le seuil de votes choisi",
+    hintRnd: "Choisir et ouvrir un jeu aléatoire bien noté (≥ 4.0★)",
     notFound: "Produit introuvable dans la base.",
     openXboxBtn: "Ouvrir dans Xbox Store ↗",
     openMsAppBtn: "Ouvrir dans MS Store (PC) ↗",
@@ -349,6 +370,11 @@ const I18N = {
     compareTitle: "⚖️ Comparación de juegos",
     shareGameBtn: "🔗 Copiar enlace",
     shareCopied: "✅ ¡Copiado!",
+    hintAll: "Mostrar todos los juegos y aplicaciones del catálogo",
+    hintFav: "Juegos y aplicaciones guardados en tu lista de favoritos",
+    hintGems: "Juegos con ≤ 2 votos locales, pero ≥ 50 votos globales y nota ≥ 4.2★",
+    hintPop: "Mostrar solo títulos con el mínimo de votos seleccionado",
+    hintRnd: "Elegir y abrir un juego aleatorio bien valorado (≥ 4.0★)",
     notFound: "Producto no encontrado.",
     openXboxBtn: "Abrir en Xbox Store ↗",
     openMsAppBtn: "Abrir en MS Store (PC) ↗",
@@ -397,6 +423,11 @@ const I18N = {
     compareTitle: "⚖️ 游戏对比",
     shareGameBtn: "🔗 复制链接",
     shareCopied: "✅ 已复制！",
+    hintAll: "显示目录中的所有游戏和应用",
+    hintFav: "保存在本地收藏夹中的游戏和应用",
+    hintGems: "本地评分 ≤ 2 票，但全球 ≥ 50 票且评分 ≥ 4.2★ 的佳作",
+    hintPop: "仅显示达到所选最低投票数的项目",
+    hintRnd: "随机打开一款高分游戏 (≥ 4.0★)",
     notFound: "未找到该产品。",
     openXboxBtn: "在 Xbox 商店中打开 ↗",
     openMsAppBtn: "在 MS 商店 (PC) 中打开 ↗",
@@ -445,6 +476,11 @@ const I18N = {
     compareTitle: "⚖️ Сравнение игр",
     shareGameBtn: "🔗 Копировать ссылку",
     shareCopied: "✅ Скопировано!",
+    hintAll: "Показать все игры и приложения в каталоге",
+    hintFav: "Игры и приложения, сохранённые в вашем избранном",
+    hintGems: "Игры с ≤ 2 голосами локально, но ≥ 50 голосами в мире и оценкой ≥ 4.2★",
+    hintPop: "Показать только позиции с выбранным минимумом голосов",
+    hintRnd: "Открыть случайную игру с высоким рейтингом (≥ 4.0★)",
     notFound: "Продукт не найден в базе.",
     openXboxBtn: "Открыть в Xbox Store ↗",
     openMsAppBtn: "Открыть в MS Store (PC) ↗",
@@ -1107,7 +1143,7 @@ function renderGrid() {
   let list = allProducts.filter((p) => {
     if (hubQuickFilter === "fav" && !hubWatchlist.has(p.id)) return false;
     if (hubQuickFilter === "gems" && !isHiddenGemProduct(p)) return false;
-    if (hubQuickFilter === "popular" && Number(p.ms_total_votes || 0) < 100) return false;
+    if (hubQuickFilter === "popular" && Number(p.ms_total_votes || 0) < hubMinVotes) return false;
     const tagUp = String(p.computed_tag || p.edition_tag || "").toUpperCase();
     if (categoryFilter === "dlc" && tagUp !== "DLC") return false;
     if (categoryFilter === "currency" && tagUp !== "CURRENCY") return false;
@@ -1169,16 +1205,26 @@ function renderGrid() {
   const quickBar = `
     <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:16px;">
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="qf-btn" data-qf="all" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "all" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "all" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">🌐 ${t("filterAll")}</button>
-        <button type="button" class="qf-btn" data-qf="fav" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "fav" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "fav" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${t("favFilter")} (${hubWatchlist.size})</button>
-        <button type="button" class="qf-btn" data-qf="gems" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "gems" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "gems" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${t("gemsFilter")}</button>
-        <button type="button" class="qf-btn" data-qf="popular" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "popular" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "popular" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${t("popularFilter")}</button>
+        <button type="button" class="qf-btn" data-qf="all" title="${t("hintAll")}" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "all" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "all" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">🌐 ${t("filterAll")}</button>
+        <button type="button" class="qf-btn" data-qf="fav" title="${t("hintFav")}" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "fav" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "fav" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${t("favFilter")} (${hubWatchlist.size})</button>
+        <button type="button" class="qf-btn" data-qf="gems" title="${t("hintGems")}" style="padding:6px 12px; border-radius:999px; border:1px solid ${hubQuickFilter === "gems" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "gems" ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${t("gemsFilter")}</button>
+        <div style="display:inline-flex; align-items:center; border-radius:999px; border:1px solid ${hubQuickFilter === "popular" ? "#22c55e" : "#30363d"}; background:${hubQuickFilter === "popular" ? "#16a34a" : "#181d23"}; overflow:hidden;">
+          <button type="button" class="qf-btn" data-qf="popular" title="${t("hintPop")}" style="padding:6px 8px 6px 12px; border:none; background:transparent; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">🔥 ${formatVotes(hubMinVotes)}+ ${t("votes")}</button>
+          <select id="qf-votes-select" aria-label="Min votes" style="padding:5px 8px 5px 2px; border:none; border-left:1px solid rgba(255,255,255,0.22); background:transparent; color:#fff; font-size:12px; font-weight:800; cursor:pointer; outline:none;">
+            <option value="100" style="background:#181d23; color:#fff;" ${hubMinVotes === 100 ? "selected" : ""}>100+</option>
+            <option value="1000" style="background:#181d23; color:#fff;" ${hubMinVotes === 1000 ? "selected" : ""}>1 000+</option>
+            <option value="10000" style="background:#181d23; color:#fff;" ${hubMinVotes === 10000 ? "selected" : ""}>10 000+</option>
+            <option value="100000" style="background:#181d23; color:#fff;" ${hubMinVotes === 100000 ? "selected" : ""}>100 000+</option>
+          </select>
+        </div>
       </div>
-      <button type="button" id="btn-rnd-game" style="padding:6px 13px; border-radius:999px; border:1px solid #facc15; background:rgba(250,204,21,0.12); color:#facc15; font-size:12px; font-weight:700; cursor:pointer;">${t("randomPick")}</button>
+      <button type="button" id="btn-rnd-game" title="${t("hintRnd")}" style="padding:6px 13px; border-radius:999px; border:1px solid #facc15; background:rgba(250,204,21,0.12); color:#facc15; font-size:12px; font-weight:700; cursor:pointer;">${t("randomPick")}</button>
     </div>`;
   if (list.length === 0) {
     main.innerHTML = quickBar + `<p style="text-align:center; color:#9ca3af; padding:40px 0;">${t("empty")}</p>`;
     document.querySelectorAll(".qf-btn").forEach(b => b.onclick = () => { hubQuickFilter = b.dataset.qf; renderGrid(); });
+    const vSelE = document.getElementById("qf-votes-select");
+    if (vSelE) vSelE.onchange = (ev) => { hubMinVotes = Number(ev.target.value) || 100; hubQuickFilter = "popular"; renderGrid(); };
     if (typeof window.mountHubCyberCat === "function") window.mountHubCyberCat();
     return;
   }
@@ -1227,6 +1273,8 @@ function renderGrid() {
   `;
 
   document.querySelectorAll(".qf-btn").forEach(b => { b.onclick = () => { hubQuickFilter = b.dataset.qf; renderGrid(); }; });
+  const vSel = document.getElementById("qf-votes-select");
+  if (vSel) vSel.onchange = (ev) => { hubMinVotes = Number(ev.target.value) || 100; hubQuickFilter = "popular"; renderGrid(); };
   const rndG = document.getElementById("btn-rnd-game");
   if (rndG) rndG.onclick = () => {
     const pool = allProducts.filter(x => Number(x.ms_global_score || 0) >= 4.0);
