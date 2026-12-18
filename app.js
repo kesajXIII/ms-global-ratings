@@ -606,6 +606,14 @@ function formatVotes(n) {
   }
 }
 
+function sanitizeImageUrl(url) {
+  const s = String(url || "").trim();
+  if (!s) return "";
+  if (s.startsWith("https://") || s.startsWith("http://")) return s;
+  if (!s.includes("://") && !s.startsWith("//") && !s.toLowerCase().startsWith("javascript:")) return s;
+  return "";
+}
+
 function escapeHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -806,7 +814,7 @@ function updateXboxTvScreen(stepDelta = 0, flashStatic = true) {
   tvCurrentIndex = (tvCurrentIndex + stepDelta + latest.length) % latest.length;
   const item = latest[tvCurrentIndex];
   const scoreStr = item.ms_global_score != null && item.ms_global_score > 0 ? Number(item.ms_global_score).toFixed(1) + " ★" : "— ★";
-  const img = item.image_url || item.cover_url || "";
+  const img = sanitizeImageUrl(item.image_url || item.cover_url || "");
 
   if (flashStatic) {
     screenLink.style.opacity = "0.25";
@@ -1137,12 +1145,22 @@ function normalizeProductStats(p) {
 }
 
 async function loadProducts() {
-  const res = await sbFetch("products?select=*&order=updated_at.desc");
-  if (!res.ok || !Array.isArray(res.data)) {
-    allProducts = [];
-    return false;
+  const pageSize = 1000;
+  let offset = 0;
+  let data = [];
+  while (true) {
+    const res = await sbFetch(`products?select=*&order=updated_at.desc&limit=${pageSize}&offset=${offset}`);
+    if (!res.ok || !Array.isArray(res.data)) {
+      if (offset === 0) {
+        allProducts = [];
+        return false;
+      }
+      break;
+    }
+    data = data.concat(res.data);
+    if (res.data.length < pageSize) break;
+    offset += pageSize;
   }
-  const data = res.data;
 
   const titleCounts = {};
   data.forEach((p) => {
@@ -1258,11 +1276,11 @@ function renderGrid() {
         .map((p) => {
           const scoreStr = p.ms_global_score != null && p.ms_global_score > 0 ? Number(p.ms_global_score).toFixed(1) : "—";
           const votesStr = formatVotes(p.ms_total_votes || 0);
-          const img = p.image_url || p.cover_url || "";
+          const img = sanitizeImageUrl(p.image_url || p.cover_url || "");
           const regionsCount = Object.keys(p.markets_data || {}).length;
           return `
-            <a href="?id=${encodeURIComponent(p.id)}" class="game-card" data-id="${escapeHtml(p.id)}"
-               style="display:flex; flex-direction:column; background:#181d23; border:1px solid #262d37; border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; transition:transform 0.15s, border-color 0.15s;">
+            <div role="link" tabindex="0" class="game-card" data-id="${escapeHtml(p.id)}"
+               style="display:flex; flex-direction:column; background:#181d23; border:1px solid #262d37; border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; cursor:pointer; transition:transform 0.15s, border-color 0.15s;">
               <div style="position:relative; width:100%; height:145px; background:#0f1318; display:flex; align-items:center; justify-content:center; overflow:hidden;">
                 ${
                   img
@@ -1288,7 +1306,7 @@ function renderGrid() {
                 <button type="button" class="card-cmp-btn" data-id="${escapeHtml(p.id)}" title="${t("compareBtn")}" style="background:${hubCompareIds.includes(p.id) ? "rgba(34,197,94,0.2)" : "#0f1318"}; color:${hubCompareIds.includes(p.id) ? "#4ade80" : "#9ca3af"}; border:1px solid ${hubCompareIds.includes(p.id) ? "#22c55e" : "#374151"}; border-radius:6px; padding:2px 6px; font-size:11px; font-weight:700; cursor:pointer;">⚖️</button>
                 </div>
               </div>
-            </a>
+            </div>
           `;
         })
         .join("")}
@@ -1473,7 +1491,7 @@ async function openProduct(productId, skipCatMount = false) {
   const score = prod.ms_global_score != null && prod.ms_global_score > 0 ? Number(prod.ms_global_score).toFixed(1) : "—";
   const votes = formatVotes(prod.ms_total_votes || 0);
   const scoreHeaderLabel = prod.is_regional_sum ? t("regionalSumLabel") : t("globalLabel");
-  const img = prod.image_url || prod.cover_url || "";
+  const img = sanitizeImageUrl(prod.image_url || prod.cover_url || "");
 
   const isPcOnly = isPcPlatform(prod.platform);
   const allMarkets = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
