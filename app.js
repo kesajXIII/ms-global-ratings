@@ -128,6 +128,7 @@ const I18N = {
     title: "MS & Xbox Global Ratings",
     subtitle: "Odkryj prawdziwe globalne oceny oraz podział na kraje z Microsoft Store i Xbox",
     installBtn: "Pobierz wtyczkę",
+    whatsNewBtn: "✨ Co nowego",
     searchPlaceholder: "Szukaj gry lub aplikacji (np. Cyberpunk, Excel)...",
     sortRating: "Najwyżej oceniane",
     sortTopPop: "Najwyżej oceniane (dużo głosów)",
@@ -175,6 +176,7 @@ const I18N = {
     title: "MS & Xbox Global Ratings",
     subtitle: "Discover true global ratings and country breakdowns from Microsoft Store & Xbox",
     installBtn: "Get Extension",
+    whatsNewBtn: "✨ What's new",
     searchPlaceholder: "Search games or apps (e.g. Cyberpunk, Excel)...",
     sortRating: "Highest Rated",
     sortTopPop: "Top rated (most votes)",
@@ -222,6 +224,7 @@ const I18N = {
     title: "MS & Xbox Global Ratings",
     subtitle: "Entdecke echte globale Bewertungen und Länderübersichten aus Microsoft Store & Xbox",
     installBtn: "Erweiterung holen",
+    whatsNewBtn: "✨ Neuigkeiten",
     searchPlaceholder: "Spiele oder Apps suchen (z. B. Cyberpunk, Excel)...",
     sortRating: "Beste Bewertung",
     sortTopPop: "Top bewertet (meiste Stimmen)",
@@ -271,6 +274,7 @@ const I18N = {
     title: "MS & Xbox Global Ratings",
     subtitle: "Découvrez les vraies notes mondiales et par pays du Microsoft Store et Xbox",
     installBtn: "Installer l'extension",
+    whatsNewBtn: "✨ Nouveautés",
     searchPlaceholder: "Rechercher un jeu ou une appli (ex. Cyberpunk, Excel)...",
     sortRating: "Mieux notés",
     sortTopPop: "Mieux notés (plus de votes)",
@@ -320,6 +324,7 @@ const I18N = {
     title: "MS & Xbox Global Ratings",
     subtitle: "Descubre las calificaciones globales reales por país de Microsoft Store y Xbox",
     installBtn: "Obtener extensión",
+    whatsNewBtn: "✨ Novedades",
     searchPlaceholder: "Buscar juegos o aplicaciones...",
     sortRating: "Mejor calificados",
     sortTopPop: "Mejor valorados (más votos)",
@@ -367,6 +372,7 @@ const I18N = {
     title: "MS & Xbox Global Ratings",
     subtitle: "查看来自 Microsoft Store 和 Xbox 的真实全球评分与各地区分布",
     installBtn: "获取扩展",
+    whatsNewBtn: "✨ 更新日志",
     searchPlaceholder: "搜索游戏或应用...",
     sortRating: "最高评分",
     sortTopPop: "最高评分（高投票数）",
@@ -414,6 +420,7 @@ const I18N = {
     title: "MS & Xbox Global Ratings",
     subtitle: "Узнайте реальные глобальные оценки и статистику по странам из Microsoft Store и Xbox",
     installBtn: "Скачать расширение",
+    whatsNewBtn: "✨ Что нового",
     searchPlaceholder: "Поиск игр и приложений...",
     sortRating: "Высокий рейтинг",
     sortTopPop: "Лучшие (много голосов)",
@@ -780,6 +787,87 @@ function updateXboxTvScreen(stepDelta = 0, flashStatic = true) {
   `;
 }
 
+const HUB_CHANGELOG_VER = "2.2";
+
+function getHubChangelogItems() {
+  if (currentLang === "pl") {
+    return [
+      {
+        ver: "v2.2 — Nowe funkcje katalogu i języki",
+        items: [
+          "⭐ Obserwowane: zapisuj wybrane gry na własnej liście (lokalnie w przeglądarce).",
+          "💎 Perełki spoza PL: szybki filtr gier z małą liczbą ocen w Polsce, ale wysoką oceną na świecie.",
+          "⚖️ Porównywarka VS: zaznacz dwie gry na kartach, aby porównać ich średnią i oceny według krajów.",
+          "🎲 Losuj grę oraz 🔗 Kopiuj link na karcie szczegółów gry.",
+          "🌍 Dodano obsługę języków niemieckiego (DE) oraz francuskiego (FR)."
+        ]
+      },
+      {
+        ver: "v2.1 — Cyber-Kot i Stacja Xbox TV",
+        items: [
+          "📺 Interaktywny monitor Xbox TV w nagłówku z podglądem najnowszych pozycji w bazie.",
+          "🐱 Animowany Cyber-Kot reagujący na oceny gier oraz mini-gra z neonową piłką Xboxa.",
+          "💻 Rozdzielenie ocen Xbox Store oraz Microsoft Store (PC App)."
+        ]
+      }
+    ];
+  }
+  return [
+    {
+      ver: "v2.2 — Catalog Upgrades & New Languages",
+      items: [
+        "⭐ Watchlist: save your favorite games locally in your browser without creating an account.",
+        "💎 Hidden Gems: filter games with few local votes but high global ratings.",
+        "⚖️ VS Comparison: select two games to compare global scores, votes, and country ratings side by side.",
+        "🎲 Random game button & 🔗 Copy direct link on product pages.",
+        "🌍 Added German (DE) and French (FR) interface languages."
+      ]
+    },
+    {
+      ver: "v2.1 — Cyber-Cat & Xbox TV Station",
+      items: [
+        "📺 Interactive Xbox TV monitor in the header showcasing latest database entries.",
+        "🐱 Animated Cyber-Cat reacting to game ratings plus interactive Xbox ball mini-game.",
+        "💻 Separate rating breakdowns for Xbox Store and Microsoft Store (PC App)."
+      ]
+    }
+  ];
+}
+
+function showHubChangelogModal() {
+  safeStorageSet("hub_seen_changelog", HUB_CHANGELOG_VER);
+  const dot = document.getElementById("hub-wn-dot");
+  if (dot) dot.style.display = "none";
+
+  let modal = document.getElementById("hub-changelog-modal");
+  if (modal) modal.remove();
+  modal = document.createElement("div");
+  modal.id = "hub-changelog-modal";
+  modal.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.82); display:flex; align-items:center; justify-content:center; z-index:230; padding:16px;";
+
+  const sections = getHubChangelogItems().map(rel =>
+    "<div style='background:#0d1117; border:1px solid #26323d; border-radius:12px; padding:14px 16px; margin-bottom:12px;'>" +
+      "<div style='font-weight:800; font-size:14px; color:#4ade80; margin-bottom:8px;'>" + escapeHtml(rel.ver) + "</div>" +
+      "<ul style='margin:0; padding-left:18px; color:#e5e7eb; font-size:13px; line-height:1.55;'>" +
+        rel.items.map(it => "<li style='margin-bottom:4px;'>" + escapeHtml(it) + "</li>").join("") +
+      "</ul>" +
+    "</div>"
+  ).join("");
+
+  modal.innerHTML =
+    "<div style='background:#161b22; border:1px solid #30363d; border-radius:16px; max-width:540px; width:100%; padding:20px; color:#f3f4f6; box-shadow:0 20px 50px rgba(0,0,0,0.9); max-height:88vh; overflow-y:auto;'>" +
+      "<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;'>" +
+        "<h3 style='margin:0; font-size:17px; color:#fff;'>" + t("whatsNewBtn") + "</h3>" +
+        "<button type='button' id='close-wn-m' style='background:#21262d; border:1px solid #374151; color:#d1d5db; border-radius:8px; padding:4px 10px; cursor:pointer; font-weight:700;'>✕</button>" +
+      "</div>" +
+      sections +
+    "</div>";
+
+  document.body.appendChild(modal);
+  document.getElementById("close-wn-m").onclick = () => modal.remove();
+  modal.onclick = (ev) => { if (ev.target === modal) modal.remove(); };
+}
+
 function renderShell() {
   if (!document.querySelector('link[rel="icon"]')) {
     const link = document.createElement("link");
@@ -808,6 +896,10 @@ function renderShell() {
                 <span>${t("title")}</span>
               </h1>
               <div style="display:flex; gap:8px;">
+                <button type="button" id="btn-whats-new" style="position:relative; background:rgba(17, 24, 39, 0.9); color:#86efac; border:1px solid #22c55e; padding:4px 10px; border-radius:7px; font-size:12px; font-weight:600; cursor:pointer;">
+                  ${t("whatsNewBtn")}
+                  <span id="hub-wn-dot" style="display:${safeStorageGet("hub_seen_changelog") === HUB_CHANGELOG_VER ? "none" : "inline-block"}; width:7px; height:7px; background:#4ade80; border-radius:50%; margin-left:4px; vertical-align:middle; box-shadow:0 0 6px #4ade80;"></span>
+                </button>
                 <a href="${EXT_STORE_URL}" target="_blank" style="background:rgba(7, 41, 7, 0.9); color:#facc15; border:1px solid #facc15; padding:4px 10px; border-radius:7px; text-decoration:none; font-size:12px; font-weight:600;">
                   ${t("installBtn")}
                 </a>
@@ -873,6 +965,8 @@ function renderShell() {
     <div id="hover-tooltip" style="display:none; position:fixed; z-index:9999; background:#181d23; color:#f9fafb; border:1px solid #374151; border-radius:12px; padding:12px 14px; box-shadow:0 12px 28px rgba(0,0,0,0.75); font-size:12px; pointer-events:none; min-width:210px; max-width:290px;"></div>
   `;
 
+  const wnBtn = document.getElementById("btn-whats-new");
+  if (wnBtn) wnBtn.addEventListener("click", showHubChangelogModal);
   document.getElementById("lang-select").addEventListener("change", async (e) => {
     currentLang = e.target.value;
     safeStorageSet("msgr_lang", currentLang);
