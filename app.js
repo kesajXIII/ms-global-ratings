@@ -1318,9 +1318,9 @@ function renderGrid() {
                 </div>
               </div>
               <div style="padding:14px; display:flex; flex-direction:column; flex:1; justify-content:space-between; gap:10px;">
-                <div style="font-weight:700; font-size:15px; line-height:1.3; color:#f9fafb; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                <a href="?id=${encodeURIComponent(p.id)}" style="font-weight:700; font-size:15px; line-height:1.3; color:#f9fafb; text-decoration:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
                   ${escapeHtml(p.title || p.id)}
-                </div>
+                </a>
                 <div style="display:flex; align-items:center; justify-content:space-between; border-top:1px solid #262d37; padding-top:10px;">
                   <div style="display:flex; align-items:center; gap:6px;">
                     <span style="color:#facc15; font-weight:800; font-size:16px;">${scoreStr} ★</span>
