@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kesajxiii.github.io/ms-global-ratings/sitemap.xml
+Sitemap: https://kesajxiii.github.io/ms-global-ratings/sitemap_hub.xml
