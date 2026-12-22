@@ -1538,7 +1538,7 @@ async function openProduct(productId, skipCatMount = false) {
   const allMarkets = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
   const xboxEntries = isPcOnly ? [] : allMarkets.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars);
   const appEntries = isPcOnly ? allMarkets.sort(compareMarketsByStars) : allMarkets.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars);
-  const hasHiddenXbox = xboxEntries.some(([, info]) => !info.unavailable && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
+  const hasHiddenXbox = xboxEntries.some(([, info]) => !info.unavailable && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)));
   const hasUnavailableXbox = xboxEntries.some(([, info]) => Boolean(info.unavailable));
 
   let appWeightedSum = 0;
