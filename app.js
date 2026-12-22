@@ -174,7 +174,7 @@ const I18N = {
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — oceny według krajów",
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
-    hiddenLegend: "💬 = ukryta średnia (<25 głosów) lub osobne recenzje tekstowe konsola/PC z API",
+    hiddenLegend: "💬 = ukryta średnia (<25 głosów) odczytana z recenzji API",
     unavailableLegend: "🚫 = karta produktu niedostępna w tym regionie (oceny pobrane z API)",
     noRegions: "Brak szczegółowego podziału na kraje dla tego wpisu.",
     reviewsTitle: "Opinie społeczności",
@@ -228,7 +228,7 @@ const I18N = {
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Ratings by Country",
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
-    hiddenLegend: "💬 = hidden average (<25 votes) or separate console/PC text reviews from API",
+    hiddenLegend: "💬 = hidden average (<25 votes) read from API reviews",
     unavailableLegend: "🚫 = product page unavailable / delisted in this region (ratings read from API)",
     noRegions: "No detailed country breakdown available for this entry.",
     reviewsTitle: "Community Reviews",
@@ -282,7 +282,7 @@ const I18N = {
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Bewertungen nach Land",
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
-    hiddenLegend: "💬 = ausgeblendeter Durchschnitt (<25 Stimmen) oder separate Konsole/PC-Rezensionen aus API",
+    hiddenLegend: "💬 = ausgeblendeter Durchschnitt (<25 Stimmen) aus API-Bewertungen",
     unavailableLegend: "🚫 = Produktseite in dieser Region nicht verfügbar (Bewertungen aus API)",
     noRegions: "Keine Länderaufschlüsselung verfügbar.",
     reviewsTitle: "Community-Bewertungen",
@@ -338,7 +338,7 @@ const I18N = {
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Notes par pays",
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
-    hiddenLegend: "💬 = moyenne masquée (<25 votes) ou avis texte console/PC séparés via API",
+    hiddenLegend: "💬 = moyenne masquée (<25 votes) lue depuis les avis API",
     unavailableLegend: "🚫 = fiche produit indisponible dans cette région (notes lues via API)",
     noRegions: "Aucune répartition par pays disponible.",
     reviewsTitle: "Avis de la communauté",
@@ -394,7 +394,7 @@ const I18N = {
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Calificaciones por país",
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
-    hiddenLegend: "💬 = promedio oculto (<25 votos) o reseñas de texto consola/PC separadas desde API",
+    hiddenLegend: "💬 = promedio oculto (<25 votos) leído de reseñas API",
     unavailableLegend: "🚫 = ficha no disponible en esta región (notas leídas desde API)",
     noRegions: "No hay desglose por países para este producto.",
     reviewsTitle: "Reseñas de la comunidad",
@@ -448,7 +448,7 @@ const I18N = {
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — 按国家/地区划分的评分",
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
-    hiddenLegend: "💬 = 隐藏平均分（<25 票）或来自 API 的独立主机/PC 文字评论",
+    hiddenLegend: "💬 = 隐藏平均分（少于 25 票，读取自 API 评论）",
     unavailableLegend: "🚫 = 该地区商店页面已下架或不可用（评分读取自 API）",
     noRegions: "暂无详细地区分布数据。",
     reviewsTitle: "社区评论",
@@ -502,7 +502,7 @@ const I18N = {
     msAppRegionsTitle: "💻 Microsoft Store (PC App) — Оценки по странам",
     tooltipXboxGroup: "🎮 Xbox Store",
     tooltipMsAppGroup: "💻 MS Store (PC App)",
-    hiddenLegend: "💬 = скрытый средний балл (<25 голосов) или отдельные текстовые отзывы консоль/ПК из API",
+    hiddenLegend: "💬 = скрытый средний балл (<25 голосов, из отзывов API)",
     unavailableLegend: "🚫 = страница товара недоступна в этом регионе (оценки из API)",
     noRegions: "Нет подробной разбивки по странам.",
     reviewsTitle: "Отзывы сообщества",
@@ -1538,7 +1538,7 @@ async function openProduct(productId, skipCatMount = false) {
   const allMarkets = Object.entries(prod.markets_data || {}).filter(([, v]) => v && v.votes > 0);
   const xboxEntries = isPcOnly ? [] : allMarkets.filter(([code]) => !isMsAppCode(code)).sort(compareMarketsByStars);
   const appEntries = isPcOnly ? allMarkets.sort(compareMarketsByStars) : allMarkets.filter(([code]) => isMsAppCode(code)).sort(compareMarketsByStars);
-  const hasHiddenXbox = xboxEntries.some(([, info]) => !info.unavailable && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25)));
+  const hasHiddenXbox = xboxEntries.some(([, info]) => !info.unavailable && (info.isCommentsOnly || info.hidden || (info.votes > 0 && info.votes < 25));
   const hasUnavailableXbox = xboxEntries.some(([, info]) => Boolean(info.unavailable));
 
   let appWeightedSum = 0;
