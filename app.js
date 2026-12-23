@@ -911,11 +911,20 @@ function updateXboxTvScreen(stepDelta = 0, flashStatic = true) {
   `;
 }
 
-const HUB_CHANGELOG_VER = "2.2";
+const HUB_CHANGELOG_VER = "2.3";
 
 function getHubChangelogItems() {
   if (currentLang === "pl") {
     return [
+      {
+        ver: "v2.3 — Język portugalski, suma regionów i przejrzysta legenda",
+        items: [
+          "🇧🇷 Dodano pełne wsparcie języka portugalskiego (PT Português) oraz integrację z brazylijskim sklepem XB Deals.",
+          "🌍 Rozróżnienie „Średnia globalna Xbox Store” vs „Suma zebranych regionów ⓘ” z dymkiem wyjaśniającym dla edycji specjalnych.",
+          "💬 i 🚫 Doprecyzowana legenda ikon ukrytych ocen (<25 głosów z API) oraz regionów niedostępnych w sprzedaży.",
+          "🔍 Ulepszone indeksowanie wyszukiwarek dzięki bezpośrednim linkom na kartach gier i dynamicznym meta-tagom."
+        ]
+      },
       {
         ver: "v2.2 — Nowe funkcje katalogu i języki",
         items: [
@@ -936,7 +945,47 @@ function getHubChangelogItems() {
       }
     ];
   }
+  if (currentLang === "pt") {
+    return [
+      {
+        ver: "v2.3 — Idioma Português, Soma de Regiões e Legenda Clara",
+        items: [
+          "🇧🇷 Suporte completo ao idioma Português (PT) e links diretos para o XB Deals Brasil.",
+          "🌍 Distinção clara entre “Média global Xbox Store” e “Soma das regiões coletadas ⓘ” com dica explicativa para edições especiais.",
+          "💬 e 🚫 Legenda detalhada para notas ocultas (<25 votos via API) e regiões indisponíveis.",
+          "🔍 Melhoria na indexação e compartilhamento direto com links nas capas dos jogos."
+        ]
+      },
+      {
+        ver: "v2.2 — Recursos do Catálogo e Novos Idiomas",
+        items: [
+          "⭐ Favoritos: salve seus jogos preferidos localmente no navegador sem precisar de conta.",
+          "💎 Joias escondidas: filtre jogos com poucos votos locais, mas alta avaliação global.",
+          "⚖️ Comparação VS: selecione dois jogos para comparar notas globais e por país lado a lado.",
+          "🎲 Botão de jogo aleatório e 🔗 Copiar link direto nas páginas de produtos.",
+          "🌍 Adicionados idiomas Alemão (DE) e Francês (FR)."
+        ]
+      },
+      {
+        ver: "v2.1 — Cyber-Gato e Estação Xbox TV",
+        items: [
+          "📺 Monitor interativo Xbox TV no cabeçalho exibindo as entradas mais recentes.",
+          "🐱 Cyber-Gato animado reagindo às notas dos jogos + minijogo com a bola neon do Xbox.",
+          "💻 Separação entre avaliações da Xbox Store e Microsoft Store (PC App)."
+        ]
+      }
+    ];
+  }
   return [
+    {
+      ver: "v2.3 — Portuguese Language, Regional Sum Info & Clear Legend",
+      items: [
+        "🇧🇷 Added full Portuguese (PT) localization alongside Brazilian XB Deals store integration.",
+        "🌍 Clear distinction between “Global Xbox Store Average” and “Collected Regions Sum ⓘ” with an explanatory tooltip for special editions.",
+        "💬 & 🚫 Clarified legend for hidden averages (<25 votes from official Xbox API) and delisted/unavailable regions.",
+        "🔍 Improved search engine indexing with direct product links on game cards and dynamic SEO meta tags."
+      ]
+    },
     {
       ver: "v2.2 — Catalog Upgrades & New Languages",
       items: [
