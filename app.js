@@ -20,7 +20,7 @@ function safeStorageSet(key, val) {
 }
 
 let currentLang = safeStorageGet("msgr_lang") || (navigator.language || "en").slice(0, 2).toLowerCase();
-if (!["pl", "en", "es", "de", "fr", "zh", "ru"].includes(currentLang)) currentLang = "en";
+if (!["pl", "en", "es", "de", "fr", "zh", "ru", "pt"].includes(currentLang)) currentLang = "en";
 
 let allProducts = [];
 let hubWatchlist = new Set();
@@ -521,6 +521,62 @@ const I18N = {
     altEdition: "ALT EDITION", tagBaseGame: "ИГРА", tagApp: "ПРИЛОЖЕНИЕ", tagDlc: "DLC", tagCurrency: "ВАЛЮТА", filterAll: "Все типы", filterGames: "Игры", filterDlc: "DLC / Дополнения", filterCurrency: "Валюта / Очки", filterApps: "Приложения",
     errorLoad: "Не удалось загрузить данные. Попробуйте позже.",
     errorReview: "Не удалось отправить отзыв. Попробуйте снова.", tvNewLabel: "НОВОЕ В БАЗЕ", tvStatsTitle: "СТАТИСТИКА БАЗЫ", tvItems: "позиций", tvTotalVotes: "оценок", tvPrevHint: "Предыдущая (◀)", tvNextHint: "Следующая (▶)"
+  },
+  pt: {
+    title: "MS & Xbox Global Ratings",
+    subtitle: "Descubra as avaliações globais reais e por país da Microsoft Store e Xbox",
+    installBtn: "Obter extensão",
+    whatsNewBtn: "✨ Novidades",
+    searchPlaceholder: "Buscar jogos ou aplicativos (ex. Cyberpunk, Excel)...",
+    sortRating: "Mais bem avaliados",
+    sortTopPop: "Melhores avaliados (mais votos)",
+    sortLowPop: "Piores avaliados (mais votos)",
+    sortNewest: "Atualizados recentemente",
+    sortVotes: "Mais votos",
+    sortAZ: "Nome A–Z",
+    sortZA: "Nome Z–A",
+    loading: "Carregando catálogo de jogos e apps...",
+    empty: "Nenhum resultado encontrado.",
+    votes: "votos",
+    globalLabel: "Média global Xbox Store",
+    msAppGlobalLabel: "Média MS Store (PC App)",
+    regionalSumLabel: "Soma das regiões coletadas",
+    regionalSumTip: "A Microsoft não fornece uma nota global separada para esta edição/pacote — esta pontuação é a média ponderada de todas as regiões coletadas.",
+    backBtn: "← Voltar para a lista",
+    favFilter: "⭐ Favoritos",
+    gemsFilter: "💎 Joias escondidas",
+    popularFilter: "🔥 100+ votos",
+    randomPick: "🎲 Jogo aleatório",
+    compareBtn: "⚖️ Comparar",
+    compareTitle: "⚖️ Comparação de jogos",
+    shareGameBtn: "🔗 Copiar link",
+    shareCopied: "✅ Copiado!",
+    hintAll: "Mostrar todos os jogos e aplicativos do catálogo",
+    hintFav: "Jogos e aplicativos salvos na sua lista de favoritos",
+    hintGems: "Jogos com ≤ 2 votos locais, mas ≥ 50 votos globais e nota ≥ 4.2★",
+    hintPop: "Mostrar apenas itens com o mínimo de votos selecionado",
+    hintRnd: "Escolher e abrir um jogo aleatório bem avaliado (≥ 4.0★)",
+    notFound: "Produto não encontrado no banco de dados.",
+    openXboxBtn: "Abrir na Xbox Store ↗",
+    openMsAppBtn: "Abrir na MS Store (PC) ↗",
+    xbDealsBtn: "🏷️ XB Deals (Histórico de preços) ↗",
+    xboxRegionsTitle: "🎮 Xbox Store — Avaliações por país",
+    msAppRegionsTitle: "💻 Microsoft Store (PC App) — Avaliações por país",
+    tooltipXboxGroup: "🎮 Xbox Store",
+    tooltipMsAppGroup: "💻 MS Store (PC App)",
+    hiddenLegend: "💬 = média oculta (<25 votos) do pool oficial da API Xbox (pode diferir de comentários antigos de PC no rodapé da página)",
+    unavailableLegend: "🚫 = página do produto indisponível nesta região (avaliações lidas da API)",
+    noRegions: "Nenhum detalhamento por país disponível para este item.",
+    reviewsTitle: "Avaliações da comunidade",
+    addReviewTitle: "Adicionar sua avaliação",
+    nickPlaceholder: "Seu apelido (opcional)",
+    reviewPlaceholder: "Escreva o que você acha deste produto...",
+    submitReview: "Publicar avaliação",
+    noReviews: "Ainda não há avaliações da comunidade. Seja o primeiro!",
+    altEdition: "ALT EDITION", tagBaseGame: "JOGO BASE", tagApp: "APLICATIVO", tagDlc: "DLC", tagCurrency: "MOEDA", filterAll: "Todos", filterGames: "Jogos", filterDlc: "DLC / Complementos", filterCurrency: "Moeda / Pontos", filterApps: "Aplicativos",
+    errorLoad: "Falha ao carregar os dados. Tente novamente mais tarde.",
+    errorReview: "Falha ao enviar avaliação. Tente novamente.",
+    tvNewLabel: "RECENTES NO BANCO", tvStatsTitle: "ESTATÍSTICAS", tvItems: "itens", tvTotalVotes: "avaliações", tvPrevHint: "Jogo anterior (◀)", tvNextHint: "Próximo jogo (▶)"
   }
 };
 
@@ -536,7 +592,8 @@ function getLocaleParams() {
     de: { hl: "de-DE", gl: "DE", path: "de-de" },
     fr: { hl: "fr-FR", gl: "FR", path: "fr-fr" },
     zh: { hl: "zh-CN", gl: "CN", path: "zh-cn" },
-    ru: { hl: "ru-RU", gl: "RU", path: "ru-ru" }
+    ru: { hl: "ru-RU", gl: "RU", path: "ru-ru" },
+    pt: { hl: "pt-BR", gl: "BR", path: "pt-br" }
   };
   return map[currentLang] || map.en;
 }
@@ -575,7 +632,8 @@ function buildXbDealsUrl(title, productId) {
     de: "de-store",
     fr: "fr-store",
     zh: "hk-store",
-    ru: "us-store"
+    ru: "us-store",
+    pt: "br-store"
   };
   const slug = storeSlugMap[currentLang] || "us-store";
   const query = (title && title.trim() && title !== "Unknown Title") ? title.trim() : productId;
@@ -1023,6 +1081,7 @@ function renderShell() {
                   <option value="fr" ${currentLang === "fr" ? "selected" : ""}>FR Français</option>
                   <option value="zh" ${currentLang === "zh" ? "selected" : ""}>ZH 中文</option>
                   <option value="ru" ${currentLang === "ru" ? "selected" : ""}>RU Русский</option>
+                  <option value="pt" ${currentLang === "pt" ? "selected" : ""}>PT Português</option>
                 </select>
               </div>
             </div>
