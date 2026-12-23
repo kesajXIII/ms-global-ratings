@@ -152,6 +152,7 @@ const I18N = {
     globalLabel: "Średnia globalna Xbox Store",
     msAppGlobalLabel: "Średnia MS Store (PC App)",
     regionalSumLabel: "Suma zebranych regionów",
+    regionalSumTip: "Microsoft nie podaje osobnej globalnej oceny dla tej edycji/pakietu — wynik to średnia ważona wyliczona ze wszystkich zebranych regionów.",
     backBtn: "← Wróć do listy",
     favFilter: "⭐ Obserwowane",
     gemsFilter: "💎 Perełki spoza PL",
@@ -206,6 +207,7 @@ const I18N = {
     globalLabel: "Global Xbox Store Average",
     msAppGlobalLabel: "MS Store (PC App) Average",
     regionalSumLabel: "Collected Regions Sum",
+    regionalSumTip: "Microsoft does not provide a separate global rating for this edition/bundle — this score is a weighted average calculated from all collected regions.",
     backBtn: "← Back to list",
     favFilter: "⭐ Watchlist",
     gemsFilter: "💎 Hidden Gems",
@@ -260,6 +262,7 @@ const I18N = {
     globalLabel: "Globaler Xbox Store Schnitt",
     msAppGlobalLabel: "MS Store (PC App) Schnitt",
     regionalSumLabel: "Summe der erfassten Regionen",
+    regionalSumTip: "Microsoft gibt für diese Edition/dieses Paket keine eigene globale Bewertung an — dies ist der gewichtete Durchschnitt aller erfassten Regionen.",
     backBtn: "← Zurück zur Liste",
     favFilter: "⭐ Merkliste",
     gemsFilter: "💎 Geheimtipps",
@@ -316,6 +319,7 @@ const I18N = {
     globalLabel: "Moyenne mondiale Xbox Store",
     msAppGlobalLabel: "Moyenne MS Store (PC App)",
     regionalSumLabel: "Total des régions collectées",
+    regionalSumTip: "Microsoft ne fournit pas de note mondiale distincte pour cette édition/ce pack — il s’agit de la moyenne pondérée des régions collectées.",
     backBtn: "← Retour à la liste",
     favFilter: "⭐ Favoris",
     gemsFilter: "💎 Pépites cachées",
@@ -372,6 +376,7 @@ const I18N = {
     globalLabel: "Promedio global Xbox Store",
     msAppGlobalLabel: "Promedio MS Store (PC App)",
     regionalSumLabel: "Suma de regiones recopiladas",
+    regionalSumTip: "Microsoft no ofrece una calificación global separada para esta edición/paquete — es el promedio ponderado de todas las regiones recopiladas.",
     backBtn: "← Volver a la lista",
     favFilter: "⭐ Favoritos",
     gemsFilter: "💎 Joyas ocultas",
@@ -426,6 +431,7 @@ const I18N = {
     globalLabel: "Xbox Store 全球平均分",
     msAppGlobalLabel: "MS Store (PC App) 平均分",
     regionalSumLabel: "已收集地区总计",
+    regionalSumTip: "微软未对此版本/捆绑包提供单独的全球评分——该分数是根据所有已收集地区的评分计算的加权平均值。",
     backBtn: "← 返回列表",
     favFilter: "⭐ 收藏夹",
     gemsFilter: "💎 冷门佳作",
@@ -480,6 +486,7 @@ const I18N = {
     globalLabel: "Глобальный рейтинг Xbox Store",
     msAppGlobalLabel: "Рейтинг MS Store (PC App)",
     regionalSumLabel: "Сумма собранных регионов",
+    regionalSumTip: "Microsoft не предоставляет отдельный глобальный рейтинг для этого издания/набора — это средневзвешенная оценка по всем собранным регионам.",
     backBtn: "← Назад к списку",
     favFilter: "⭐ Избранное",
     gemsFilter: "💎 Скрытые хиты",
@@ -1651,7 +1658,7 @@ async function openProduct(productId, skipCatMount = false) {
             : `
               <div style="background:rgba(6, 78, 59, 0.35); border:1px solid #15803d; border-radius:14px; padding:14px 24px; text-align:center; min-width:210px;">
                 <div style="font-size:28px; font-weight:800; color:#facc15;">${score} / 5 ★</div>
-                <div style="font-size:12px; color:#d1fae5; margin-top:4px;">${scoreHeaderLabel} (${votes} ${t("votes")})</div>
+                <div ${prod.is_regional_sum ? `title="${escapeHtml(t("regionalSumTip"))}"` : ""} style="font-size:12px; color:#d1fae5; margin-top:4px; ${prod.is_regional_sum ? "cursor:help; text-decoration:underline dotted rgba(209,250,229,0.55); text-underline-offset:3px;" : ""}">${scoreHeaderLabel}${prod.is_regional_sum ? " ⓘ" : ""} (${votes} ${t("votes")})</div>
               </div>
               ${msAppBoxHtml}
             `
