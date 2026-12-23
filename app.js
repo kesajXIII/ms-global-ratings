@@ -2418,14 +2418,23 @@ async function init() {
             window.runDetailExitSprite(existingCat, "cat-only-walk.png", 140, 140, 3, walkScale, new Array(0, 1, 2, 1), new Array(105, 105, 105, 105), false);
 
             const startX = Math.round(r.left);
-            const endX = portalX - 10;
+            const endX = portalX - 12;
+            const catW = Math.round(140 * walkScale);
+            const portalCenter = portalX + 48;
             let tWalk = null;
 
             function stepWalk(ts) {
               if (!document.body.contains(existingCat)) { pExit.remove(); return; }
               if (!tWalk) tWalk = ts;
-              const p = Math.min(1, (ts - tWalk) / 480);
-              existingCat.style.left = Math.round(startX + (endX - startX) * p) + "px";
+              const p = Math.min(1, (ts - tWalk) / 560);
+              const curX = Math.round(startX + (endX - startX) * p);
+              existingCat.style.left = curX + "px";
+              const outsidePx = walkLeftDir ? ((curX + catW) - portalCenter) : (portalCenter - curX);
+              if (outsidePx < catW + 12) {
+                const grad = `linear-gradient(to right, black ${Math.round(outsidePx - 12)}px, transparent ${Math.round(outsidePx + 12)}px)`;
+                existingCat.style.maskImage = grad;
+                existingCat.style.webkitMaskImage = grad;
+              }
               if (p < 1) {
                 requestAnimationFrame(stepWalk);
                 return;
@@ -3322,7 +3331,7 @@ async function init() {
             const p = Math.min(1, (ts - tWalk) / 560);
             const curX = Math.round(startX + (endX - startX) * p);
             catEl.style.left = curX + "px";
-            catEl.style.opacity = "1";
+            applySoftPortalMask(catEl, curX, 119, portalX + 48, isLeft, true, 1);
 
             if (p < 1) {
               requestAnimationFrame(stepOntoPortal);
@@ -3635,6 +3644,7 @@ async function init() {
                       const curBX = Math.round(standX + (targetCenterX - standX) * pb);
                       catEl.style.left = curBX + "px";
                       catEl.style.top = Math.round(standY + (floorY - standY) * pb) + "px";
+                      applySoftPortalMask(catEl, curBX, 95, portalX + 42, true, true, 1);
 
                       if (pb < 1) {
                         requestAnimationFrame(walkBackToPortal);
