@@ -1145,27 +1145,31 @@ function renderShell() {
 
 function normalizeProductStats(p) {
   const markets = p.markets_data || {};
-  const entries = Object.values(markets).filter((v) => v && Number(v.votes) > 0);
+  const xboxEntries = Object.entries(markets)
+    .filter(([k, v]) => !isMsAppCode(k) && v && Number(v.votes) > 0)
+    .map(([, v]) => v);
+  const entries = xboxEntries.length > 0 ? xboxEntries : Object.values(markets).filter((v) => v && Number(v.votes) > 0);
   let score = p.ms_global_score != null ? Number(p.ms_global_score) : null;
   let totalVotes = Number(p.ms_total_votes || 0);
   let isRegionalSum = false;
 
-  if ((score === null || score === 0 || totalVotes === 0) && entries.length > 0) {
-    let sumWeighted = 0;
-    let sumV = 0;
-    entries.forEach((v) => {
-      const r = getMarketRating(v);
-      const vt = Number(v.votes || 0);
-      if (r > 0 && vt > 0) {
-        sumWeighted += r * vt;
-        sumV += vt;
-      }
-    });
-    if (sumV > 0) {
-      score = sumWeighted / sumV;
-      totalVotes = sumV;
-      isRegionalSum = true;
+  let sumWeighted = 0;
+  let sumV = 0;
+  entries.forEach((v) => {
+    const r = getMarketRating(v);
+    const vt = Number(v.votes || 0);
+    if (r > 0 && vt > 0) {
+      sumWeighted += r * vt;
+      sumV += vt;
     }
+  });
+
+  if ((score === null || score === 0 || totalVotes === 0) && sumV > 0) {
+    score = sumWeighted / sumV;
+    totalVotes = sumV;
+    isRegionalSum = true;
+  } else if (sumV > 0 && totalVotes === sumV) {
+    isRegionalSum = true;
   }
 
   return {
