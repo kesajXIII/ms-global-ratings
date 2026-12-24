@@ -134,6 +134,7 @@ let activeProductReqId = 0;
 
 const I18N = {
   pl: {
+    feedbackBtn: "🛠️ Błędy i Pomysły", fbPageTitle: "🛠️ Błędy, Uwagi i Pomysły Społeczności", fbPageSub: "Zgłoś błąd we wtyczce lub na stronie, zaproponuj nową funkcję i głosuj na najlepsze pomysły społeczności.", fbNewTitle: "Dodaj nowe zgłoszenie lub pomysł", fbCatBug: "🐛 Błąd / Bug", fbCatFeat: "💡 Pomysł / Funkcja", fbCatData: "📊 Błąd danych / Ocen", fbTargetExt: "Wtyczka (Extension)", fbTargetHub: "Strona HUB", fbTitlePh: "Krótki tytuł zgłoszenia (np. Brak oceny dla gry X)...", fbDescPh: "Opisz dokładnie problem lub swój pomysł...", fbSubmit: "Wyślij zgłoszenie", fbFilterAll: "Wszystkie", fbStatusOpen: "Otwarte", fbStatusPlanned: "W planach", fbStatusDone: "Wdrożone ✅", fbVotedTip: "Już zagłosowałeś", fbVoteTip: "Zagłosuj na ten wpis (+1)", fbEmpty: "Brak zgłoszeń w tej kategorii.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Odkryj prawdziwe globalne oceny oraz podział na kraje z Microsoft Store i Xbox",
     installBtn: "Pobierz wtyczkę",
@@ -189,6 +190,7 @@ const I18N = {
     errorReview: "Nie udało się dodać opinii. Spróbuj ponownie.", tvNewLabel: "OSTATNIO W BAZIE", tvStatsTitle: "STATYSTYKI BAZY", tvItems: "pozycji", tvTotalVotes: "ocen", tvPrevHint: "Poprzednia gra (◀)", tvNextHint: "Następna gra (▶)"
   },
   en: {
+    feedbackBtn: "🛠️ Bugs & Ideas", fbPageTitle: "🛠️ Bug Reports & Feature Ideas", fbPageSub: "Report an issue in the extension or Hub, suggest new features, and upvote community ideas.", fbNewTitle: "Submit a new report or idea", fbCatBug: "🐛 Bug Report", fbCatFeat: "💡 Feature Idea", fbCatData: "📊 Rating / Data Issue", fbTargetExt: "Browser Extension", fbTargetHub: "HUB Website", fbTitlePh: "Short summary (e.g. Missing rating for game X)...", fbDescPh: "Describe the issue or your feature idea in detail...", fbSubmit: "Submit Feedback", fbFilterAll: "All", fbStatusOpen: "Open", fbStatusPlanned: "Planned", fbStatusDone: "Done ✅", fbVotedTip: "Already upvoted", fbVoteTip: "Upvote this item (+1)", fbEmpty: "No feedback items in this category yet.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Discover true global ratings and country breakdowns from Microsoft Store & Xbox",
     installBtn: "Get Extension",
@@ -244,6 +246,7 @@ const I18N = {
     errorReview: "Failed to submit review. Please try again.", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)"
   },
   de: {
+    feedbackBtn: "🛠️ Fehler & Ideen", fbPageTitle: "🛠️ Fehlerberichte & Funktionsideen", fbPageSub: "Melde Fehler in der Erweiterung oder auf dem Hub, schlage Funktionen vor und stimme ab.", fbNewTitle: "Neuen Bericht oder Idee einreichen", fbCatBug: "🐛 Fehler / Bug", fbCatFeat: "💡 Funktionsidee", fbCatData: "📊 Bewertungs-/Datenfehler", fbTargetExt: "Browser-Erweiterung", fbTargetHub: "HUB-Webseite", fbTitlePh: "Kurzer Titel (z. B. Fehlende Bewertung für Spiel X)...", fbDescPh: "Beschreibe das Problem oder deine Idee genauer...", fbSubmit: "Absenden", fbFilterAll: "Alle", fbStatusOpen: "Offen", fbStatusPlanned: "Geplant", fbStatusDone: "Umgesetzt ✅", fbVotedTip: "Bereits abgestimmt", fbVoteTip: "Für diesen Eintrag stimmen (+1)", fbEmpty: "Noch keine Einträge in dieser Kategorie.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Entdecke echte globale Bewertungen und Länderübersichten aus Microsoft Store & Xbox",
     installBtn: "Erweiterung holen",
@@ -301,6 +304,7 @@ const I18N = {
     tvNewLabel: "NEU IN DER DB", tvStatsTitle: "DATENBANK-STATS", tvItems: "Einträge", tvTotalVotes: "Bewertungen", tvPrevHint: "Vorheriges (◀)", tvNextHint: "Nächstes (▶)"
   },
   fr: {
+    feedbackBtn: "🛠️ Bugs & Idées", fbPageTitle: "🛠️ Signalement de Bugs & Idées", fbPageSub: "Signalez un bug sur extension ou Hub, proposez des idées et votez pour les meilleures.", fbNewTitle: "Soumettre un signalement ou une idée", fbCatBug: "🐛 Bug / Erreur", fbCatFeat: "💡 Idée / Fonction", fbCatData: "📊 Erreur de note / données", fbTargetExt: "Extension navigateur", fbTargetHub: "Site HUB", fbTitlePh: "Titre court (ex. Note manquante pour le jeu X)...", fbDescPh: "Décrivez le problème ou votre idée en détail...", fbSubmit: "Envoyer", fbFilterAll: "Tous", fbStatusOpen: "Ouvert", fbStatusPlanned: "Prévu", fbStatusDone: "Fait ✅", fbVotedTip: "Déjà voté", fbVoteTip: "Voter pour cette idée (+1)", fbEmpty: "Aucun élément dans cette catégorie.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Découvrez les vraies notes mondiales et par pays du Microsoft Store et Xbox",
     installBtn: "Installer l'extension",
@@ -358,6 +362,7 @@ const I18N = {
     tvNewLabel: "DERNIERS AJOUTS", tvStatsTitle: "STATS BASE", tvItems: "entrées", tvTotalVotes: "notes", tvPrevHint: "Précédent (◀)", tvNextHint: "Suivant (▶)"
   },
   es: {
+    feedbackBtn: "🛠️ Errores e Ideas", fbPageTitle: "🛠️ Reporte de Errores e Ideas", fbPageSub: "Reporta errores en la extensión o en el Hub, sugiere funciones y vota por las mejores ideas.", fbNewTitle: "Enviar nuevo reporte o idea", fbCatBug: "🐛 Error / Bug", fbCatFeat: "💡 Idea / Función", fbCatData: "📊 Error de datos / notas", fbTargetExt: "Extensión", fbTargetHub: "Sitio HUB", fbTitlePh: "Título breve (ej. Falta nota para el juego X)...", fbDescPh: "Describe el problema o tu idea con detalle...", fbSubmit: "Enviar", fbFilterAll: "Todos", fbStatusOpen: "Abierto", fbStatusPlanned: "Planeado", fbStatusDone: "Hecho ✅", fbVotedTip: "Ya votaste", fbVoteTip: "Votar por esto (+1)", fbEmpty: "Aún no hay reportes en esta categoría.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Descubre las calificaciones globales reales por país de Microsoft Store y Xbox",
     installBtn: "Obtener extensión",
@@ -413,6 +418,7 @@ const I18N = {
     errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo.", tvNewLabel: "ÚLTIMO EN BASE", tvStatsTitle: "ESTADÍSTICAS", tvItems: "entradas", tvTotalVotes: "votos", tvPrevHint: "Anterior (◀)", tvNextHint: "Siguiente (▶)"
   },
   zh: {
+    feedbackBtn: "🛠️ 反馈与建议", fbPageTitle: "🛠️ 问题反馈与功能建议", fbPageSub: "报告扩展或网站中的问题，提出新功能建议，并为社区想法投票。", fbNewTitle: "提交新问题或功能建议", fbCatBug: "🐛 错误报告", fbCatFeat: "💡 功能建议", fbCatData: "📊 评分/数据错误", fbTargetExt: "浏览器扩展", fbTargetHub: "HUB 网站", fbTitlePh: "简短标题（例如：游戏 X 缺少评分）...", fbDescPh: "请详细描述问题或您的建议...", fbSubmit: "提交反馈", fbFilterAll: "全部", fbStatusOpen: "待处理", fbStatusPlanned: "计划中", fbStatusDone: "已完成 ✅", fbVotedTip: "已投票", fbVoteTip: "支持此项 (+1)", fbEmpty: "该分类下暂无反馈。",
     title: "MS & Xbox Global Ratings",
     subtitle: "查看来自 Microsoft Store 和 Xbox 的真实全球评分与各地区分布",
     installBtn: "获取扩展",
@@ -468,6 +474,7 @@ const I18N = {
     errorReview: "提交评论失败，请重试。", tvNewLabel: "最新收录", tvStatsTitle: "数据库统计", tvItems: "款内容", tvTotalVotes: "条评分", tvPrevHint: "上一款 (◀)", tvNextHint: "下一款 (▶)"
   },
   ru: {
+    feedbackBtn: "🛠️ Баги и идеи", fbPageTitle: "🛠️ Сообщения о багах и идеи", fbPageSub: "Сообщите об ошибке в расширении или на сайте, предложите идею и голосуйте за лучшие.", fbNewTitle: "Добавить сообщение или идею", fbCatBug: "🐛 Ошибка / Баг", fbCatFeat: "💡 Идея / Функция", fbCatData: "📊 Ошибка в оценках", fbTargetExt: "Расширение", fbTargetHub: "Сайт HUB", fbTitlePh: "Краткий заголовок (напр. Нет оценки для игры X)...", fbDescPh: "Подробно опишите проблему или идею...", fbSubmit: "Отправить", fbFilterAll: "Все", fbStatusOpen: "Открыто", fbStatusPlanned: "В планах", fbStatusDone: "Готово ✅", fbVotedTip: "Вы уже голосовали", fbVoteTip: "Проголосовать (+1)", fbEmpty: "В этой категории пока нет записей.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Узнайте реальные глобальные оценки и статистику по странам из Microsoft Store и Xbox",
     installBtn: "Скачать расширение",
@@ -523,6 +530,7 @@ const I18N = {
     errorReview: "Не удалось отправить отзыв. Попробуйте снова.", tvNewLabel: "НОВОЕ В БАЗЕ", tvStatsTitle: "СТАТИСТИКА БАЗЫ", tvItems: "позиций", tvTotalVotes: "оценок", tvPrevHint: "Предыдущая (◀)", tvNextHint: "Следующая (▶)"
   },
   pt: {
+    feedbackBtn: "🛠️ Bugs e Ideias", fbPageTitle: "🛠️ Relato de Bugs e Ideias", fbPageSub: "Relate erros na extensão ou no Hub, sugira novidades e vote nas melhores ideias da comunidade.", fbNewTitle: "Enviar novo relato ou ideia", fbCatBug: "🐛 Bug / Erro", fbCatFeat: "💡 Ideia / Recurso", fbCatData: "📊 Erro de nota / dados", fbTargetExt: "Extensão", fbTargetHub: "Site HUB", fbTitlePh: "Título curto (ex. Falta nota para o jogo X)...", fbDescPh: "Descreva o problema ou sua ideia em detalhes...", fbSubmit: "Enviar", fbFilterAll: "Todos", fbStatusOpen: "Aberto", fbStatusPlanned: "Planejado", fbStatusDone: "Concluído ✅", fbVotedTip: "Já votado", fbVoteTip: "Votar neste item (+1)", fbEmpty: "Nenhum item nesta categoria ainda.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Descubra as avaliações globais reais e por país da Microsoft Store e Xbox",
     installBtn: "Obter extensão",
@@ -917,8 +925,9 @@ function getHubChangelogItems() {
   if (currentLang === "pl") {
     return [
       {
-        ver: "v2.3 — Język portugalski, suma regionów i przejrzysta legenda",
+        ver: "v2.3 — Język portugalski, suma regionów i tablica pomysłów",
         items: [
+          "🛠️ Dodano podstronę „Błędy i Pomysły” — zgłaszaj uwagi do wtyczki lub strony i głosuj (▲) na propozycje społeczności.",
           "🇧🇷 Dodano pełne wsparcie języka portugalskiego (PT Português) oraz integrację z brazylijskim sklepem XB Deals.",
           "🌍 Rozróżnienie „Średnia globalna Xbox Store” vs „Suma zebranych regionów ⓘ” z dymkiem wyjaśniającym dla edycji specjalnych.",
           "💬 i 🚫 Doprecyzowana legenda ikon ukrytych ocen (<25 głosów z API) oraz regionów niedostępnych w sprzedaży.",
@@ -948,8 +957,9 @@ function getHubChangelogItems() {
   if (currentLang === "pt") {
     return [
       {
-        ver: "v2.3 — Idioma Português, Soma de Regiões e Legenda Clara",
+        ver: "v2.3 — Idioma Português, Soma de Regiões e Painel de Ideias",
         items: [
+          "🛠️ Nova aba “Bugs e Ideias” — relate problemas na extensão ou no Hub e vote (▲) nas melhores sugestões.",
           "🇧🇷 Suporte completo ao idioma Português (PT) e links diretos para o XB Deals Brasil.",
           "🌍 Distinção clara entre “Média global Xbox Store” e “Soma das regiões coletadas ⓘ” com dica explicativa para edições especiais.",
           "💬 e 🚫 Legenda detalhada para notas ocultas (<25 votos via API) e regiões indisponíveis.",
@@ -1119,6 +1129,7 @@ function renderShell() {
                   ${t("whatsNewBtn")}
                   <span id="hub-wn-dot" style="display:${safeStorageGet("hub_seen_changelog") === HUB_CHANGELOG_VER ? "none" : "inline-block"}; width:7px; height:7px; background:#4ade80; border-radius:50%; margin-left:4px; vertical-align:middle; box-shadow:0 0 6px #4ade80;"></span>
                 </button>
+                <a href="?view=feedback" id="btn-nav-feedback" style="background:rgba(17, 24, 39, 0.9); color:#93c5fd; border:1px solid #3b82f6; padding:4px 10px; border-radius:7px; text-decoration:none; font-size:12px; font-weight:600;">${t("feedbackBtn")}</a>
                 <a href="${EXT_STORE_URL}" target="_blank" style="background:rgba(7, 41, 7, 0.9); color:#facc15; border:1px solid #facc15; padding:4px 10px; border-radius:7px; text-decoration:none; font-size:12px; font-weight:600;">
                   ${t("installBtn")}
                 </a>
@@ -1182,6 +1193,7 @@ function renderShell() {
 
   const wnBtn = document.getElementById("btn-whats-new");
   if (wnBtn) wnBtn.addEventListener("click", showHubChangelogModal);
+  const fbNavBtn = document.getElementById("btn-nav-feedback"); if (fbNavBtn) fbNavBtn.onclick = (e) => { e.preventDefault(); history.pushState(null, "", "?view=feedback"); openFeedbackBoard(); };
   document.getElementById("lang-select").addEventListener("change", async (e) => {
     currentLang = e.target.value;
     safeStorageSet("msgr_lang", currentLang);
@@ -1874,8 +1886,82 @@ async function openProduct(productId, skipCatMount = false) {
   if (!skipCatMount && typeof window.mountHubCyberCat === "function") window.mountHubCyberCat(null, "detail");
 }
 
+let fbCatFilter = "all";
+let fbUpvotedIds = new Set(JSON.parse(safeStorageGet("hub_fb_upvoted") || "[]"));
+
+async function openFeedbackBoard() {
+  const main = document.getElementById("app-main");
+  const tooltip = document.getElementById("hover-tooltip");
+  if (tooltip) tooltip.style.display = "none";
+  document.title = t("fbPageTitle") + " — " + t("title");
+  main.innerHTML = `<p style="color:#9ca3af;">${t("loading")}</p>`;
+
+  const res = await sbFetch("feedback_items?select=*&order=votes_count.desc,created_at.desc&limit=200");
+  const items = (res.ok && Array.isArray(res.data)) ? res.data : [];
+  const filtered = items.filter(it => fbCatFilter === "all" || it.category === fbCatFilter);
+
+  const badge = (txt, bg, brd, col, pill) => `<span style="background:${bg}; border:1px solid ${brd}; color:${col}; font-size:11px; font-weight:700; padding:2px 8px; border-radius:${pill ? "999px" : "6px"};">${txt}</span>`;
+  const catB = c => c === "bug" ? badge(t("fbCatBug"), "rgba(153,27,27,0.5)", "#ef4444", "#fecaca") : (c === "data" ? badge(t("fbCatData"), "rgba(146,64,14,0.5)", "#f59e0b", "#fde68a") : badge(t("fbCatFeat"), "rgba(6,78,59,0.55)", "#22c55e", "#bbf7d0"));
+  const tgtB = g => g === "hub" ? badge("🌐 " + t("fbTargetHub"), "#1e293b", "#475569", "#cbd5e1") : badge("🧩 " + t("fbTargetExt"), "#172554", "#3b82f6", "#93c5fd");
+  const stB = s => s === "done" ? badge(t("fbStatusDone"), "rgba(22,163,74,0.25)", "#4ade80", "#4ade80", 1) : (s === "planned" ? badge("⏳ " + t("fbStatusPlanned"), "rgba(234,179,8,0.2)", "#facc15", "#fde047", 1) : badge(t("fbStatusOpen"), "rgba(107,114,128,0.2)", "#4b5563", "#9ca3af", 1));
+  const flt = (cat, lbl, cnt) => `<button type="button" class="fb-flt-btn" data-cat="${cat}" style="padding:6px 13px; border-radius:999px; border:1px solid ${fbCatFilter === cat ? "#22c55e" : "#30363d"}; background:${fbCatFilter === cat ? "#16a34a" : "#181d23"}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${lbl}${cnt != null ? " (" + cnt + ")" : ""}</button>`;
+
+  const listHtml = filtered.length === 0 ? `<p style="color:#9ca3af; text-align:center; padding:30px 0;">${t("fbEmpty")}</p>` : filtered.map(it => {
+    const v = fbUpvotedIds.has(Number(it.id));
+    return `<div style="background:#181d23; border:1px solid #262d37; border-radius:14px; padding:16px; display:flex; align-items:flex-start; gap:16px;">
+      <button type="button" class="fb-upvote-btn" data-id="${it.id}" data-votes="${it.votes_count || 0}" ${v ? "disabled" : ""} title="${v ? t("fbVotedTip") : t("fbVoteTip")}" style="min-width:54px; padding:8px 6px; border-radius:10px; border:1px solid ${v ? "#22c55e" : "#374151"}; background:${v ? "rgba(34,197,94,0.18)" : "#111418"}; color:${v ? "#4ade80" : "#e5e7eb"}; cursor:${v ? "default" : "pointer"}; display:flex; flex-direction:column; align-items:center; gap:2px; font-weight:800;">
+        <span style="font-size:13px; line-height:1;">▲</span><span style="font-size:14px;">${Number(it.votes_count || 0)}</span>
+      </button>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px;">${catB(it.category)}${tgtB(it.target)}${stB(it.status)}<span style="font-size:11px; color:#6b7280; margin-left:auto;">${escapeHtml(it.author || "Player")} • ${escapeHtml((it.created_at || "").slice(0, 10))}</span></div>
+        <div style="font-weight:700; font-size:15px; color:#f9fafb; margin-bottom:5px;">${escapeHtml(it.title)}</div>
+        <div style="font-size:13px; color:#d1d5db; line-height:1.45; white-space:pre-line;">${escapeHtml(it.description)}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  main.innerHTML = `<div style="max-width:900px; margin:0 auto; padding:10px 0;">
+    <a href="./" id="fb-back-home" style="display:inline-block; margin-bottom:14px; color:#4ade80; text-decoration:none; font-size:14px; font-weight:600;">${t("backBtn")}</a>
+    <h2 style="font-size:22px; font-weight:800; color:#f9fafb; margin:0 0 6px;">${t("fbPageTitle")}</h2>
+    <p style="color:#9ca3af; font-size:13px; margin:0 0 22px; line-height:1.5;">${t("fbPageSub")}</p>
+    <div style="background:#181d23; border:1px solid #262d37; border-radius:14px; padding:18px; margin-bottom:26px;">
+      <h3 style="font-size:15px; font-weight:700; color:#f9fafb; margin:0 0 12px;">${t("fbNewTitle")}</h3>
+      <form id="fb-submit-form" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <select id="fb-cat" style="flex:1 1 180px; padding:8px 12px; border-radius:8px; border:1px solid #374151; background:#111418; color:#fff; font-size:13px;"><option value="feature">${t("fbCatFeat")}</option><option value="bug">${t("fbCatBug")}</option><option value="data">${t("fbCatData")}</option></select>
+          <select id="fb-target" style="flex:1 1 180px; padding:8px 12px; border-radius:8px; border:1px solid #374151; background:#111418; color:#fff; font-size:13px;"><option value="extension">${t("fbTargetExt")}</option><option value="hub">${t("fbTargetHub")}</option></select>
+          <input id="fb-author" type="text" maxlength="40" placeholder="${t("nickPlaceholder")}" style="flex:1 1 160px; padding:8px 12px; border-radius:8px; border:1px solid #374151; background:#111418; color:#fff; font-size:13px;" />
+        </div>
+        <input id="fb-title" type="text" required minlength="3" maxlength="120" placeholder="${t("fbTitlePh")}" style="padding:9px 12px; border-radius:8px; border:1px solid #374151; background:#111418; color:#fff; font-size:13px;" />
+        <textarea id="fb-desc" rows="3" required minlength="5" maxlength="1000" placeholder="${t("fbDescPh")}" style="padding:9px 12px; border-radius:8px; border:1px solid #374151; background:#111418; color:#fff; font-size:13px; resize:vertical;"></textarea>
+        <button type="submit" style="align-self:flex-start; padding:9px 18px; border-radius:8px; border:1px solid #22c55e; background:#16a34a; color:#fff; font-size:13px; font-weight:700; cursor:pointer;">${t("fbSubmit")}</button>
+      </form>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">${flt("all", t("fbFilterAll"), items.length)}${flt("feature", t("fbCatFeat"))}${flt("bug", t("fbCatBug"))}${flt("data", t("fbCatData"))}</div>
+    <div style="display:flex; flex-direction:column; gap:12px;">${listHtml}</div>
+  </div>`;
+
+  document.getElementById("fb-back-home").onclick = e => { e.preventDefault(); history.pushState(null, "", "./"); renderGrid(); };
+  document.querySelectorAll(".fb-flt-btn").forEach(b => b.onclick = () => { fbCatFilter = b.dataset.cat; openFeedbackBoard(); });
+  document.querySelectorAll(".fb-upvote-btn").forEach(b => b.onclick = async () => {
+    const id = Number(b.dataset.id);
+    if (!id || fbUpvotedIds.has(id)) return;
+    b.disabled = true;
+    const up = await sbFetch("feedback_items?id=eq." + id, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ votes_count: Number(b.dataset.votes || 0) + 1 }) });
+    if (up.ok) { fbUpvotedIds.add(id); safeStorageSet("hub_fb_upvoted", JSON.stringify(Array.from(fbUpvotedIds))); openFeedbackBoard(); } else b.disabled = false;
+  });
+  document.getElementById("fb-submit-form").onsubmit = async e => {
+    e.preventDefault();
+    if (Date.now() - Number(safeStorageGet("hub_fb_last_post") || 0) < 45000) return;
+    e.currentTarget.querySelector("button").disabled = true;
+    const ins = await sbFetch("feedback_items", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ category: document.getElementById("fb-cat").value, target: document.getElementById("fb-target").value, author: (document.getElementById("fb-author").value.trim() || "Player").slice(0, 40), title: document.getElementById("fb-title").value.trim().slice(0, 120), description: document.getElementById("fb-desc").value.trim().slice(0, 1000), votes_count: 1, status: "open" }) });
+    if (ins.ok) { safeStorageSet("hub_fb_last_post", String(Date.now())); openFeedbackBoard(); } else { e.currentTarget.querySelector("button").disabled = false; alert(t("errorReview")); }
+  };
+}
+
 async function route() {
   const params = new URLSearchParams(window.location.search);
+  if (params.get("view") === "feedback") { await openFeedbackBoard(); return; }
   const hash = location.hash || "";
   const match = hash.match(/product\/([a-zA-Z0-9_-]+)/i) || hash.match(/product=([a-zA-Z0-9_-]+)/i);
   const pid = params.get("id") || (match ? match[1].toUpperCase() : null);
