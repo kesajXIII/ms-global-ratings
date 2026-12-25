@@ -986,10 +986,171 @@ function getHubChangelogItems() {
       }
     ];
   }
+  if (currentLang === "es") {
+    return [
+      {
+        ver: "v2.3 — Idioma Portugués, Suma de Regiones y Tablero de Ideas",
+        items: [
+          "🛠️ Nueva sección “Errores e Ideas” — reporta fallos en la extensión o el Hub y vota (▲) por las mejores propuestas.",
+          "🇧🇷 Soporte completo para el idioma Portugués (PT) e integración con la tienda XB Deals Brasil.",
+          "🌍 Distinción clara entre “Promedio global Xbox Store” y “Suma de regiones recopiladas ⓘ” con descripción para ediciones especiales.",
+          "💬 y 🚫 Leyenda mejorada para promedios ocultos (<25 votos desde la API) y regiones no disponibles.",
+          "🔍 Mejor indexación en buscadores con enlaces directos en las tarjetas y metaetiquetas SEO."
+        ]
+      },
+      {
+        ver: "v2.2 — Mejoras del Catálogo y Nuevos Idiomas",
+        items: [
+          "⭐ Favoritos: guarda tus juegos preferidos localmente en el navegador sin crear cuenta.",
+          "💎 Joyas ocultas: filtra juegos con pocos votos locales pero alta calificación mundial.",
+          "⚖️ Comparador VS: selecciona dos juegos para comparar notas globales y por país lado a lado.",
+          "🎲 Botón de juego aleatorio y 🔗 Copiar enlace directo en cada ficha.",
+          "🌍 Añadidos los idiomas Alemán (DE) y Francés (FR)."
+        ]
+      },
+      {
+        ver: "v2.1 — Cyber-Gato y Estación Xbox TV",
+        items: [
+          "📺 Monitor interactivo Xbox TV en la cabecera con las últimas novedades de la base.",
+          "🐱 Cyber-Gato animado que reacciona a las notas + minijuego con la pelota neón de Xbox.",
+          "💻 Separación entre calificaciones de Xbox Store y Microsoft Store (PC App)."
+        ]
+      }
+    ];
+  }
+  if (currentLang === "de") {
+    return [
+      {
+        ver: "v2.3 — Portugiesisch, Regionssumme & Ideen-Board",
+        items: [
+          "🛠️ Neuer Bereich „Fehler & Ideen“ — melde Probleme zur Erweiterung oder zum Hub und stimme (▲) für Vorschläge ab.",
+          "🇧🇷 Vollständige Unterstützung für Portugiesisch (PT) sowie Anbindung an XB Deals Brasilien.",
+          "🌍 Klare Unterscheidung zwischen „Globaler Xbox Store Schnitt“ und „Summe der erfassten Regionen ⓘ“ mit Infotext für Sondereditionen.",
+          "💬 & 🚫 Präzisere Legende für ausgeblendete Bewertungen (<25 Stimmen aus API) und nicht verfügbare Regionen.",
+          "🔍 Verbesserte Suchmaschinen-Indexierung durch Direktlinks auf Spielkarten und dynamische SEO-Meta-Tags."
+        ]
+      },
+      {
+        ver: "v2.2 — Katalog-Upgrades & Neue Sprachen",
+        items: [
+          "⭐ Merkliste: Speichere Lieblingsspiele lokal im Browser ohne Konto.",
+          "💎 Geheimtipps: Filtere Spiele mit wenigen lokalen Stimmen, aber hoher weltweiter Bewertung.",
+          "⚖️ VS-Vergleich: Wähle zwei Spiele aus, um globale Werte und Länderbewertungen zu vergleichen.",
+          "🎲 Zufallsspiel-Button & 🔗 Direktlink kopieren auf Produktseiten.",
+          "🌍 Deutsche (DE) und französische (FR) Oberfläche hinzugefügt."
+        ]
+      },
+      {
+        ver: "v2.1 — Cyber-Katze & Xbox TV Station",
+        items: [
+          "📺 Interaktiver Xbox-TV-Monitor im Header mit den neuesten Datenbankeinträgen.",
+          "🐱 Animierte Cyber-Katze mit Reaktionen auf Bewertungen + Minispiel mit dem Neon-Xbox-Ball.",
+          "💻 Getrennte Bewertungsübersicht für Xbox Store und Microsoft Store (PC App)."
+        ]
+      }
+    ];
+  }
+  if (currentLang === "fr") {
+    return [
+      {
+        ver: "v2.3 — Langue Portugaise, Total des Régions & Espace Idées",
+        items: [
+          "🛠️ Nouvelle page « Bugs & Idées » — signalez un souci sur l’extension ou le Hub et votez (▲) pour les suggestions.",
+          "🇧🇷 Prise en charge complète du portugais (PT) et intégration avec XB Deals Brésil.",
+          "🌍 Distinction claire entre « Moyenne mondiale Xbox Store » et « Total des régions collectées ⓘ » avec infobulle explicative.",
+          "💬 et 🚫 Légende précisée pour les moyennes masquées (<25 votes via API) et les régions indisponibles.",
+          "🔍 Meilleur référencement grâce aux liens directs sur les cartes et aux balises SEO dynamiques."
+        ]
+      },
+      {
+        ver: "v2.2 — Nouveautés du Catalogue & Langues",
+        items: [
+          "⭐ Favoris : enregistrez vos jeux localement dans votre navigateur sans créer de compte.",
+          "💎 Pépites cachées : filtrez les jeux peu notés localement mais très bien notés dans le monde.",
+          "⚖️ Comparateur VS : sélectionnez deux jeux pour comparer leurs notes globales et par pays.",
+          "🎲 Bouton jeu aléatoire et 🔗 Copier le lien direct sur les fiches produits.",
+          "🌍 Ajout des langues Allemand (DE) et Français (FR)."
+        ]
+      },
+      {
+        ver: "v2.1 — Cyber-Chat & Station Xbox TV",
+        items: [
+          "📺 Moniteur interactif Xbox TV dans l’en-tête affichant les derniers ajouts.",
+          "🐱 Cyber-Chat animé réagissant aux notes + mini-jeu avec la balle néon Xbox.",
+          "💻 Séparation des notes entre Xbox Store et Microsoft Store (PC App)."
+        ]
+      }
+    ];
+  }
+  if (currentLang === "zh") {
+    return [
+      {
+        ver: "v2.3 — 葡萄牙语支持、地区总计说明与反馈建议板",
+        items: [
+          "🛠️ 新增“反馈与建议”页面——报告扩展或网站问题，并为社区创意投票 (▲)。",
+          "🇧🇷 新增完整葡萄牙语 (PT) 支持及巴西 XB Deals 商店链接。",
+          "🌍 明确区分“Xbox Store 全球平均分”与“已收集地区总计 ⓘ”，并为特别版提供悬停说明。",
+          "💬 与 🚫 完善了隐藏评分（少于 25 票的官方 API 数据）及下架地区的图例说明。",
+          "🔍 通过游戏卡片直链与动态 SEO 元标签优化搜索引擎索引。"
+        ]
+      },
+      {
+        ver: "v2.2 — 目录功能升级与新语言",
+        items: [
+          "⭐ 收藏夹：无需注册账号，直接在本地浏览器保存喜爱的游戏。",
+          "💎 冷门佳作：筛选本地评分较少但全球高分（≥ 4.2★）的优质游戏。",
+          "⚖️ VS 对比：选择两款游戏并排比较全球评分、投票数及各国评价。",
+          "🎲 随机推荐按钮与 🔗 产品详情页一键复制链接。",
+          "🌍 新增德语 (DE) 和法语 (FR) 界面支持。"
+        ]
+      },
+      {
+        ver: "v2.1 — 赛博猫与 Xbox TV 频道",
+        items: [
+          "📺 顶部交互式 Xbox TV 显示器，实时轮播最新收录的游戏。",
+          "🐱 根据评分做出表情反应的赛博猫 + 霓虹 Xbox 弹球小游戏。",
+          "💻 独立展示 Xbox Store 与 Microsoft Store (PC App) 的评分数据。"
+        ]
+      }
+    ];
+  }
+  if (currentLang === "ru") {
+    return [
+      {
+        ver: "v2.3 — Португальский язык, сумма регионов и доска идей",
+        items: [
+          "🛠️ Добавлен раздел «Баги и идеи» — сообщайте об ошибках расширения или сайта и голосуйте (▲) за предложения.",
+          "🇧🇷 Полная поддержка португальского языка (PT) и интеграция с бразильским магазином XB Deals.",
+          "🌍 Чёткое разделение «Глобальный рейтинг Xbox Store» и «Сумма собранных регионов ⓘ» с подсказкой для спец-изданий.",
+          "💬 и 🚫 Уточнённая легенда для скрытых оценок (<25 голосов из API) и недоступных регионов.",
+          "🔍 Улучшена индексация благодаря прямым ссылкам на карточках игр и динамическим SEO-тегам."
+        ]
+      },
+      {
+        ver: "v2.2 — Обновление каталога и новые языки",
+        items: [
+          "⭐ Избранное: сохраняйте игры локально в браузере без регистрации.",
+          "💎 Скрытые хиты: фильтр игр с малым числом локальных оценок, но высоким мировым рейтингом.",
+          "⚖️ Сравнение VS: выберите две игры для сравнения оценок по странам бок о бок.",
+          "🎲 Случайная игра и 🔗 Копировать ссылку на странице товара.",
+          "🌍 Добавлены немецкий (DE) и французский (FR) языки интерфейса."
+        ]
+      },
+      {
+        ver: "v2.1 — Кибер-Кот и станция Xbox TV",
+        items: [
+          "📺 Интерактивный монитор Xbox TV в шапке с показом новинок базы.",
+          "🐱 Анимированный Кибер-Кот с реакциями на оценки + мини-игра с неоновым мячом Xbox.",
+          "💻 Раздельный учёт оценок Xbox Store и Microsoft Store (PC App)."
+        ]
+      }
+    ];
+  }
   return [
     {
-      ver: "v2.3 — Portuguese Language, Regional Sum Info & Clear Legend",
+      ver: "v2.3 — Portuguese Language, Regional Sum Info & Feedback Board",
       items: [
+        "🛠️ Added the “Bugs & Ideas” board — report issues for the extension or Hub and upvote (▲) community suggestions.",
         "🇧🇷 Added full Portuguese (PT) localization alongside Brazilian XB Deals store integration.",
         "🌍 Clear distinction between “Global Xbox Store Average” and “Collected Regions Sum ⓘ” with an explanatory tooltip for special editions.",
         "💬 & 🚫 Clarified legend for hidden averages (<25 votes from official Xbox API) and delisted/unavailable regions.",
