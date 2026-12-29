@@ -1622,7 +1622,7 @@ function renderGrid() {
                 }
                 <div style="position:absolute; top:8px; left:8px; display:flex; gap:4px; flex-wrap:wrap;">
                   ${getPlatformBadgeHtml(p.platform, true)}
-                  ${getEditionBadgeHtml(p.computed_tag, true)}
+                  ${getEditionBadgeHtml((String(p.computed_tag || "").toUpperCase() === "BUNDLE" && /(dlc|season\s*pass|expansion\s*pass|add-?on)/i.test(p.title || "")) ? "DLC BUNDLE" : p.computed_tag, true)}
                 </div>
               </div>
               <div style="padding:14px; display:flex; flex-direction:column; flex:1; justify-content:space-between; gap:10px;">
@@ -1937,7 +1937,7 @@ async function openProduct(productId, skipCatMount = false) {
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; font-size:12px; color:#9ca3af;">
             <span>ID: ${escapeHtml(prod.id)}</span>${prod.updated_at ? `<span>• 🕒 ${t("updatedLabel")} ${escapeHtml(new Date(prod.updated_at).toLocaleDateString(getLocaleParams().hl))}</span>` : ""}
             ${getPlatformBadgeHtml(prod.platform, false)}
-            ${getEditionBadgeHtml(prod.computed_tag, false)}
+            ${getEditionBadgeHtml((String(prod.computed_tag || "").toUpperCase() === "BUNDLE" && /(dlc|season\s*pass|expansion\s*pass|add-?on)/i.test(prod.title || "")) ? "DLC BUNDLE" : prod.computed_tag, false)}
           </div>
           ${storeButtonsHtml}
         </div>
