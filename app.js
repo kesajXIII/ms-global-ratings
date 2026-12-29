@@ -804,7 +804,7 @@ function recomputeComputedTags() {
     });
 
     items.forEach((p, idx) => {
-      let autoTag = p.edition_tag || ""; if (autoTag.toUpperCase() === "APP" && String(p.platform || "").toLowerCase().includes("xbox") && !["xbox", "xbox accessories", "xbox game bar", "xbox insider hub"].includes(String(p.title || "").trim().toLowerCase())) autoTag = "";
+      let autoTag = p.edition_tag || ""; if (autoTag.toUpperCase() === "APP" && String(p.platform || "").toLowerCase().includes("xbox") && !["xbox", "xbox accessories", "xbox game bar", "xbox insider hub"].includes(String(p.title || "").trim().toLowerCase())) autoTag = ""; if (autoTag.toUpperCase() === "BUNDLE" && /(dlc|season\s*pass|expansion\s*pass|add-?on)/i.test(p.title || "")) autoTag = "DLC BUNDLE";
       const allM = Object.entries(p.markets_data || {}).filter(([, v]) => v && v.votes > 0);
       const xEntries = allM.filter(([c]) => !isMsAppCode(c));
       const aEntries = allM.filter(([c]) => isMsAppCode(c));
@@ -1519,10 +1519,11 @@ function renderGrid() {
     if (hubQuickFilter === "gems" && !isHiddenGemProduct(p)) return false;
     if (hubQuickFilter === "popular" && Number(p.ms_total_votes || 0) < hubMinVotes) return false;
     const tagUp = String(p.computed_tag || p.edition_tag || "").toUpperCase();
-    if (categoryFilter === "dlc" && tagUp !== "DLC") return false;
+    const isDlcItem = (tagUp === "DLC" || tagUp === "DLC BUNDLE");
+    if (categoryFilter === "dlc" && !isDlcItem) return false;
     if (categoryFilter === "currency" && tagUp !== "CURRENCY") return false;
     if (categoryFilter === "apps" && tagUp !== "APP") return false;
-    if (categoryFilter === "games" && (tagUp === "DLC" || tagUp === "CURRENCY" || tagUp === "APP")) return false;
+    if (categoryFilter === "games" && (isDlcItem || tagUp === "CURRENCY" || tagUp === "APP")) return false;
     if (!q) return true;
     return (
       (p.title || "").toLowerCase().includes(q) ||
