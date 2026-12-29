@@ -939,7 +939,8 @@ function getHubChangelogItems() {
           "🇧🇷 Dodano pełne wsparcie języka portugalskiego (PT Português) oraz integrację z brazylijskim sklepem XB Deals.",
           "🌍 Rozróżnienie „Średnia globalna Xbox Store” vs „Suma zebranych regionów ⓘ” z dymkiem wyjaśniającym dla edycji specjalnych.",
           "💬 i 🚫 Doprecyzowana legenda ikon ukrytych ocen (<25 głosów z API) oraz regionów niedostępnych w sprzedaży.",
-          "🔍 Ulepszone indeksowanie wyszukiwarek dzięki bezpośrednim linkom na kartach gier i dynamicznym meta-tagom."
+          "🔍 Ulepszone indeksowanie wyszukiwarek dzięki bezpośrednim linkom na kartach gier i dynamicznym meta-tagom.",
+          "🕒 Dodano datę ostatniej aktualizacji danych przy każdym tytule na karcie szczegółów gry."
         ]
       },
       {
@@ -971,7 +972,8 @@ function getHubChangelogItems() {
           "🇧🇷 Suporte completo ao idioma Português (PT) e links diretos para o XB Deals Brasil.",
           "🌍 Distinção clara entre “Média global Xbox Store” e “Soma das regiões coletadas ⓘ” com dica explicativa para edições especiais.",
           "💬 e 🚫 Legenda detalhada para notas ocultas (<25 votos via API) e regiões indisponíveis.",
-          "🔍 Melhoria na indexação e compartilhamento direto com links nas capas dos jogos."
+          "🔍 Melhoria na indexação e compartilhamento direto com links nas capas dos jogos.",
+          "🕒 Adicionada a data da última atualização dos dados em cada página de detalhes do jogo."
         ]
       },
       {
@@ -1003,7 +1005,8 @@ function getHubChangelogItems() {
           "🇧🇷 Soporte completo para el idioma Portugués (PT) e integración con la tienda XB Deals Brasil.",
           "🌍 Distinción clara entre “Promedio global Xbox Store” y “Suma de regiones recopiladas ⓘ” con descripción para ediciones especiales.",
           "💬 y 🚫 Leyenda mejorada para promedios ocultos (<25 votos desde la API) y regiones no disponibles.",
-          "🔍 Mejor indexación en buscadores con enlaces directos en las tarjetas y metaetiquetas SEO."
+          "🔍 Mejor indexación en buscadores con enlaces directos en las tarjetas y metaetiquetas SEO.",
+          "🕒 Añadida la fecha de última actualización de datos en la ficha de cada juego."
         ]
       },
       {
@@ -1035,7 +1038,8 @@ function getHubChangelogItems() {
           "🇧🇷 Vollständige Unterstützung für Portugiesisch (PT) sowie Anbindung an XB Deals Brasilien.",
           "🌍 Klare Unterscheidung zwischen „Globaler Xbox Store Schnitt“ und „Summe der erfassten Regionen ⓘ“ mit Infotext für Sondereditionen.",
           "💬 & 🚫 Präzisere Legende für ausgeblendete Bewertungen (<25 Stimmen aus API) und nicht verfügbare Regionen.",
-          "🔍 Verbesserte Suchmaschinen-Indexierung durch Direktlinks auf Spielkarten und dynamische SEO-Meta-Tags."
+          "🔍 Verbesserte Suchmaschinen-Indexierung durch Direktlinks auf Spielkarten und dynamische SEO-Meta-Tags.",
+          "🕒 Datum der letzten Datenaktualisierung auf jeder Spiel-Detailseite hinzugefügt."
         ]
       },
       {
@@ -1067,7 +1071,8 @@ function getHubChangelogItems() {
           "🇧🇷 Prise en charge complète du portugais (PT) et intégration avec XB Deals Brésil.",
           "🌍 Distinction claire entre « Moyenne mondiale Xbox Store » et « Total des régions collectées ⓘ » avec infobulle explicative.",
           "💬 et 🚫 Légende précisée pour les moyennes masquées (<25 votes via API) et les régions indisponibles.",
-          "🔍 Meilleur référencement grâce aux liens directs sur les cartes et aux balises SEO dynamiques."
+          "🔍 Meilleur référencement grâce aux liens directs sur les cartes et aux balises SEO dynamiques.",
+          "🕒 Ajout de la date de dernière mise à jour des données sur chaque fiche de jeu."
         ]
       },
       {
@@ -1099,7 +1104,8 @@ function getHubChangelogItems() {
           "🇧🇷 新增完整葡萄牙语 (PT) 支持及巴西 XB Deals 商店链接。",
           "🌍 明确区分“Xbox Store 全球平均分”与“已收集地区总计 ⓘ”，并为特别版提供悬停说明。",
           "💬 与 🚫 完善了隐藏评分（少于 25 票的官方 API 数据）及下架地区的图例说明。",
-          "🔍 通过游戏卡片直链与动态 SEO 元标签优化搜索引擎索引。"
+          "🔍 通过游戏卡片直链与动态 SEO 元标签优化搜索引擎索引。",
+          "🕒 在每个游戏详情页新增数据最后更新时间显示。"
         ]
       },
       {
@@ -1131,7 +1137,8 @@ function getHubChangelogItems() {
           "🇧🇷 Полная поддержка португальского языка (PT) и интеграция с бразильским магазином XB Deals.",
           "🌍 Чёткое разделение «Глобальный рейтинг Xbox Store» и «Сумма собранных регионов ⓘ» с подсказкой для спец-изданий.",
           "💬 и 🚫 Уточнённая легенда для скрытых оценок (<25 голосов из API) и недоступных регионов.",
-          "🔍 Улучшена индексация благодаря прямым ссылкам на карточках игр и динамическим SEO-тегам."
+          "🔍 Улучшена индексация благодаря прямым ссылкам на карточках игр и динамическим SEO-тегам.",
+          "🕒 На страницу каждой игры добавлена дата последнего обновления данных."
         ]
       },
       {
@@ -1162,7 +1169,8 @@ function getHubChangelogItems() {
         "🇧🇷 Added full Portuguese (PT) localization alongside Brazilian XB Deals store integration.",
         "🌍 Clear distinction between “Global Xbox Store Average” and “Collected Regions Sum ⓘ” with an explanatory tooltip for special editions.",
         "💬 & 🚫 Clarified legend for hidden averages (<25 votes from official Xbox API) and delisted/unavailable regions.",
-        "🔍 Improved search engine indexing with direct product links on game cards and dynamic SEO meta tags."
+        "🔍 Improved search engine indexing with direct product links on game cards and dynamic SEO meta tags.",
+        "🕒 Added the last data update date on every game details page."
       ]
     },
     {
