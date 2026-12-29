@@ -134,6 +134,7 @@ let activeProductReqId = 0;
 
 const I18N = {
   pl: {
+    updatedLabel: "Zaktualizowano:",
     feedbackBtn: "🛠️ Błędy i Pomysły", fbPageTitle: "🛠️ Błędy, Uwagi i Pomysły Społeczności", fbPageSub: "Zgłoś błąd we wtyczce lub na stronie, zaproponuj nową funkcję i głosuj na najlepsze pomysły społeczności.", fbNewTitle: "Dodaj nowe zgłoszenie lub pomysł", fbCatBug: "🐛 Błąd / Bug", fbCatFeat: "💡 Pomysł / Funkcja", fbCatData: "📊 Błąd danych / Ocen", fbTargetExt: "Wtyczka (Extension)", fbTargetHub: "Strona HUB", fbTitlePh: "Krótki tytuł zgłoszenia (np. Brak oceny dla gry X)...", fbDescPh: "Opisz dokładnie problem lub swój pomysł...", fbSubmit: "Wyślij zgłoszenie", fbFilterAll: "Wszystkie", fbStatusOpen: "Otwarte", fbStatusPlanned: "W planach", fbStatusDone: "Wdrożone ✅", fbVotedTip: "Już zagłosowałeś", fbVoteTip: "Zagłosuj na ten wpis (+1)", fbEmpty: "Brak zgłoszeń w tej kategorii.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Odkryj prawdziwe globalne oceny oraz podział na kraje z Microsoft Store i Xbox",
@@ -190,6 +191,7 @@ const I18N = {
     errorReview: "Nie udało się dodać opinii. Spróbuj ponownie.", tvNewLabel: "OSTATNIO W BAZIE", tvStatsTitle: "STATYSTYKI BAZY", tvItems: "pozycji", tvTotalVotes: "ocen", tvPrevHint: "Poprzednia gra (◀)", tvNextHint: "Następna gra (▶)"
   },
   en: {
+    updatedLabel: "Updated:",
     feedbackBtn: "🛠️ Bugs & Ideas", fbPageTitle: "🛠️ Bug Reports & Feature Ideas", fbPageSub: "Report an issue in the extension or Hub, suggest new features, and upvote community ideas.", fbNewTitle: "Submit a new report or idea", fbCatBug: "🐛 Bug Report", fbCatFeat: "💡 Feature Idea", fbCatData: "📊 Rating / Data Issue", fbTargetExt: "Browser Extension", fbTargetHub: "HUB Website", fbTitlePh: "Short summary (e.g. Missing rating for game X)...", fbDescPh: "Describe the issue or your feature idea in detail...", fbSubmit: "Submit Feedback", fbFilterAll: "All", fbStatusOpen: "Open", fbStatusPlanned: "Planned", fbStatusDone: "Done ✅", fbVotedTip: "Already upvoted", fbVoteTip: "Upvote this item (+1)", fbEmpty: "No feedback items in this category yet.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Discover true global ratings and country breakdowns from Microsoft Store & Xbox",
@@ -246,6 +248,7 @@ const I18N = {
     errorReview: "Failed to submit review. Please try again.", tvNewLabel: "LATEST IN DB", tvStatsTitle: "DATABASE STATS", tvItems: "entries", tvTotalVotes: "ratings", tvPrevHint: "Previous game (◀)", tvNextHint: "Next game (▶)"
   },
   de: {
+    updatedLabel: "Aktualisiert:",
     feedbackBtn: "🛠️ Fehler & Ideen", fbPageTitle: "🛠️ Fehlerberichte & Funktionsideen", fbPageSub: "Melde Fehler in der Erweiterung oder auf dem Hub, schlage Funktionen vor und stimme ab.", fbNewTitle: "Neuen Bericht oder Idee einreichen", fbCatBug: "🐛 Fehler / Bug", fbCatFeat: "💡 Funktionsidee", fbCatData: "📊 Bewertungs-/Datenfehler", fbTargetExt: "Browser-Erweiterung", fbTargetHub: "HUB-Webseite", fbTitlePh: "Kurzer Titel (z. B. Fehlende Bewertung für Spiel X)...", fbDescPh: "Beschreibe das Problem oder deine Idee genauer...", fbSubmit: "Absenden", fbFilterAll: "Alle", fbStatusOpen: "Offen", fbStatusPlanned: "Geplant", fbStatusDone: "Umgesetzt ✅", fbVotedTip: "Bereits abgestimmt", fbVoteTip: "Für diesen Eintrag stimmen (+1)", fbEmpty: "Noch keine Einträge in dieser Kategorie.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Entdecke echte globale Bewertungen und Länderübersichten aus Microsoft Store & Xbox",
@@ -304,6 +307,7 @@ const I18N = {
     tvNewLabel: "NEU IN DER DB", tvStatsTitle: "DATENBANK-STATS", tvItems: "Einträge", tvTotalVotes: "Bewertungen", tvPrevHint: "Vorheriges (◀)", tvNextHint: "Nächstes (▶)"
   },
   fr: {
+    updatedLabel: "Mis à jour :",
     feedbackBtn: "🛠️ Bugs & Idées", fbPageTitle: "🛠️ Signalement de Bugs & Idées", fbPageSub: "Signalez un bug sur extension ou Hub, proposez des idées et votez pour les meilleures.", fbNewTitle: "Soumettre un signalement ou une idée", fbCatBug: "🐛 Bug / Erreur", fbCatFeat: "💡 Idée / Fonction", fbCatData: "📊 Erreur de note / données", fbTargetExt: "Extension navigateur", fbTargetHub: "Site HUB", fbTitlePh: "Titre court (ex. Note manquante pour le jeu X)...", fbDescPh: "Décrivez le problème ou votre idée en détail...", fbSubmit: "Envoyer", fbFilterAll: "Tous", fbStatusOpen: "Ouvert", fbStatusPlanned: "Prévu", fbStatusDone: "Fait ✅", fbVotedTip: "Déjà voté", fbVoteTip: "Voter pour cette idée (+1)", fbEmpty: "Aucun élément dans cette catégorie.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Découvrez les vraies notes mondiales et par pays du Microsoft Store et Xbox",
@@ -362,6 +366,7 @@ const I18N = {
     tvNewLabel: "DERNIERS AJOUTS", tvStatsTitle: "STATS BASE", tvItems: "entrées", tvTotalVotes: "notes", tvPrevHint: "Précédent (◀)", tvNextHint: "Suivant (▶)"
   },
   es: {
+    updatedLabel: "Actualizado:",
     feedbackBtn: "🛠️ Errores e Ideas", fbPageTitle: "🛠️ Reporte de Errores e Ideas", fbPageSub: "Reporta errores en la extensión o en el Hub, sugiere funciones y vota por las mejores ideas.", fbNewTitle: "Enviar nuevo reporte o idea", fbCatBug: "🐛 Error / Bug", fbCatFeat: "💡 Idea / Función", fbCatData: "📊 Error de datos / notas", fbTargetExt: "Extensión", fbTargetHub: "Sitio HUB", fbTitlePh: "Título breve (ej. Falta nota para el juego X)...", fbDescPh: "Describe el problema o tu idea con detalle...", fbSubmit: "Enviar", fbFilterAll: "Todos", fbStatusOpen: "Abierto", fbStatusPlanned: "Planeado", fbStatusDone: "Hecho ✅", fbVotedTip: "Ya votaste", fbVoteTip: "Votar por esto (+1)", fbEmpty: "Aún no hay reportes en esta categoría.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Descubre las calificaciones globales reales por país de Microsoft Store y Xbox",
@@ -418,6 +423,7 @@ const I18N = {
     errorReview: "No se pudo enviar la reseña. Inténtalo de nuevo.", tvNewLabel: "ÚLTIMO EN BASE", tvStatsTitle: "ESTADÍSTICAS", tvItems: "entradas", tvTotalVotes: "votos", tvPrevHint: "Anterior (◀)", tvNextHint: "Siguiente (▶)"
   },
   zh: {
+    updatedLabel: "更新于：",
     feedbackBtn: "🛠️ 反馈与建议", fbPageTitle: "🛠️ 问题反馈与功能建议", fbPageSub: "报告扩展或网站中的问题，提出新功能建议，并为社区想法投票。", fbNewTitle: "提交新问题或功能建议", fbCatBug: "🐛 错误报告", fbCatFeat: "💡 功能建议", fbCatData: "📊 评分/数据错误", fbTargetExt: "浏览器扩展", fbTargetHub: "HUB 网站", fbTitlePh: "简短标题（例如：游戏 X 缺少评分）...", fbDescPh: "请详细描述问题或您的建议...", fbSubmit: "提交反馈", fbFilterAll: "全部", fbStatusOpen: "待处理", fbStatusPlanned: "计划中", fbStatusDone: "已完成 ✅", fbVotedTip: "已投票", fbVoteTip: "支持此项 (+1)", fbEmpty: "该分类下暂无反馈。",
     title: "MS & Xbox Global Ratings",
     subtitle: "查看来自 Microsoft Store 和 Xbox 的真实全球评分与各地区分布",
@@ -474,6 +480,7 @@ const I18N = {
     errorReview: "提交评论失败，请重试。", tvNewLabel: "最新收录", tvStatsTitle: "数据库统计", tvItems: "款内容", tvTotalVotes: "条评分", tvPrevHint: "上一款 (◀)", tvNextHint: "下一款 (▶)"
   },
   ru: {
+    updatedLabel: "Обновлено:",
     feedbackBtn: "🛠️ Баги и идеи", fbPageTitle: "🛠️ Сообщения о багах и идеи", fbPageSub: "Сообщите об ошибке в расширении или на сайте, предложите идею и голосуйте за лучшие.", fbNewTitle: "Добавить сообщение или идею", fbCatBug: "🐛 Ошибка / Баг", fbCatFeat: "💡 Идея / Функция", fbCatData: "📊 Ошибка в оценках", fbTargetExt: "Расширение", fbTargetHub: "Сайт HUB", fbTitlePh: "Краткий заголовок (напр. Нет оценки для игры X)...", fbDescPh: "Подробно опишите проблему или идею...", fbSubmit: "Отправить", fbFilterAll: "Все", fbStatusOpen: "Открыто", fbStatusPlanned: "В планах", fbStatusDone: "Готово ✅", fbVotedTip: "Вы уже голосовали", fbVoteTip: "Проголосовать (+1)", fbEmpty: "В этой категории пока нет записей.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Узнайте реальные глобальные оценки и статистику по странам из Microsoft Store и Xbox",
@@ -530,6 +537,7 @@ const I18N = {
     errorReview: "Не удалось отправить отзыв. Попробуйте снова.", tvNewLabel: "НОВОЕ В БАЗЕ", tvStatsTitle: "СТАТИСТИКА БАЗЫ", tvItems: "позиций", tvTotalVotes: "оценок", tvPrevHint: "Предыдущая (◀)", tvNextHint: "Следующая (▶)"
   },
   pt: {
+    updatedLabel: "Atualizado:" ,
     feedbackBtn: "🛠️ Bugs e Ideias", fbPageTitle: "🛠️ Relato de Bugs e Ideias", fbPageSub: "Relate erros na extensão ou no Hub, sugira novidades e vote nas melhores ideias da comunidade.", fbNewTitle: "Enviar novo relato ou ideia", fbCatBug: "🐛 Bug / Erro", fbCatFeat: "💡 Ideia / Recurso", fbCatData: "📊 Erro de nota / dados", fbTargetExt: "Extensão", fbTargetHub: "Site HUB", fbTitlePh: "Título curto (ex. Falta nota para o jogo X)...", fbDescPh: "Descreva o problema ou sua ideia em detalhes...", fbSubmit: "Enviar", fbFilterAll: "Todos", fbStatusOpen: "Aberto", fbStatusPlanned: "Planejado", fbStatusDone: "Concluído ✅", fbVotedTip: "Já votado", fbVoteTip: "Votar neste item (+1)", fbEmpty: "Nenhum item nesta categoria ainda.",
     title: "MS & Xbox Global Ratings",
     subtitle: "Descubra as avaliações globais reais e por país da Microsoft Store e Xbox",
@@ -1919,7 +1927,7 @@ async function openProduct(productId, skipCatMount = false) {
         <div>
           <h2 style="margin:0 0 8px; font-size:22px; color:#fff;">${escapeHtml(prod.title || prod.id)}</h2>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; font-size:12px; color:#9ca3af;">
-            <span>ID: ${escapeHtml(prod.id)}</span>
+            <span>ID: ${escapeHtml(prod.id)}</span>${prod.updated_at ? `<span>• 🕒 ${t("updatedLabel")} ${escapeHtml(new Date(prod.updated_at).toLocaleDateString(getLocaleParams().hl))}</span>` : ""}
             ${getPlatformBadgeHtml(prod.platform, false)}
             ${getEditionBadgeHtml(prod.computed_tag, false)}
           </div>
